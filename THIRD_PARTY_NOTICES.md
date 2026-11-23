@@ -17,10 +17,9 @@
 
 融合范围：
 
-- `bilibili_api/nonebot/adapters/bilibili_live/`（适配器实现，事件 / 数据模型 / 帧编解码 / 消息段）
-- `bilibili_api/nonebot/adapters/bilibili_live/pb/`（由 `protos/*.proto` 经 betterproto 生成）
+- `nonebot-adapter/nonebot/adapters/bilibili_live/`（适配器实现，事件 / 数据模型 / 帧编解码 / 消息段；独立发行包 `bilibili-api-python-nonebot`）
+- `nonebot-adapter/nonebot/adapters/bilibili_live/pb/`（由 `protos/*.proto` 经 betterproto 生成）
 - `protos/`（随上游一并提供的 `.proto` 定义）
-- `nonebot/adapters/bilibili_live/`（兼容导入入口，仅显式再导出）
 
 融合时对上游代码做了以下改动（均为行为修正或基线适配，不改变许可归属）：
 

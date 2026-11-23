@@ -16,7 +16,7 @@
 
 > 注：本项目Fork自https://github.com/nemo2011/bilibili-api的commit SHA为027563d2fe7604967242986aac51d693c905的分支并由AI维护
 >
-> **分支说明**：`main` 为 **v21.0.0** 稳定线，已包含 NoneBot 直播适配器（原 `nonebot` 分支已合入）。适配器安装方式见下文「快速上手」与「NoneBot 直播适配器（融合）」。
+> **分支说明**：`main` 为 **v21.0.0** 稳定线；NoneBot 直播适配器作为独立发行包 `bilibili-api-python-nonebot` 提供（默认安装基础包**不含**适配器），原 `nonebot` 分支已合入。安装方式见下文「快速上手」与「NoneBot 直播适配器（融合）」。
 
 **注意事项：使用此模块时请仅用于学习和测试，禁止用于非法用途及其他恶劣的社区行为如：恶意刷屏、辱骂黄暴、各种形式的滥用等，违规此模块许可证 `GNU General Public License Version 3` 及此条注意事项而产生的任何后果自负，模块的所有贡献者不负任何责任。**
 
@@ -43,7 +43,7 @@
 - 不仅仅是官方提供的 API！还附加：AV 号与 BV 号互转[^2]、连接直播弹幕 Websocket 服务器、视频弹幕反查、下载弹幕、字幕文件[^3]、专栏内容爬取、cookies 刷新等[^4]。
 - 支持采用各种手段避免触发反爬虫风控[^5]。
 - **全部是异步操作**。
-- 可选交付 NoneBot 直播适配器（`nonebot.adapters.bilibili_live`），支持多账号调度与 `on` / `auto` / `manual` 连接时机。
+- 可选安装独立的 NoneBot 直播适配器发行包（`nonebot.adapters.bilibili_live`），支持多账号调度与 `on` / `auto` / `manual` 连接时机；基础包默认不含该适配器。
 - 默认使用 `aiohttp`（运行时依赖，安装时自动引入），可选 `httpx`。
 - 需要 Python 3.10 及以上版本。
 
@@ -52,11 +52,11 @@
 首先使用以下指令安装本模块（本模块不在 PyPI 发布，均从本仓库安装）：
 
 ```
-# 从本仓库安装 main 分支最新代码（v21.0.0 稳定线，含 NoneBot 直播适配器）
+# 从本仓库安装基础库（v21.0.0 稳定线；默认不含 NoneBot 适配器）
 $ pip3 install git+https://github.com/laowumdzz/bilibili-api-python.git@main
 
-# 需要启用 NoneBot 直播适配器时带上 [nonebot] 可选依赖（NoneBot2 + betterproto）
-$ pip3 install "bilibili-api-python[nonebot] @ git+https://github.com/laowumdzz/bilibili-api-python.git@main"
+# 需要 NoneBot 直播适配器时，再安装独立发行包（自动带入 nonebot2 / betterproto）
+$ pip3 install "bilibili-api-python-nonebot @ git+https://github.com/laowumdzz/bilibili-api-python.git@main#subdirectory=nonebot-adapter"
 
 # 开发中代码在 dev 分支（待 dev 分支建立后可用，当前请先用 main）
 $ pip3 install git+https://github.com/laowumdzz/bilibili-api-python.git@dev
@@ -173,11 +173,11 @@ select_client("httpx") # 选择 httpx，不支持 WebSocket
 （MIT，基线 commit `3f2c9bc2e74e02eaeb1a2192335f84eb3391782e`，`Copyright (c) 2025 MingxuanGame`）融合后的直播适配器。
 上游 MIT 全文、来源与融合范围见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；本仓库整体仍为 GPL-3.0-or-later。
 
-- 导入路径保持 `nonebot.adapters.bilibili_live`（与上游一致），实现位于
-  `bilibili_api.nonebot.adapters.bilibili_live`，两条路径取到同一批对象。
-- 安装：`main` 分支用
-  `pip install "bilibili-api-python[nonebot] @ git+https://github.com/laowumdzz/bilibili-api-python.git@main"`；
-  本地开发用 `uv sync --extra nonebot`；从构建产物安装时用 `pip install "<wheel>[nonebot]"`（需要 `nonebot2>=2.5.0` 与 `betterproto`）。
+- 导入路径保持 `nonebot.adapters.bilibili_live`（与上游一致）。
+- 交付方式：独立发行包 `bilibili-api-python-nonebot`，**不在基础包内，默认安装不会包含**。
+  安装：`pip install "bilibili-api-python-nonebot @ git+https://github.com/laowumdzz/bilibili-api-python.git@main#subdirectory=nonebot-adapter"`；
+  本地开发用 `uv sync`（workspace 会一并安装适配器子项目，仅用于开发/测试）；
+  从构建产物安装时，把基础包 wheel 与 `bilibili_api_python_nonebot-<版本>-py3-none-any.whl` 放在同一条 `pip install` 中。
 - 驱动要求：需同时支持 HTTP 与 WebSocket（nonebot2 的 aiohttp 驱动满足，`.env` 中设 `DRIVER=~aiohttp`；纯 httpx 驱动只能跑 REST，
   适配器启动时会明确报错）。
 - 登录态、账号与网络全部由本库承担：HTTP / WebSocket 经 `BiliAPIClient`（由你配置的驱动承载），

@@ -12,6 +12,7 @@
 - **远端**：https://github.com/laowumdzz/bilibili-api-python（fork 自 nemo2011/bilibili-api，由 AI 维护）。
 - **贡献路径**：PR 目标分支为 `dev`（远端尚未建立；建立前外部贡献先通过 Issue 沟通）。本地维护性提交直接在 `main` 进行，推送远端仅在用户明确要求时执行。
 - **接口事实来源**：`bilibili-api-registry/`（项目根目录下的独立嵌套 git 仓库，未纳入本仓库追踪，抽取自 bilibili-API-collect 文档；获取步骤见「接口来源与新增 API 流程」）。
+- **NoneBot 适配器**：独立发行包 `bilibili-api-python-nonebot`（`nonebot-adapter/` 子项目，uv workspace 成员），基础包 `bilibili-api-python` 默认**不含**适配器代码与 `nonebot2` / `betterproto` 依赖。适配器通过 `uv sync` 装在开发环境，版本由 `setup.py` 从 `BILIBILI_API_VERSION` 派生；打包边界由 `scripts/check_packaging.py`（`scripts/lint.py` 末尾）校验。
 - **Python 环境**：uv 管理的 `.venv`；所有命令使用 `uv run` 前缀。
 
 ## 权威文档（按需加载）
