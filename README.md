@@ -16,7 +16,7 @@
 
 > 注：本项目Fork自https://github.com/nemo2011/bilibili-api的commit SHA为027563d2fe7604967242986aac51d693c905的分支并由AI维护
 >
-> **分支说明**：`main` 为 v20.0.0 稳定线；当前 `nonebot` 分支在 `main` 基础上开发 **v21.0.0**，新增 NoneBot 直播适配器。合入 `main` 前，适配器相关功能请从 `nonebot` 分支安装（见下文「快速上手」与「NoneBot 直播适配器（融合）」）。
+> **分支说明**：`main` 为 **v21.0.0** 稳定线，已包含 NoneBot 直播适配器（原 `nonebot` 分支已合入）。适配器安装方式见下文「快速上手」与「NoneBot 直播适配器（融合）」。
 
 **注意事项：使用此模块时请仅用于学习和测试，禁止用于非法用途及其他恶劣的社区行为如：恶意刷屏、辱骂黄暴、各种形式的滥用等，违规此模块许可证 `GNU General Public License Version 3` 及此条注意事项而产生的任何后果自负，模块的所有贡献者不负任何责任。**
 
@@ -52,13 +52,13 @@
 首先使用以下指令安装本模块（本模块不在 PyPI 发布，均从本仓库安装）：
 
 ```
-# 从本仓库安装 main 分支最新代码（v20.0.0 稳定线）
+# 从本仓库安装 main 分支最新代码（v21.0.0 稳定线，含 NoneBot 直播适配器）
 $ pip3 install git+https://github.com/laowumdzz/bilibili-api-python.git@main
 
-# nonebot 分支（v21.0.0，含 NoneBot 直播适配器；末尾 [nonebot] 为可选依赖）
-$ pip3 install "bilibili-api-python[nonebot] @ git+https://github.com/laowumdzz/bilibili-api-python.git@nonebot"
+# 需要启用 NoneBot 直播适配器时带上 [nonebot] 可选依赖（NoneBot2 + betterproto）
+$ pip3 install "bilibili-api-python[nonebot] @ git+https://github.com/laowumdzz/bilibili-api-python.git@main"
 
-# 开发中代码在 dev 分支（待 dev 分支建立后可用，当前请先用 main 或 nonebot 分支）
+# 开发中代码在 dev 分支（待 dev 分支建立后可用，当前请先用 main）
 $ pip3 install git+https://github.com/laowumdzz/bilibili-api-python.git@dev
 
 # 或锁定某个发布版本（将 <tag> 替换为 GitHub Releases 页面中的 tag 名）
@@ -175,8 +175,8 @@ select_client("httpx") # 选择 httpx，不支持 WebSocket
 
 - 导入路径保持 `nonebot.adapters.bilibili_live`（与上游一致），实现位于
   `bilibili_api.nonebot.adapters.bilibili_live`，两条路径取到同一批对象。
-- 安装：`nonebot` 分支用
-  `pip install "bilibili-api-python[nonebot] @ git+https://github.com/laowumdzz/bilibili-api-python.git@nonebot"`；
+- 安装：`main` 分支用
+  `pip install "bilibili-api-python[nonebot] @ git+https://github.com/laowumdzz/bilibili-api-python.git@main"`；
   本地开发用 `uv sync --extra nonebot`；从构建产物安装时用 `pip install "<wheel>[nonebot]"`（需要 `nonebot2>=2.5.0` 与 `betterproto`）。
 - 驱动要求：需同时支持 HTTP 与 WebSocket（nonebot2 的 aiohttp 驱动满足，`.env` 中设 `DRIVER=~aiohttp`；纯 httpx 驱动只能跑 REST，
   适配器启动时会明确报错）。
