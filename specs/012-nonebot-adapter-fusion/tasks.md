@@ -23,7 +23,7 @@ description: "Task list for feature 012-nonebot-adapter-fusion"
 沿用 plan.md 的仓库结构（库 + 同仓适配器）：
 
 - 实现代码：`bilibili_api/nonebot/adapters/bilibili_live/`
-- 驱动桥接：`bilibili_api/clients/NoneBotClient.py`
+- 驱动桥接：`nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py`（2026-11-23 由 D17 移入适配器发行包）
 - 兼容转发入口：`nonebot/adapters/bilibili_live/__init__.py`
 - 测试：`tests/`，帧样本 `tests/fixtures/nonebot_frames/`
 
@@ -35,8 +35,8 @@ description: "Task list for feature 012-nonebot-adapter-fusion"
 
 - [X] T001 清理历史残留：删除 `bilibili_api/nonebot/adapters/**/__pycache__`、`temp/pkgtest/` 与 `temp/tpl.json`，确认 `git status` 只剩本特性目标文件
 - [X] T002 建立目录骨架：`bilibili_api/nonebot/__init__.py`、`bilibili_api/nonebot/adapters/__init__.py`、`bilibili_api/nonebot/adapters/bilibili_live/__init__.py`、`bilibili_api/nonebot/adapters/bilibili_live/models/__init__.py`、`bilibili_api/nonebot/adapters/bilibili_live/pb/__init__.py`
-- [X] T003 更新 `pyproject.toml`：新增 `[project.optional-dependencies] nonebot = ["nonebot2>=2.5.0", "betterproto>=1.2.5,<2"]`；`[dependency-groups] dev` 加入同两项（门禁需要能解析导入）；`[tool.setuptools] packages` 追加 `bilibili_api.nonebot`、`bilibili_api.nonebot.adapters`、`bilibili_api.nonebot.adapters.bilibili_live` 及其 `models`/`pb` 子包、`nonebot.adapters.bilibili_live`；`[tool.pyrefly] project-includes` 追加 `nonebot/**`
-- [X] T004 更新 `scripts/lint.py`：`ruff check` 与 `ruff format --check` 目标从 `./bilibili_api/` 扩为 `./bilibili_api/ ./nonebot/`（不新增任何 exclude）；随后单独跑一次 `uv run pyrefly check` 验证 pyrefly 能接受 PEP 420 命名空间片段（`nonebot/` 无 `__init__.py`）：若报错，改为在 `[tool.pyrefly] project-includes` 用 `nonebot/adapters/bilibili_live/**` 精确包含，并在 `specs/012-nonebot-adapter-fusion/research.md` 补一条决策记录，**不得**用 `ignore`/`exclude` 绕过
+- [X] T003 更新 `pyproject.toml`：新增 `[project.optional-dependencies] nonebot = ["nonebot2>=2.5.0", "betterproto>=1.2.5,<2"]`；`[dependency-groups] dev` 加入同两项（门禁需要能解析导入）；`[tool.setuptools] packages` 追加 `bilibili_api.nonebot`、`bilibili_api.nonebot.adapters`、`bilibili_api.nonebot.adapters.bilibili_live` 及其 `models`/`pb` 子包、`nonebot.adapters.bilibili_live`；`[tool.pyrefly] project-includes` 追加 `nonebot/**`（2026-11-23 由 T065/T067 取代：基础包不再含适配器包与 `[nonebot]` extra）
+- [X] T004 更新 `scripts/lint.py`：`ruff check` 与 `ruff format --check` 目标从 `./bilibili_api/` 扩为 `./bilibili_api/ ./nonebot/`（不新增任何 exclude）；随后单独跑一次 `uv run pyrefly check` 验证 pyrefly 能接受 PEP 420 命名空间片段（`nonebot/` 无 `__init__.py`）：若报错，改为在 `[tool.pyrefly] project-includes` 用 `nonebot/adapters/bilibili_live/**` 精确包含，并在 `specs/012-nonebot-adapter-fusion/research.md` 补一条决策记录，**不得**用 `ignore`/`exclude` 绕过（2026-11-23 由 T066/T069 取代：范围为 `./bilibili_api/ ./nonebot-adapter/`，适配器 pyrefly 独立配置）
 - [X] T005 [P] 搬运 protobuf 生成代码：`pb/{fans_club,interact_word_v2,online_rank_v3,user_dagw}.py` → `bilibili_api/nonebot/adapters/bilibili_live/pb/`；`protos/*.proto` → 仓库根 `protos/`，仅调整相对导入
 - [X] T006 [P] 实现 `bilibili_api/nonebot/adapters/bilibili_live/log.py`：适配器 logger 包装 + `redact_credential()`（只允许输出 uid，禁止输出任何凭据字段值，research D12）；同时保证适配器从不调用库的 `request_log.set_on(True)`，并在 `tests/test_offline_nonebot_accounts.py` 增加一条断言：初始化适配器后 `request_log` 仍处于关闭状态
 
@@ -71,7 +71,7 @@ description: "Task list for feature 012-nonebot-adapter-fusion"
 
 ### Tests for User Story 1 ⚠️（先写，先失败）
 
-- [X] T017 [P] [US1] `tests/test_offline_nonebot_events.py::test_public_symbols`：公共符号清单（适配器/Bot/6 基类/41 事件/31 模型/4 异常/2 消息）+ `nonebot.adapters.bilibili_live.X is bilibili_api.nonebot.adapters.bilibili_live.X`（contracts/adapter-public-api.md §1–§2）
+- [X] T017 [P] [US1] `tests/test_offline_nonebot_events.py::test_public_symbols`：公共符号清单（适配器/Bot/6 基类/41 事件/31 模型/4 异常/2 消息）+ `nonebot.adapters.bilibili_live.X is bilibili_api.nonebot.adapters.bilibili_live.X`（contracts/adapter-public-api.md §1–§2；两条路径同一性断言已于 2026-11-23 随 D17 移除）
 - [X] T018 [P] [US1] 帧样本与录制脚本：`scripts/record_nonebot_frames.py`（只读、人工执行、不入 CI）与 `tests/fixtures/nonebot_frames/`（脱敏后按 cmd 分文件，research D13）
 - [X] T019 [P] [US1] `tests/test_offline_nonebot_frames.py`：41 个 cmd 一一对应事件类型与关键字段快照；三处缺陷帧（无 `data` 的 `DANMU_MSG`、`SUPER_CHAT_MESSAGE`、带 `is_light` 勋章）必须产出事件（SC-010）；畸形帧/未知 cmd 只记录不中断
 
@@ -181,7 +181,7 @@ description: "Task list for feature 012-nonebot-adapter-fusion"
 - [X] T053 为公共类与方法补中文 docstring（Args/Returns/Raises），覆盖 `bilibili_api/nonebot/adapters/bilibili_live/` 与 `bilibili_api/clients/NoneBotClient.py` 的公共符号
 - [X] T054 [P] 运行 `uv run --with "mypy==1.18.2" python scripts/doc_gen.py` 并提交 `docs/modules/` 变更（禁止手改）
 - [X] T055 运行 `uv run pytest -m "not integration"` 与 `uv run python scripts/lint.py`，确保零豁免全绿（SC-005、SC-006；须在 T054 之后执行，避免文档写入与漂移校验竞争）
-- [X] T056 打包验收：`uv build --wheel` 后断言 wheel 同时含 `nonebot/adapters/bilibili_live/__init__.py` 与 `bilibili_api/nonebot/adapters/bilibili_live/__init__.py`，且**不含** `nonebot/__init__.py`（SC-007）
+- [X] T056 打包验收：`uv build --wheel` 后断言 wheel 同时含 `nonebot/adapters/bilibili_live/__init__.py` 与 `bilibili_api/nonebot/adapters/bilibili_live/__init__.py`，且**不含** `nonebot/__init__.py`（SC-007；2026-11-23 由 T069/T070 取代：基础包不含适配器，适配器 wheel 只含公开路径）
 - [X] T057 新增集成用例 `tests/test_nonebot_live.py`：真实连接收至少一帧后主动断开，不发任何写操作。标记与凭据口径（严格按宪章 IV）：**先实测匿名连接**（`LiveDanmaku` 允许 uid=0 匿名）——匿名可连则只声明 `integration`，**不声明 `readonly`**（宪章把 readonly 限定为 GET 式读请求，WS 订阅不属于该范围）；匿名不可连则必须经 `tests/conftest.py` 的 `credential` fixture 取登录态（禁止自行读环境变量或 cookie 文件）并同时声明 `integration` + `cred1`。判定结果写入 `specs/012-nonebot-adapter-fusion/research.md`
 - [X] T058 性能基线：在 `tests/test_offline_nonebot_frames.py` 中回放 1000 帧断言 ≤ 1 秒且顺序一致（SC-009）
 - [X] T059 提交拆分（涉及 `bilibili_api/nonebot/`、`bilibili_api/clients/NoneBotClient.py`、`nonebot/adapters/bilibili_live/`、`pyproject.toml`、`scripts/lint.py`、`tests/`、`docs/modules/`、`CHANGELOGS/`、`THIRD_PARTY_NOTICES.md`、`README.md`）：先把 `bilibili_api/__init__.py` 的 `BILIBILI_API_VERSION` 提升到 `21.0.0`（破坏性变更，单一版本源）并更新 `CHANGELOGS/`；再按 `docs(spec)` 规格入库、`feat(nonebot)` 适配器主体、`fix(nonebot)` 三处上游缺陷、`test(nonebot)` 测试与样本、`build` 依赖与打包拆分提交；含破坏性变更的提交带 `BREAKING CHANGE: 配置由 cookie 改为凭据存储 uid 引用`
@@ -312,15 +312,17 @@ T035 存储异常透传      → adapter.py 启动路径
 
 | 小节 | 结果 |
 |------|------|
-| §1 导入与身份 | `True`（41 事件 / 6 基类 / 31 模型 / 4 异常 / 2 消息 + Adapter / WebBot / OpenBot） |
+| §1 导入与打包边界 | 2026-11-23 起以 `scripts/check_packaging.py`（T069）为准；适配器只保留 `nonebot.adapters.bilibili_live` 单一路径 |
 | §2 事件保真与缺陷修复 | `tests/test_offline_nonebot_events.py` + `..._frames.py` 73 passed（48 帧合成样本 / 41 事件类；T062 追加 8 帧真实录制样本后） |
 | §3 配置校验 | `tests/test_offline_nonebot_config.py` 21 passed |
 | §4 调度与连接时机 | `tests/test_offline_nonebot_scheduler.py` 13 passed（T061 追加心跳超时用例后） |
 | §5 真实连接冒烟 | `tests/test_nonebot_live.py` 1 passed（匿名） |
-| §6 打包完整性 | wheel `bilibili_api_python-21.0.0-py3-none-any.whl`：含两条路径、无 `nonebot/__init__.py`；解包后两条导入路径均可导入且对象同一 |
+| §6 打包完整性 | 2026-11-23 起：基础包 wheel 不含适配器；适配器 wheel 含 `nonebot.adapters.bilibili_live` 且版本一致（T069/T070） |
 | §7 门禁与文档 | `uv run python scripts/lint.py` 全绿；`docs/modules/` 无漂移 |
 | §8 许可与归属 | `THIRD_PARTY_NOTICES.md` 四项关键字全部命中 |
 | §9 破坏性变更告知 | README 迁移段含「写入凭据存储」示例与 uid 前后对照；配置用例断言错误文本指向 README |
+
+> 2026-11-23 的 D17 变更把适配器拆为独立发行包，§1/§6 的旧判定已由 Phase 10（T065–T072）取代。
 
 **未覆盖 / 已知限制**：
 
@@ -349,6 +351,19 @@ T035 存储异常透传      → adapter.py 启动路径
 | T062 | 完成（真实帧入库） | 2026-11-22 用 `scripts/record_nonebot_frames.py` 完成两轮 90 秒只读录制：房间 6（真实 7734200，8 cmd / 28 帧）与房间 21452505（13 cmd / 358 帧），均 `live_status=1`、匿名凭据。人工脱敏后入库 `tests/fixtures/nonebot_frames/recorded/`（每 cmd 首帧，8 个已建模 + 4 个未建模），新增 8 条结构回放断言、样本清单锁定与未建模 cmd 跳过断言（`test_offline_nonebot_frames.py`，67 passed）。`HOT_RANK_SETTLEMENT` / `ROOM_ADMINS` 未在录制窗口出现，仍只由合成样本覆盖；pb 帧（`INTERACT_WORD_V2` / `ONLINE_RANK_V3`）已在会话内验证可解析但含昵称未入库。全部取舍见 `recorded/README.md` 与 research D13「执行结果」 |
 | T063 | 保留（回滚不可行） | 回滚到 main 版本后实测 `uv run ruff format --check tests/test_ass.py` 失败（3 处 `make_*_file_subtitle` 调用超出行宽）；仓库 `core.hooksPath=.githooks` 的 pre-commit 会对暂存 `.py` 跑 ruff format，回滚将使任何触碰该文件的提交必然被门禁拦截。故保留该纯格式化重排（无逻辑改动），动机记录于本节与对应提交说明 |
 | T064 | 完成（补决策记录） | `research.md` D16：`_pydantic.py` 把 17 处校验器装饰器的返回类型收窄为确定的 `Callable[[Any], Any]`，替代逐处 `# type: ignore` / `cast`（项目类型检查零容忍），并记录不合并回调用方的理由 |
+
+---
+
+## Phase 10: 适配器独立发行包（2026-11-23，D17）
+
+- [X] T065 把适配器实现从 `bilibili_api/nonebot/...` 移到 `nonebot-adapter/nonebot/adapters/bilibili_live/`，并把驱动桥接 `bilibili_api/clients/NoneBotClient.py` 一并移入，删除 `bilibili_api.nonebot...` 内部路径；跨包相对导入改为绝对 `bilibili_api.*`。
+- [X] T066 新增 uv workspace 成员 `nonebot-adapter/`：`pyproject.toml`（包清单 + 独立 pyrefly 配置 + workspace source）、`setup.py`（从 `BILIBILI_API_VERSION` 派生版本与精确基础包依赖）、`README.md`。
+- [X] T067 基础包 `pyproject.toml` 移除适配器 packages 与 `[nonebot]` extra；dev 组改为依赖 workspace 适配器包；`pyrefly` 范围回到 `bilibili_api/**`。
+- [X] T068 更新测试与 quickstart 到单一公开路径；删除双路径同一性断言（D17）。
+- [X] T069 新增 `scripts/check_packaging.py` 并接入 `scripts/lint.py`：基础包 wheel 与 sdist 无适配器/NoneBot 依赖，适配器 wheel 含公开路径、版本一致、精确依赖基础包；`MANIFEST.in` 将 `nonebot-adapter/` 从基础包 sdist 中 prune。
+- [X] T070 更新发布工作流：基础包 sdist + wheel 与适配器 wheel 分别构建并一同挂 Release；适配器不构建 sdist。
+- [X] T071 同步 README / CHANGELOGS/v21 / THIRD_PARTY_NOTICES / AGENTS 与 spec/plan/research/contracts/quickstart 的安装与交付口径。
+- [X] T072 验收：`uv run python scripts/lint.py` 全绿（含打包边界）、`uv run pytest -m "not integration"` 全绿；两个 wheel 的路径断言符合 T069。
 
 验证：`uv run pytest -m "not integration"` → 532 passed / 1 skipped；`uv run python scripts/lint.py` 全绿（ruff、pyrefly、类型棘轮、`docs/modules/` 无漂移）。
 

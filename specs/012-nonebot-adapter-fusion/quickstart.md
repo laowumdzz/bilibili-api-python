@@ -7,20 +7,22 @@
 ## 0. 前置
 
 ```bash
-uv sync                      # 安装依赖（含 dev 组）
+uv sync                      # 安装依赖（dev 组会一并安装 workspace 适配器子项目，仅开发/测试用）
 uv run python install.py     # 初始化 Git Hooks（首次）
 ```
 
 - 需凭据的步骤另见 §5，其余全部离线可跑。
-- 未安装 NoneBot 运行时时，`import bilibili_api` 必须仍然成功。
+- 终端用户安装基础包时不含适配器；`uv sync` 安装适配器只为仓库开发/测试。
+- 未安装适配器发行包时，`import bilibili_api` 必须仍然成功，`nonebot.adapters.bilibili_live` 不可导入。
 
-## 1. 导入与身份（SC-001 / FR-001）
+## 1. 导入与打包边界（SC-001 / SC-007 / FR-001 / FR-002）
 
 ```bash
-uv run python -X utf8 -c "import nonebot.adapters.bilibili_live as a, bilibili_api.nonebot.adapters.bilibili_live as b; print(a.DanmakuEvent is b.DanmakuEvent)"
+uv run python -X utf8 -c "import nonebot.adapters.bilibili_live as a; print(a.DanmakuEvent)"
+uv run python scripts/check_packaging.py
 ```
 
-期望：输出 `True`；随后导入清单脚本（`tests/test_offline_nonebot_events.py::test_public_symbols`）逐项校验 41 个事件类、6 个基类、31 个模型、4 个异常、2 个消息类是否存在。
+期望：第一条成功输出事件类；第二条确认基础包 wheel 不含适配器文件与 NoneBot 依赖，适配器 wheel 含 `nonebot.adapters.bilibili_live`、版本与基础包一致且精确依赖同版本基础包。随后导入清单脚本（`tests/test_offline_nonebot_events.py::test_public_symbols`）逐项校验 41 个事件类、6 个基类、31 个模型、4 个异常、2 个消息类是否存在。
 
 ## 2. 事件保真与缺陷修复（SC-002 / SC-010）
 

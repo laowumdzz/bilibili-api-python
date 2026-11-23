@@ -6,6 +6,8 @@
 
 ## D1. 代码落位与双导入路径
 
+> **已被 D17（2026-11-23）取代**：适配器改为独立发行包，基础包不含适配器，且不再保留 `bilibili_api.nonebot...` 内部路径。以下内容保留为历史决策记录。
+
 **Decision**: 实现代码放 `bilibili_api/nonebot/adapters/bilibili_live/`；仓库根新增 `nonebot/adapters/bilibili_live/__init__.py` 作为**纯转发**入口；两者由同一发行物交付。
 
 **Rationale**:
@@ -18,6 +20,8 @@
 - 迁移到 src 布局：牵动仓库全部路径假设（lint 路径、pyinstaller hook、doc_gen），超出本特性范围。
 
 ## D2. 单个 wheel 同时交付两个路径（实验验证）
+
+> **已被 D17（2026-11-23）取代**：基础包 wheel 不再包含适配器文件；适配器由独立 wheel 交付且只保留公开路径。以下内容保留为历史决策记录。
 
 **Decision**: 在 `[tool.setuptools] packages` 中同时登记 `bilibili_api.nonebot.*` 与 `nonebot.adapters.bilibili_live`，**不**提供 `nonebot/__init__.py`。
 
@@ -32,6 +36,8 @@
 ## D3. HTTP/WebSocket 归属：NoneBot 驱动承载的 `BiliAPIClient`
 
 **Decision**: 新增 `bilibili_api/clients/NoneBotClient.py`（驱动承载的 `BiliAPIClient` 实现，含 4 个 `ws_*` 方法）；适配器启动时经 `register_client()` 注册并选中，仅当当前没有已选客户端时才接管。
+
+> **2026-11-23 路径变更（D17）**：该实现已移至 `nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py`，随适配器独立发行包交付；基础包不再包含任何 `import nonebot` 的模块。
 
 **Rationale**:
 - 宪章 I 要求 HTTP 必须经 `BiliAPIClient`，自定义客户端必须经 `register_client()`；宪章「反爬集中管理」要求 WBI/buvid 只能在 `_wbi` / `_anti_spider` 里。
@@ -218,4 +224,18 @@ nav（WBI 密钥）与 buvid 由库内 `_wbi` / `_anti_spider` 负责，适配�
 - 收窄集中在 42 行模块内：运行时仍是 pydantic 原装饰器（不改变行为），类型层变成确定的 `Callable[[Any], Any]`，三处调用方各多一行 import。
 - 该文件不在 plan.md 的文件清单内，属实现阶段补齐。合并回调用方会在 3 个文件里重复同一别名、同一段解释与同一处 pydantic 依赖，收益为负。
 
-**Consequences**: 多一个私有文件；`__all__` 只有类型别名与三个装饰器构造函数，不进入 `bilibili_api.nonebot.adapters.bilibili_live` 的公共符号；若 pydantic 修正存根返回类型，可整模块删除并把调用点换回原生装饰器。
+**Consequences**: 多一个私有文件；`__all__` 只有类型别名与三个装饰器构造函数，不进入 `nonebot.adapters.bilibili_live` 的公共符号；若 pydantic 修正存根返回类型，可整模块删除并把调用点换回原生装饰器。
+
+## D17. 适配器拆分为独立发行包（2026-11-23，取代 D1 / D2）
+
+**Decision**: 基础包 `bilibili-api-python` 不含适配器；适配器作为独立发行包 `bilibili-api-python-nonebot` 交付，源码位于 `nonebot-adapter/` 子项目，导入路径只保留 `nonebot.adapters.bilibili_live`。基础包删除 `[nonebot]` extra 与相关 `packages` 条目；适配器子项目作为 uv workspace 成员，`setup.py` 从 `BILIBILI_API_VERSION` 派生版本并精确依赖同版本基础包。
+
+**Rationale（实验结论）**:
+- 用户要求默认安装不包含适配器；extras 只能追加依赖、不能排除文件，因此必须拆分发行物。
+- 只保留公开路径：适配器 wheel 只安装 `nonebot/adapters/bilibili_live/`，不向基础包 `bilibili_api` 命名空间写文件，避免跨发行包的目录合并。
+- uv workspace 已验证：根包 dev 组依赖 workspace 成员形成「基础包 ← 适配器」的开发期依赖环可正常解析与安装，`uv sync` 后两条导入路径源码直达。
+
+**Consequences**:
+- `bilibili_api.nonebot...` 内部路径移除；测试与文档改用 `nonebot.adapters.bilibili_live`。
+- `scripts/lint.py` 增加适配器子项目独立 pyrefly 检查（`search-path = [".."]` 解析基础包源码）与 `scripts/check_packaging.py` 打包边界校验。
+- 发布流程构建基础包 sdist + wheel 与适配器 wheel，二者一同挂 GitHub Release；适配器不单独发布 sdist。

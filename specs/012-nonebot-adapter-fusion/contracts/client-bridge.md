@@ -1,6 +1,6 @@
 # Contract: NoneBot 驱动 ↔ `BiliAPIClient` 桥接
 
-**Feature**: `012-nonebot-adapter-fusion` | **实现**: `bilibili_api/clients/NoneBotClient.py`
+**Feature**: `012-nonebot-adapter-fusion` | **实现**: `nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py`（随适配器独立发行包交付）
 
 本契约定义「由 NoneBot 驱动承载的客户端」必须满足的语义，是宪章 I（HTTP 必须经抽象层）与澄清 Q1（`DRIVER` 继续生效）的落地点。所有结论均已在 nonebot2 2.5.0 + aiohttp 3.14.3 / httpx 0.28.1 环境中核对过源码。
 

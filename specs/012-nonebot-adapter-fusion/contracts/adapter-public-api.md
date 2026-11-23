@@ -1,20 +1,19 @@
 # Contract: 适配器公共 API
 
-**Feature**: `012-nonebot-adapter-fusion` | **Scope**: `nonebot.adapters.bilibili_live`（与 `bilibili_api.nonebot.adapters.bilibili_live` 为同一批对象）
+**Feature**: `012-nonebot-adapter-fusion` | **Scope**: `nonebot.adapters.bilibili_live`（由独立发行包 `bilibili-api-python-nonebot` 提供；基础包不含该路径）
 
-本契约锁定「现有插件零改动」的判定口径（FR-001 / SC-001）。所有符号必须可导入、名称一致，且两条导入路径取到的必须是**同一个对象**（`is` 为真），以保证 `isinstance` 与注册表判断不受导入路径影响。
+本契约锁定「现有插件零改动」的判定口径（FR-001 / SC-001）。所有符号必须可导入、名称一致；适配器只保留 `nonebot.adapters.bilibili_live` 一条导入路径（D17）。
 
 ## 1. 导入与身份
 
 ```python
 from nonebot.adapters.bilibili_live import DanmakuEvent
-from bilibili_api.nonebot.adapters.bilibili_live import DanmakuEvent as Same
 
-assert DanmakuEvent is Same          # 转发层只做再导出，不复制类
+assert DanmakuEvent.__module__.startswith("nonebot.adapters.bilibili_live")
 ```
 
-- 实现位于 `bilibili_api/nonebot/adapters/bilibili_live/`；`nonebot/adapters/bilibili_live/__init__.py` 只允许出现显式再导出（`X as X` 形式），不得含逻辑。
-- 未安装 `nonebot2` 时，导入 `bilibili_api` 必须仍然成功；只有导入适配器子包时才允许因缺少依赖而失败。
+- 实现位于 `nonebot-adapter/nonebot/adapters/bilibili_live/`（独立发行包）；`__init__.py` 只允许出现显式再导出（`X as X` 形式），不得含逻辑。
+- 未安装适配器发行包时，导入 `bilibili_api` 必须仍然成功；导入 `nonebot.adapters.bilibili_live` 才允许因缺少发行包或 `nonebot2` 而失败。
 
 ## 2. 顶层符号清单
 

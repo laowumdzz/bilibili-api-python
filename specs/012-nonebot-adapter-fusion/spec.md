@@ -12,7 +12,7 @@
 
 ### Session 2026-11-22
 
-- Q: 融合后适配器的导入路径怎么定？ → A: 保留 `nonebot.adapters.bilibili_live`，代码置于仓库根 `nonebot/adapters/bilibili_live/`，与 `bilibili_api` 由同一发行物安装交付。
+- Q: 融合后适配器的导入路径怎么定？ → A: 保留 `nonebot.adapters.bilibili_live`；代码位于 `nonebot-adapter/nonebot/adapters/bilibili_live/`，由独立发行包交付（见 2026-11-23 澄清）。
 - Q: 弹幕协议与数据层复用多少库既有实现？ → A: 部分复用——登录态用 `Credential`、账号用凭据存储管理器、HTTP 与 WebSocket 走 `BiliAPIClient` 抽象；弹幕帧解包、事件解析与事件类保留适配器自有实现（含既有 betterproto 数据类型）。
 - Q: 多账号调度与连接时机是否纳入本次特性？ → A: 全部纳入（多账号按添加顺序选号、刷新失败切换、ON/AUTO/MANUAL 连接时机、存储路径覆盖）。
 - Q: 开放平台（OpenBot / 身份码 / 互动玩法）这条链路是否保留？ → A: 保留但拆到后续特性；本次只融合网页弹幕（WebBot）链路，并为开放平台留出清晰扩展点。
@@ -22,11 +22,15 @@
 - Q: 「开播才连」靠什么判断开播？ → A: 逐个查询配置房间的开播状态，不要求账号关注；默认每房间 60 秒一轮、同轮相邻请求间隔不小于 2 秒，两者可配，失败只退避不加速。
 - Q: 账号出问题时切换粒度是整个账号还是单个房间？ → A: 按失败类型分流——凭据类失败整号切换（该账号名下所有房间一起换），连接类失败只影响单个房间。
 
+### Session 2026-11-23
+
+- Q: 默认安装是否应包含 NoneBot 适配器？ → A: 不应包含。基础包 `bilibili-api-python` 的构建产物与默认安装 MUST NOT 含适配器代码，也 MUST NOT 安装 `nonebot2` / `betterproto`；适配器改由独立发行包 `bilibili-api-python-nonebot`（同仓库 `nonebot-adapter/` 子项目）交付，只有用户显式安装该发行包才获得。此决定取代 2026-11-22 的「同一发行物交付」约定（FR-002 / SC-007 已同步修订）。
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - 网页弹幕 Bot 代码级平移接入 (Priority: P1)
 
-已有 NoneBot 机器人作者把依赖从上游 `nonebot-adapter-bilibili-live` 换成本仓库同一个发行物后，`from nonebot.adapters.bilibili_live import ...` 的写法、事件类名、事件字段全部照旧，弹幕、礼物、上舰、进房等事件继续被插件收到；唯一需要做的一次性迁移是把账号从配置里的 cookie 字符串改为库凭据存储中的 uid 引用（启动时会明确指出该怎么改）。同时上游 0.2.6 会让主路径失效的三处缺陷被修掉（网页弹幕帧不再被丢弃、醒目留言不再报错、带粉丝勋章的网页事件不再校验失败）。
+已有 NoneBot 机器人作者把依赖从上游 `nonebot-adapter-bilibili-live` 换成同仓库的适配器发行包 `bilibili-api-python-nonebot` 后，`from nonebot.adapters.bilibili_live import ...` 的写法、事件类名、事件字段全部照旧，弹幕、礼物、上舰、进房等事件继续被插件收到；唯一需要做的一次性迁移是把账号从配置里的 cookie 字符串改为库凭据存储中的 uid 引用（启动时会明确指出该怎么改）。同时上游 0.2.6 会让主路径失效的三处缺陷被修掉（网页弹幕帧不再被丢弃、醒目留言不再报错、带粉丝勋章的网页事件不再校验失败）。
 
 **Why this priority**: 这是「融合」的最小闭环——没有它，其余能力都无处附着；有它，融合就从「换了个仓库」变成「可以逐步下沉实现」。
 
@@ -105,7 +109,7 @@
 
 1. **Given** 融合后的仓库，**When** 检查第三方声明，**Then** 可定位上游仓库 URL、基线版本与 commit、MIT 全文与版权行。
 2. **Given** 融合后的仓库，**When** 运行全量门禁，**Then** 全绿通过，且 ruff 与类型检查配置中没有为适配器新增的排除/豁免。
-3. **Given** 从构建产物安装，**When** 导入库与适配器，**Then** 两者均可用，且未安装 NoneBot 运行时不影响库本身的导入。
+3. **Given** 从构建产物安装，**When** 先安装基础包再安装适配器发行包，**Then** 导入库与适配器均可用；只安装基础包时库本身可导入，适配器不可导入，且未安装 NoneBot 运行时不影响库本身的导入。
 
 ---
 
@@ -131,7 +135,7 @@
 ### Functional Requirements
 
 - **FR-001**: 适配器 MUST 以 `nonebot.adapters.bilibili_live` 为导入路径交付，公共符号（适配器、Bot、事件类、消息与消息段、数据模型、异常）名称与上游基线版本保持一致。
-- **FR-002**: 适配器与库 MUST 由同一发行物交付，用户在同一个安装中获得两者；未安装 NoneBot 运行时 MUST NOT 影响库本身的导入与使用。
+- **FR-002**: 适配器 MUST 作为独立发行包 `bilibili-api-python-nonebot` 交付，MUST NOT 包含在基础包 `bilibili-api-python` 的构建产物或默认安装中；用户显式安装适配器发行包后获得两者。未安装 NoneBot 运行时或未安装适配器发行包 MUST NOT 影响库本身的导入与使用。
 - **FR-003**: 本仓库 MUST 继续保持 GPL-3.0-or-later 分发，并 MUST 保留上游 MIT 许可全文、版权行、来源仓库 URL 与基线版本/commit。
 - **FR-004**: 适配器 MUST 以库的凭据存储为账号的唯一事实源；配置 MUST 通过账号标识（uid）引用存储中的账号。配置中出现上游式 cookie 字符串时 MUST 在启动期显式报错并给出迁移指引（先写入凭据存储、再以 uid 引用），MUST NOT 静默忽略、临时接受或另立一套凭据表示。
 - **FR-005**: 账号选择 MUST 遵循凭据存储的插入顺序，并能按当前顺序选号；账号的新增与移除由运维经库的凭据存储 API 完成，适配器每次启动 MUST 重新读取存储以反映最新顺序与集合，MUST NOT 自行增删账号。
@@ -176,7 +180,7 @@
 - **SC-004**: 「开播才连」策略下，开播后一个轮询周期内开始连接、下播后断开；50 房间场景下任意两个查询请求的间隔不小于配置下限（默认 2 秒），失败时实际请求速率不上升。
 - **SC-005**: 全量门禁 `uv run python scripts/lint.py` 全绿，ruff 与类型检查配置中针对适配器的新增排除/豁免条目为 0。
 - **SC-006**: 新增离线用例全绿，既有测试零回归；离线用例对外网请求数为 0。
-- **SC-007**: 从构建产物安装后，`import bilibili_api` 与 `import nonebot.adapters.bilibili_live` 均成功，构建产物中确实包含适配器文件。
+- **SC-007**: 基础包 wheel 不含适配器文件与 NoneBot 依赖；适配器 wheel 含 `nonebot.adapters.bilibili_live`，版本与基础包一致且精确依赖同版本基础包；两个 wheel 安装后 `import bilibili_api` 与 `import nonebot.adapters.bilibili_live` 均成功，仅安装基础包时后者不可导入。
 - **SC-008**: 仓库内可检索到上游来源 URL、基线版本与 commit、MIT 全文与版权行，各 1 处以上。
 - **SC-009**: 离线回放 1000 帧样本，分发耗时不超过 1 秒（本机常规硬件），事件顺序与输入顺序完全一致。
 - **SC-010**: 三组缺陷帧样本（网页 `DANMU_MSG`、醒目留言、带粉丝勋章的网页事件）回放后事件产生率为 100%，且勋章点亮状态与原始帧一致。
@@ -186,11 +190,11 @@
 ## Assumptions
 
 - 上游基线取 `nonebot-adapter-bilibili-live` 0.2.6（commit `3f2c9bc2e74e02eaeb1a2192335f84eb3391782e`），以该版本的事件字段与配置形态作为兼容基线。
-- 适配器代码位于仓库根 `nonebot/adapters/bilibili_live/`；因仓库根布局，开发环境下该目录与已安装的 NoneBot 包同名，需在开发流程中约定可验证的导入方式（由后续计划阶段裁决具体做法）。
+- 适配器代码位于 `nonebot-adapter/` 子项目（uv workspace 成员），导入根为 `nonebot`（不带 `__init__.py`，安装后与真实 NoneBot 包在 site-packages 合并）；基础包源码树与 wheel 均不包含适配器。
 - 门禁检查范围扩大到适配器目录（`ruff` 与类型检查的 include 扩展），而不是把该目录排除在检查之外。
-- NoneBot 运行时作为可选依赖引入；只有导入适配器时才需要它。版本下限为 2.5.0（更早版本的 aiohttp 驱动在 WebSocket 正常关闭时会漏出 `TypeError`），且弹幕链路只在实现 WebSocket 能力的驱动下可用——纯 HTTP 驱动（如 nonebot 的 httpx 驱动）只能跑 REST，启动期必须明确报错。
+- NoneBot 运行时是适配器发行包的必装依赖（基础包不安装它）；只有安装适配器包后才需要它。版本下限为 2.5.0（更早版本的 aiohttp 驱动在 WebSocket 正常关闭时会漏出 `TypeError`），且弹幕链路只在实现 WebSocket 能力的驱动下可用——纯 HTTP 驱动（如 nonebot 的 httpx 驱动）只能跑 REST，启动期必须明确报错。
 - 驱动承载的客户端经库的进程级选中生效。由于库在导入时已默认选中内置客户端（无法区分「默认」与「用户显式选择」），适配器启动时 MUST 接管选择并以日志记录；用户可在适配器启动后再次经注册入口覆盖，以保持"自定义客户端可整体替换"。
-- 融合后不单独维护适配器版本号，也不单独发布到包索引（宪章禁止上传 PyPI），版本随库单一版本源推进；下游经 git 或 Release 产物安装。
+- 融合后不单独维护适配器版本号（`nonebot-adapter/setup.py` 从 `BILIBILI_API_VERSION` 派生），也不单独发布到包索引（宪章禁止上传 PyPI）；适配器作为独立发行包与基础包一同经 git 或 GitHub Release 产物分发。
 - 适配器内部仍以既有 betterproto 数据类型承载事件字段（本次不做数据层替换），但网络与凭据层全部下沉到库。
 - 以单进程、单事件循环运行为主；凭据存储的跨循环限制按库既有约束显式暴露。
 - 账号配置形态的变更是破坏性变更：上游的 cookie 字符串写法不再被接受，提交信息 MUST 标注 `BREAKING CHANGE`，README 与迁移说明 MUST 给出「先写入凭据存储、再以 uid 引用」的完整步骤。
