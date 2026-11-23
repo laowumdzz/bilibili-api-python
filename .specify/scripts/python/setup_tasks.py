@@ -126,13 +126,16 @@ def main(argv: list[str] | None = None) -> int:
     docs = _available_docs(paths)
 
     try:
-        tasks_template_content = resolve_template_content("tasks-template", paths.repo_root)
+        tasks_template_content = resolve_template_content(
+            "tasks-template", paths.repo_root
+        )
     except TemplateResolutionError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     if tasks_template_content is None:
         print(
-            f"ERROR: Could not resolve required tasks-template from the template override stack for {paths.repo_root}",
+            "ERROR: Could not resolve required tasks-template from the template "
+            f"override stack for {paths.repo_root}",
             file=sys.stderr,
         )
         print(

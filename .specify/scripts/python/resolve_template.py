@@ -37,7 +37,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if content is None:
         print(
-            f"ERROR: Could not resolve required {args.template_name} from the template override stack for {repo_root}",
+            f"ERROR: Could not resolve required {args.template_name} from the "
+            f"template override stack for {repo_root}",
             file=sys.stderr,
         )
         return 1
