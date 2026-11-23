@@ -1,3 +1,12 @@
+"""
+nonebot.adapters.bilibili_live
+
+NoneBot 直播适配器公共入口（与上游 `nonebot-adapter-bilibili-live` 0.2.6 的导入路径一致）。
+
+本包属于独立发行包 `bilibili-api-python-nonebot`，不随基础包
+`bilibili-api-python` 安装；全部公共符号在此显式再导出，不含业务逻辑。
+"""
+
 from __future__ import annotations
 
 from .adapter import Adapter as Adapter

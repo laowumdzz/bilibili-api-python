@@ -11,11 +11,10 @@ from betterproto import (
 from betterproto import (
     Message as ProtoMessage,
 )
+from nonebot.adapters import Event as BaseEvent
 from nonebot.compat import model_dump, type_validate_python
 from nonebot.utils import escape_tag
 from typing_extensions import override
-
-from nonebot.adapters import Event as BaseEvent
 
 from ._pydantic import model_before
 from .exception import InteractionEndException

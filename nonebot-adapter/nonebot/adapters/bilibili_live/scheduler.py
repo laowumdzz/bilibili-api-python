@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.scheduler
+nonebot.adapters.bilibili_live.scheduler
 
 连接时机策略（ON / AUTO / MANUAL）与房间订阅编排。
 
@@ -22,7 +22,8 @@ from enum import Enum
 import time
 from typing import Any, Protocol
 
-from ....exceptions import ArgsException
+from bilibili_api.exceptions import ArgsException
+
 from .accounts import AccountPool, FailureClass, classify_failure, is_permanent_credential_error
 from .config import ConnectionTiming, NoneBotLiveConfig
 from .const import MAX_BACKOFF_INTERVAL, RECONNECT_INTERVAL

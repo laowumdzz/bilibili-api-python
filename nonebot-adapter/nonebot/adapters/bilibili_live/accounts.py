@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.accounts
+nonebot.adapters.bilibili_live.accounts
 
 多账号调度：账号池、失败分类、凭据刷新与整号切换。
 
@@ -15,7 +15,7 @@ from collections.abc import Awaitable, Callable
 from enum import Enum
 import json
 
-from ....exceptions import (
+from bilibili_api.exceptions import (
     ArgsException,
     CookiesRefreshException,
     CredentialNoAcTimeValueException,
@@ -28,8 +28,9 @@ from ....exceptions import (
     ResponseCodeException,
     WbiRetryTimesExceedException,
 )
-from ....utils.credential_store import BaseCredentialStoreManager
-from ....utils.network import Credential
+from bilibili_api.utils.credential_store import BaseCredentialStoreManager
+from bilibili_api.utils.network import Credential
+
 from .config import NoneBotLiveConfig
 from .log import log, redact_credential
 

@@ -1,5 +1,5 @@
 """
-bilibili_api.clients.NoneBotClient
+nonebot.adapters.bilibili_live.NoneBotClient
 
 由 NoneBot 驱动承载的 `BiliAPIClient` 实现（HTTP + WebSocket + 流式下载）。
 
@@ -20,6 +20,7 @@ from typing import IO, Any, cast
 import warnings
 
 from multidict import CIMultiDict
+import nonebot
 from nonebot.drivers import (
     URL,
     Driver,
@@ -32,10 +33,8 @@ from nonebot.drivers import (
 )
 from nonebot.exception import WebSocketClosed
 
-import nonebot
-
-from ..exceptions import ArgsException, NetworkException
-from ..utils.network import BiliAPIClient, BiliAPIFile, BiliAPIResponse, BiliWsMsgType
+from bilibili_api.exceptions import ArgsException, NetworkException
+from bilibili_api.utils.network import BiliAPIClient, BiliAPIFile, BiliAPIResponse, BiliWsMsgType
 
 
 def _is_transport_error(error: BaseException) -> bool:

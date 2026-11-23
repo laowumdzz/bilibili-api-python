@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-import pytest
-
-from bilibili_api.exceptions import ArgsException
-import bilibili_api.nonebot.adapters.bilibili_live as impl
-from bilibili_api.nonebot.adapters.bilibili_live.bot import OpenBot, WebBot
-from bilibili_api.nonebot.adapters.bilibili_live.event import (
+import nonebot.adapters.bilibili_live as impl
+from nonebot.adapters.bilibili_live.bot import OpenBot, WebBot
+from nonebot.adapters.bilibili_live.event import (
     DanmakuEvent,
     HeartbeatEvent,
     SuperChatEvent,
     UserEnterEvent,
 )
-from bilibili_api.nonebot.adapters.bilibili_live.message import Message, MessageSegment
-import nonebot.adapters.bilibili_live as compat
+from nonebot.adapters.bilibili_live.message import Message, MessageSegment
+import pytest
+
+from bilibili_api.exceptions import ArgsException
 
 EVENT_CLASSES = [
     "AreaRankChangedEvent",
@@ -103,19 +102,11 @@ def test_public_symbols() -> None:
     """SC-001：公共符号 100% 可导入且名称一致。"""
     symbols = EVENT_CLASSES + BASE_CLASSES + MODEL_CLASSES + EXCEPTION_CLASSES
     symbols += ["Adapter", "WebBot", "OpenBot", "Message", "MessageSegment"]
-    missing = [name for name in symbols if not hasattr(compat, name)]
+    missing = [name for name in symbols if not hasattr(impl, name)]
     assert missing == []
-    impl_missing = [name for name in symbols if not hasattr(impl, name)]
-    assert impl_missing == []
     assert len(EVENT_CLASSES) == 41
     assert len(BASE_CLASSES) == 6
     assert len(MODEL_CLASSES) == 31
-
-
-def test_two_import_paths_share_objects() -> None:
-    """两条导入路径取到同一批对象（`is` 为真）。"""
-    for name in EVENT_CLASSES + MODEL_CLASSES + EXCEPTION_CLASSES + ["Adapter", "WebBot", "OpenBot", "Message"]:
-        assert getattr(compat, name) is getattr(impl, name), name
 
 
 def test_message_segments() -> None:
@@ -226,7 +217,7 @@ def test_web_bot_api_whitelist() -> None:
     """`_call_api` 只分发公共属性；私有名抛 ApiNotAvailable。"""
     import asyncio
 
-    from bilibili_api.nonebot.adapters.bilibili_live.exception import ApiNotAvailable
+    from nonebot.adapters.bilibili_live.exception import ApiNotAvailable
 
     async def run() -> None:
         adapter = impl.Adapter.__new__(impl.Adapter)

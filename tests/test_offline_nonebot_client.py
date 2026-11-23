@@ -8,11 +8,11 @@ import pathlib
 from typing import Any
 import warnings
 
+from nonebot.adapters.bilibili_live.NoneBotClient import NoneBotClient, ensure_websocket_support
 from nonebot.drivers import Response
 from nonebot.exception import WebSocketClosed
 import pytest
 
-from bilibili_api.clients.NoneBotClient import NoneBotClient, ensure_websocket_support
 from bilibili_api.exceptions import ArgsException, NetworkException
 from bilibili_api.utils.network import BiliAPIFile, BiliAPIResponse, BiliWsMsgType
 from tests.nonebot_fakes import FakeDriver, FakeWebSocket, HttpOnlyDriver
@@ -238,8 +238,8 @@ class StubLibraryClient:
 
 
 def make_web_bot(credential: Any) -> Any:
-    from bilibili_api.nonebot.adapters.bilibili_live.adapter import Adapter
-    from bilibili_api.nonebot.adapters.bilibili_live.bot import WebBot
+    from nonebot.adapters.bilibili_live.adapter import Adapter
+    from nonebot.adapters.bilibili_live.bot import WebBot
 
     adapter = Adapter(FakeDriver())
     return WebBot(adapter, self_id="1", credential=credential)
@@ -354,7 +354,7 @@ async def test_bot_send_derives_reply_mid() -> None:
     """`send` 按上游规则推导 reply_mid（AtSegment / Message 内的 at 段）。"""
     from types import SimpleNamespace
 
-    from bilibili_api.nonebot.adapters.bilibili_live.message import Message, MessageSegment
+    from nonebot.adapters.bilibili_live.message import Message, MessageSegment
 
     bot = make_web_bot(logged_in_credential())
     captured: list[dict] = []

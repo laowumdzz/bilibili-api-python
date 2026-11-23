@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.exception
+nonebot.adapters.bilibili_live.exception
 
 适配器自有异常。
 

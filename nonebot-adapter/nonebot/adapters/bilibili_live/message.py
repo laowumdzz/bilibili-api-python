@@ -5,14 +5,13 @@ from dataclasses import dataclass
 import re
 from typing import TypedDict
 
-from typing_extensions import override
-
 from nonebot.adapters import (
     Message as BaseMessage,
 )
 from nonebot.adapters import (
     MessageSegment as BaseMessageSegment,
 )
+from typing_extensions import override
 
 
 class MessageSegment(BaseMessageSegment["Message"]):

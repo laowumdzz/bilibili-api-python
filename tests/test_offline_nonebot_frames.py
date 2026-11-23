@@ -6,14 +6,14 @@ import json
 import pathlib
 import time
 
+from nonebot.adapters.bilibili_live.adapter import Adapter
+from nonebot.adapters.bilibili_live.bot import WebBot
+from nonebot.adapters.bilibili_live.event import packet_to_event
+from nonebot.adapters.bilibili_live.models.event import Medal
+from nonebot.adapters.bilibili_live.packet import OpCode, Packet, ProtocolVersion
+from nonebot.adapters.bilibili_live.scheduler import RoomSubscription
 import pytest
 
-from bilibili_api.nonebot.adapters.bilibili_live.adapter import Adapter
-from bilibili_api.nonebot.adapters.bilibili_live.bot import WebBot
-from bilibili_api.nonebot.adapters.bilibili_live.event import packet_to_event
-from bilibili_api.nonebot.adapters.bilibili_live.models.event import Medal
-from bilibili_api.nonebot.adapters.bilibili_live.packet import OpCode, Packet, ProtocolVersion
-from bilibili_api.nonebot.adapters.bilibili_live.scheduler import RoomSubscription
 from tests.nonebot_fakes import FakeDriver
 
 FIXTURE_DIR = pathlib.Path(__file__).parent / "fixtures" / "nonebot_frames"

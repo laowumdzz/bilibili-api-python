@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.packet
+nonebot.adapters.bilibili_live.packet
 
 直播弹幕 WebSocket 帧编解码。
 

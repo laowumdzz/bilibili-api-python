@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bilibili-api-python-nonebot"
+description = "bilibili-api-python 的 NoneBot 直播适配器（独立可选发行包）"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+# 版本与依赖由 setup.py 从基础包 BILIBILI_API_VERSION 派生，保持单一版本源。
+dynamic = ["version", "dependencies"]
+classifiers = [
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Natural Language :: Chinese (Simplified)",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[tool.setuptools]
+# 基础包不包含这些包；仅本发行包提供。
+# `nonebot` 目录不带 __init__.py，安装后与真实 NoneBot 包在 site-packages 中合并。
+packages = [
+    "nonebot.adapters.bilibili_live",
+    "nonebot.adapters.bilibili_live.models",
+    "nonebot.adapters.bilibili_live.pb",
+]
+
+[tool.uv.sources]
+bilibili-api-python = { workspace = true }
+
+[tool.pyrefly]
+project-includes = ["nonebot/**"]
+project-excludes = ["tests/**", "docs/**", "scripts/**"]
+# 基础包源码位于父目录；editable 安装的 finder 不被 pyrefly 识别，显式给出导入根。
+search-path = [".."]

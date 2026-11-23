@@ -4,17 +4,18 @@ from __future__ import annotations
 
 import asyncio
 
-from bilibili_api.exceptions import NetworkException
-from bilibili_api.nonebot.adapters.bilibili_live.accounts import AccountPool, FailureClass
-from bilibili_api.nonebot.adapters.bilibili_live.adapter import Adapter
-from bilibili_api.nonebot.adapters.bilibili_live.config import NoneBotLiveConfig
-from bilibili_api.nonebot.adapters.bilibili_live.const import RECONNECT_INTERVAL
-from bilibili_api.nonebot.adapters.bilibili_live.packet import OpCode, Packet
-from bilibili_api.nonebot.adapters.bilibili_live.scheduler import (
+from nonebot.adapters.bilibili_live.accounts import AccountPool, FailureClass
+from nonebot.adapters.bilibili_live.adapter import Adapter
+from nonebot.adapters.bilibili_live.config import NoneBotLiveConfig
+from nonebot.adapters.bilibili_live.const import RECONNECT_INTERVAL
+from nonebot.adapters.bilibili_live.packet import OpCode, Packet
+from nonebot.adapters.bilibili_live.scheduler import (
     ConnectionPolicy,
     ConnectionScheduler,
     RoomState,
 )
+
+from bilibili_api.exceptions import NetworkException
 from bilibili_api.utils._types import BiliWsMsgType
 from tests.nonebot_fakes import FakeCredential, FakeDriver, FakeOps
 

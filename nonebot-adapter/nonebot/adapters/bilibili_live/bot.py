@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.bot
+nonebot.adapters.bilibili_live.bot
 
 适配器 Bot：事件取值语义与经库抽象的 API 调用。
 
@@ -12,17 +12,17 @@ from __future__ import annotations
 import time
 from typing import Any, cast
 
-from nonebot.compat import type_validate_python
-from nonebot.message import handle_event
-from typing_extensions import override
-
 from nonebot.adapters import Bot as BaseBot
 from nonebot.adapters import Event as BaseEvent
 from nonebot.adapters import Message as BaseMessage
 from nonebot.adapters import MessageSegment as BaseMessageSegment
+from nonebot.compat import type_validate_python
+from nonebot.message import handle_event
+from typing_extensions import override
 
-from ....exceptions import ArgsException
-from ....utils.network import Api, Credential
+from bilibili_api.exceptions import ArgsException
+from bilibili_api.utils.network import Api, Credential
+
 from .const import (
     API_ADD_SILENT_USER,
     API_DEL_SILENT_USER,

@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import json
 
-import pytest
-
-from bilibili_api.clients.NoneBotClient import ensure_websocket_support
-from bilibili_api.exceptions import ArgsException
-from bilibili_api.nonebot.adapters.bilibili_live.accounts import build_pool_from_store
-from bilibili_api.nonebot.adapters.bilibili_live.config import (
+from nonebot.adapters.bilibili_live.accounts import build_pool_from_store
+from nonebot.adapters.bilibili_live.config import (
     MIGRATION_GUIDANCE,
     BotAccountConfig,
     NoneBotLiveConfig,
     parse_config,
 )
+from nonebot.adapters.bilibili_live.NoneBotClient import ensure_websocket_support
+import pytest
+
+from bilibili_api.exceptions import ArgsException
 from bilibili_api.utils.network import Credential
 from tests.nonebot_fakes import FakeStore, HttpOnlyDriver
 

@@ -39,12 +39,6 @@ dependencies = [
     "platformdirs>=4.0",
 ]
 
-[project.optional-dependencies]
-nonebot = [
-    "nonebot2>=2.5.0",
-    "betterproto>=1.2.5,<2",
-]
-
 [tool.setuptools.dynamic]
 version = { attr = "bilibili_api.BILIBILI_API_VERSION" }
 readme = { file = ["README.md"], content-type = "text/markdown" }
@@ -59,12 +53,6 @@ packages = [
     "bilibili_api.tools.ivitools",
     "bilibili_api.tools.parser",
     "bilibili_api._pyinstaller",
-    "bilibili_api.nonebot",
-    "bilibili_api.nonebot.adapters",
-    "bilibili_api.nonebot.adapters.bilibili_live",
-    "bilibili_api.nonebot.adapters.bilibili_live.models",
-    "bilibili_api.nonebot.adapters.bilibili_live.pb",
-    "nonebot.adapters.bilibili_live",
 ]
 
 [tool.setuptools.package-data]
@@ -80,12 +68,18 @@ dev = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.3",
     "httpx>=0.28.1",
-    "nonebot2>=2.5.0",
-    "betterproto>=1.2.5,<2",
+    # 独立发行包的 NoneBot 适配器仅在开发/测试环境安装，基础包运行时不依赖它。
+    "bilibili-api-python-nonebot",
 ]
 
 [tool.uv]
 package = true
+
+[tool.uv.workspace]
+members = ["nonebot-adapter"]
+
+[tool.uv.sources]
+bilibili-api-python-nonebot = { workspace = true }
 
 # 全部测试统一由 pytest 运行：离线用例（test_offline_*.py）无需凭据；
 # 集成用例由 conftest.py 自动打 integration 标记，缺 BILI_* 环境变量时自动 skip。
@@ -155,8 +149,12 @@ ignore = [
 "scripts/type_ratchet.py" = ["T201"]
 # scripts/login_and_cache.py 为交互式登录脚本，允许 print
 "scripts/login_and_cache.py" = ["T201"]
+# scripts/check_packaging.py 为命令行打包边界门禁脚本，允许 print
+"scripts/check_packaging.py" = ["T201"]
 # 上游有意在异步函数中使用阻塞 open/os.path（读取本地小文件），待后续引入 aiofiles 再改
 "bilibili_api/**" = ["ASYNC230", "ASYNC240"]
+# 适配器沿用同一约定：上传文件打开为本地小文件阻塞调用
+"nonebot-adapter/**" = ["ASYNC230", "ASYNC240"]
 ".specify/scripts/python/**" = ["ALL"]
 
 [tool.ruff.lint.isort]
@@ -171,7 +169,7 @@ mark-parentheses = false
 keep-runtime-typing = true
 
 [tool.pyrefly]
-project-includes = ["bilibili_api/**", "nonebot/**"]
+project-includes = ["bilibili_api/**"]
 project-excludes = ["tests/**", "docs/**", "scripts/**"]
 # 可选依赖（tools 层 PyQt6 / fastapi、_pyinstaller 钩子的 PyInstaller）未安装时
 # 以 typing.Any 替代，抑制对应 missing-import；其余类型检查不受影响。

@@ -1,0 +1,3 @@
+# 基础包 sdist 不包含独立发行包 bilibili-api-python-nonebot 的源码。
+# 该子项目由单独的 wheel 交付（见 nonebot-adapter/pyproject.toml）。
+prune nonebot-adapter

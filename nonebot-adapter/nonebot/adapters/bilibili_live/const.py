@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.const
+nonebot.adapters.bilibili_live.const
 
 端点引用与时间常量。
 
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ....utils.utils import get_api
+from bilibili_api.utils.utils import get_api
 
 # 端点键名（`<section>.<key>`），与 data/api/live.json 的层级一一对应
 API_GET_ROOM_INFO = "live_info.get_info"

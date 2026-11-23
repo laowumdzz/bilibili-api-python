@@ -26,10 +26,16 @@ jobs:
         with:
           python-version: "3.10"
 
-      - name: Build sdist and wheel
+      - name: Build base sdist and wheel
         # 版本号由 setuptools 动态读取 bilibili_api.BILIBILI_API_VERSION，
         # uv build 自动完成构建环境隔离与打包。
-        run: uv build --sdist --wheel
+        run: uv build --sdist --wheel --package bilibili-api-python
+
+      - name: Build NoneBot adapter wheel
+        # 适配器是独立发行包，构建产物与基础包一起挂到同一 Release。
+        # 仅构建 wheel：适配器版本/依赖由 setup.py 读取仓库根的 BILIBILI_API_VERSION，
+        # 其 sdist 无法自包含该父级文件。
+        run: uv build --wheel --package bilibili-api-python-nonebot
 
       - name: Attach dist to GitHub Release
         # 仅发布到 GitHub Release，不再上传 PyPI。

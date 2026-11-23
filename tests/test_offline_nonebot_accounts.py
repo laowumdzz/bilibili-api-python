@@ -5,24 +5,24 @@ from __future__ import annotations
 import asyncio
 import time
 
-import pytest
-
-from bilibili_api.exceptions import ArgsException, CookiesRefreshException, ResponseCodeException
-from bilibili_api.nonebot.adapters.bilibili_live.accounts import (
+from nonebot.adapters.bilibili_live.accounts import (
     AccountPool,
     AccountState,
     FailureClass,
     classify_failure,
     is_permanent_credential_error,
 )
-from bilibili_api.nonebot.adapters.bilibili_live.adapter import Adapter
-from bilibili_api.nonebot.adapters.bilibili_live.config import NoneBotLiveConfig
-from bilibili_api.nonebot.adapters.bilibili_live.log import redact_credential
-from bilibili_api.nonebot.adapters.bilibili_live.scheduler import (
+from nonebot.adapters.bilibili_live.adapter import Adapter
+from nonebot.adapters.bilibili_live.config import NoneBotLiveConfig
+from nonebot.adapters.bilibili_live.log import redact_credential
+from nonebot.adapters.bilibili_live.scheduler import (
     ConnectionPolicy,
     ConnectionScheduler,
     RoomState,
 )
+import pytest
+
+from bilibili_api.exceptions import ArgsException, CookiesRefreshException, ResponseCodeException
 from bilibili_api.utils._log import request_log
 from tests.nonebot_fakes import FakeCredential, FakeDriver, FakeOps
 

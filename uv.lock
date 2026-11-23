@@ -8,6 +8,12 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 
+[manifest]
+members = [
+    "bilibili-api-python",
+    "bilibili-api-python-nonebot",
+]
+
 [[package]]
 name = "aiohappyeyeballs"
 version = "2.7.1"
@@ -284,17 +290,10 @@ dependencies = [
     { name = "yarl" },
 ]
 
-[package.optional-dependencies]
-nonebot = [
-    { name = "betterproto" },
-    { name = "nonebot2" },
-]
-
 [package.dev-dependencies]
 dev = [
-    { name = "betterproto" },
+    { name = "bilibili-api-python-nonebot" },
     { name = "httpx" },
-    { name = "nonebot2" },
     { name = "pyrefly" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -307,11 +306,9 @@ requires-dist = [
     { name = "aiosqlite", specifier = ">=0.20" },
     { name = "apscheduler" },
     { name = "beautifulsoup4" },
-    { name = "betterproto", marker = "extra == 'nonebot'", specifier = ">=1.2.5,<2" },
     { name = "brotli" },
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "lxml" },
-    { name = "nonebot2", marker = "extra == 'nonebot'", specifier = ">=2.5.0" },
     { name = "pillow" },
     { name = "platformdirs", specifier = ">=4.0" },
     { name = "pycryptodomex" },
@@ -322,17 +319,31 @@ requires-dist = [
     { name = "qrcode-terminal" },
     { name = "yarl" },
 ]
-provides-extras = ["nonebot"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "betterproto", specifier = ">=1.2.5,<2" },
+    { name = "bilibili-api-python-nonebot", editable = "nonebot-adapter" },
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "nonebot2", specifier = ">=2.5.0" },
     { name = "pyrefly", specifier = ">=0.1" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-asyncio", specifier = ">=1.3" },
     { name = "ruff", specifier = ">=0.12" },
+]
+
+[[package]]
+name = "bilibili-api-python-nonebot"
+source = { editable = "nonebot-adapter" }
+dependencies = [
+    { name = "betterproto" },
+    { name = "bilibili-api-python" },
+    { name = "nonebot2" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "betterproto", specifier = ">=1.2.5,<2" },
+    { name = "bilibili-api-python", editable = "." },
+    { name = "nonebot2", specifier = ">=2.5.0" },
 ]
 
 [[package]]

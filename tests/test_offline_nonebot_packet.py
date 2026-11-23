@@ -8,9 +8,8 @@ import struct
 import zlib
 
 import brotli
-
-from bilibili_api.nonebot.adapters.bilibili_live.event import packet_to_event
-from bilibili_api.nonebot.adapters.bilibili_live.packet import (
+from nonebot.adapters.bilibili_live.event import packet_to_event
+from nonebot.adapters.bilibili_live.packet import (
     HEADER_LENGTH,
     OpCode,
     Packet,
@@ -127,7 +126,7 @@ def test_auth_packet_fields() -> None:
 
 def test_pb_command_decoding() -> None:
     """INTERACT_WORD_V2 走 betterproto 解码并产出事件。"""
-    from bilibili_api.nonebot.adapters.bilibili_live.pb import InteractWordV2
+    from nonebot.adapters.bilibili_live.pb import InteractWordV2
 
     pb = InteractWordV2(uid=1, uname="u", msg_type=1, timestamp=2, trigger_time=2)
     frame = {

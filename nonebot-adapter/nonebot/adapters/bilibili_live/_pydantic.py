@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live._pydantic
+nonebot.adapters.bilibili_live._pydantic
 
 pydantic 校验装饰器的类型化别名。
 

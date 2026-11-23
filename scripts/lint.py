@@ -19,12 +19,12 @@ def run(cmd: list[str]) -> int:
 
 
 print("Running ruff check ...")
-ret = run(["ruff", "check", "./bilibili_api/", "./nonebot/"])
+ret = run(["ruff", "check", "./bilibili_api/", "./nonebot-adapter/"])
 if ret != 0:
     sys.exit(ret)
 
 print("Running ruff format --check ...")
-ret = run(["ruff", "format", "--check", "./bilibili_api/", "./nonebot/"])
+ret = run(["ruff", "format", "--check", "./bilibili_api/", "./nonebot-adapter/"])
 if ret != 0:
     sys.exit(ret)
 
@@ -37,8 +37,17 @@ if ret != 0:
 
 print("Running pyrefly check ...")
 # 不带显式路径调用：使 pyproject [tool.pyrefly] 的 project-includes / project-excludes
-# 生效（显式路径调用会绕过 excludes，nonebot/adapters WIP 豁免将失效）。
+# 生效（显式路径调用会绕过 excludes，测试与脚本目录的豁免将失效）。
 ret = run(["pyrefly", "check"])
+if ret != 0:
+    sys.exit(ret)
+
+# 独立发行包使用自己的 [tool.pyrefly] 配置（项目根为 nonebot-adapter/），单独检查。
+print("Running pyrefly check on nonebot-adapter ...")
+if shutil.which("uv"):
+    ret = subprocess.call(["uv", "run", "pyrefly", "check"], cwd="nonebot-adapter")
+else:
+    ret = subprocess.call([sys.executable, "-m", "pyrefly", "check"], cwd="nonebot-adapter")
 if ret != 0:
     sys.exit(ret)
 
@@ -173,3 +182,12 @@ if new_drift:
     print("请检查上述变更并提交（docs/modules/ 为自动生成文档，禁止手改），或还原后重试。")
     sys.exit(1)
 print("docs/modules/ 无漂移。")
+
+# 打包边界：基础包不得包含 NoneBot 适配器；适配器必须作为独立发行包交付。
+print("Running packaging boundary check ...")
+if shutil.which("uv"):
+    ret = subprocess.call(["uv", "run", "python", "scripts/check_packaging.py"])
+else:
+    ret = subprocess.call([sys.executable, "scripts/check_packaging.py"])
+if ret != 0:
+    sys.exit(ret)

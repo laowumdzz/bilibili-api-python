@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.log
+nonebot.adapters.bilibili_live.log
 
 适配器日志封装与凭据脱敏。
 

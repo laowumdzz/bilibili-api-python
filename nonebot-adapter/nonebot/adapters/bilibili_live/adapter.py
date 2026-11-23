@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.adapter
+nonebot.adapters.bilibili_live.adapter
 
 适配器主体：生命周期、房间监听、帧分发与 API 分发。
 
@@ -15,20 +15,19 @@ from contextlib import suppress
 import time
 from typing import Any
 
-from typing_extensions import override
-
 from nonebot import get_plugin_config
 from nonebot.adapters import Adapter as BaseAdapter
 from nonebot.adapters import Bot as BaseBot
+from typing_extensions import override
 
-from ....clients.NoneBotClient import NoneBotClient, driver_name, ensure_websocket_support
-from ....exceptions import ArgsException, NetworkException, ResponseCodeException
-from ....live import LiveRoom
-from ....utils._api import Api, get_buvid
-from ....utils._credential import Credential
-from ....utils._session import BiliAPIClient, get_client, register_client
-from ....utils._types import BiliWsMsgType
-from ....utils.credential_store_sqlite import SQLiteCredentialStoreManager
+from bilibili_api.exceptions import ArgsException, NetworkException, ResponseCodeException
+from bilibili_api.live import LiveRoom
+from bilibili_api.utils._api import Api, get_buvid
+from bilibili_api.utils._credential import Credential
+from bilibili_api.utils._session import BiliAPIClient, get_client, register_client
+from bilibili_api.utils._types import BiliWsMsgType
+from bilibili_api.utils.credential_store_sqlite import SQLiteCredentialStoreManager
+
 from .accounts import AccountPool, build_pool_from_store
 from .bot import WebBot
 from .config import Config, NoneBotLiveConfig, parse_config
@@ -42,6 +41,7 @@ from .const import (
 from .event import Event, packet_to_event
 from .exception import ApiNotAvailable
 from .log import log
+from .NoneBotClient import NoneBotClient, driver_name, ensure_websocket_support
 from .packet import OpCode, Packet, new_auth_packet
 from .scheduler import ConnectionScheduler, RoomState, RoomSubscription
 

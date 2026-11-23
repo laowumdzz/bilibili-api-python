@@ -1,5 +1,5 @@
 """
-bilibili_api.nonebot.adapters.bilibili_live.config
+nonebot.adapters.bilibili_live.config
 
 适配器配置模型与校验。
 
@@ -15,7 +15,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from ....exceptions import ArgsException
+from bilibili_api.exceptions import ArgsException
+
 from ._pydantic import model_after, model_before
 
 ConnectionTiming = Literal["on", "auto", "manual"]
