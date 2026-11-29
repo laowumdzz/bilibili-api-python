@@ -410,7 +410,9 @@ class NoneBotClient(BiliAPIClient):
                 handle = open(item.path, "rb")
                 opened_files.append(handle)
                 request_files[key] = (os.path.basename(item.path), handle, item.mime_type or "application/octet-stream")
-            form = dict(data or {})
+            # 局部收窄：此处 data 仅 dict（或空值）参与表单构造；bytes 与 files 同传
+            # 无意义（原实现会在 dict(bytes) 处运行时崩溃），归一为空表单
+            form = dict(data) if isinstance(data, dict) else {}
         elif isinstance(data, str | bytes):
             content = data
         elif isinstance(data, dict):
