@@ -45,14 +45,15 @@ print(f"Checking {len(staged_files)} staged file(s) with ruff ...")
 use_uv = shutil.which("uv") is not None
 ruff_cmd = ["uv", "run", "ruff"] if use_uv else [sys.executable, "-m", "ruff"]
 
-# 只检查暂存文件
-check = subprocess.call([*ruff_cmd, "check", *staged_files], cwd=repo_root)
+# 只检查暂存文件；--force-exclude 使 pyproject 的 exclude（如 vendored 的
+# .specify/）对显式路径传参同样生效，与目录发现时的行为一致
+check = subprocess.call([*ruff_cmd, "check", "--force-exclude", *staged_files], cwd=repo_root)
 if check != 0:
     print(CONSOLE_COLORS["RED"] + "ruff check 发现问题，请修复后再提交！")
     print(CONSOLE_COLORS["RESET"])
     exit(1)
 
-fmt = subprocess.call([*ruff_cmd, "format", "--check", *staged_files], cwd=repo_root)
+fmt = subprocess.call([*ruff_cmd, "format", "--check", "--force-exclude", *staged_files], cwd=repo_root)
 if fmt != 0:
     print(CONSOLE_COLORS["RED"] + "ruff format 检查未通过，请运行 ruff format 后再提交！")
     print(CONSOLE_COLORS["RESET"])

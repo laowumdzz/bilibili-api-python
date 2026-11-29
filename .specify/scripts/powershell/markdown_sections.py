@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import base64
 import json
-from pathlib import Path
 import re
-from typing import TypedDict
 import unicodedata
+from pathlib import Path
+from typing import TypedDict
 
 
 class SectionCandidate(TypedDict):
@@ -45,9 +45,9 @@ def validate_section_selector(strategy: str, selector: object, *, present: bool)
         or not selector
         or selector != selector.lower()
         or any(
-        char not in "-_" and unicodedata.category(char)[0] not in "LN"
-        for char in selector
-    )
+            char not in "-_" and unicodedata.category(char)[0] not in "LN"
+            for char in selector
+        )
     ):
         raise ValueError(
             "replace-section selector must be a non-empty lowercase anchor "

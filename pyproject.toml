@@ -103,6 +103,13 @@ markers = [
 line-length = 120
 target-version = "py310"
 
+[tool.ruff.format]
+# .specify/ 为从 speckit 发行版同步的 vendored 脚本，不做本项目风格格式化，
+# 保持与上游 diff 可对照（lint 规则经 per-file-ignores 豁免）；lint.py 的
+# CI 门禁检查范围不含 .specify/，此项仅影响本地 pre-commit 钩子。
+# .githooks/pre-commit 为 shell + python 混合引导脚本，引号风格承重，禁止格式化
+exclude = [".specify/**", ".githooks/**"]
+
 [tool.ruff.lint]
 select = [
     "F", # Pyflakes
@@ -155,6 +162,11 @@ ignore = [
 # 适配器沿用同一约定：上传文件打开为本地小文件阻塞调用
 "nonebot-adapter/**" = ["ASYNC230", "ASYNC240"]
 ".specify/scripts/python/**" = ["ALL"]
+# powershell 目录内的 Python 脚本同属从 speckit 发行版同步的 vendored 工具，
+# 与 python/** 同口径豁免（CLI print 为有意行为）
+".specify/scripts/powershell/**" = ["ALL"]
+# .githooks/pre-commit 为门禁钩子脚本（shell + python 混合），print 为其 CLI 输出
+".githooks/**" = ["T201"]
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
