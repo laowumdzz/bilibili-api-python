@@ -51,13 +51,22 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 `uv run python scripts/lint.py` 是合入前的强制门禁，MUST 全绿通过。
 
 - 门禁链路：`ruff check` → `ruff format --check` → tests/scripts 阻断检查
-  → `pyrefly check` → 类型零容忍棘轮校验（`scripts/type_ratchet.py`）→
-  文档漂移校验。
-- 类型豁免机制已于 2026-09 特性 005（specs/005-pyrefly-type-debt）
-  整体退役：`pyproject.toml` 不再配置 `[tool.pyrefly.errors]` 豁免表，
-  `scripts/type_ratchet.py` 基线为空表，类型检查默认全量启用、零容忍。
-- MUST NOT 重新引入类型豁免：不得恢复豁免表条目，不得将棘轮基线从零
-  上调；任何新增类型错误 MUST 就地修复而非豁免。
+  → `basedpyright check`（根 `pyproject.toml` 与
+  `nonebot-adapter/pyproject.toml` 两节 `[tool.basedpyright]` 配置分别
+  检查基础包与适配器子项目）→ 文档漂移校验。
+- 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
+  basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
+  版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
+  `recommended` 档（默认全量启用），`enableTypeIgnoreComments = true`
+  承接存量裸 `# type: ignore` 的行级抑制语义。
+- 类型零容忍由「recommended 档全量启用 + 规则降档表封闭枚举」承接：
+  降档表（较轻规则降 hint 与逐条放宽条目）只减不增——移除条目（重新
+  启用规则）为收紧可随时进行；新增或放宽条目 MUST 在 PR 中附实测计数
+  与理由并复核零容忍基线，MUST NOT 无留痕放宽。
+- 类型豁免机制已于 2026-09 特性 005 整体退役，其旧载体（旧检查器的
+  豁免表配置节与存量计数棘轮脚本）随特性 013 移除后 MUST NOT 以任何
+  形式回置；任何新增类型错误 MUST 就地修复（注解 / cast / 局部收窄 /
+  规则级忽略注记）而非豁免。
 - 新增或修改公共函数 MUST 提供完整中文 docstring（Args / Returns /
   Raises）并附全面类型注解；随后 MUST 以固定版本重新生成文档：
   `uv run --with "mypy==1.18.2" python scripts/doc_gen.py`
@@ -66,10 +75,11 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 - CI 的文档漂移校验 MUST 设置 `DOCS_DRIFT_STRICT=1`；mypy JSON 缓存缺失时，
   门禁 MUST 以固定 `mypy==1.18.2` 自动重建后继续，MUST NOT 静默跳过漂移
   校验。
-- MUST NOT 忽略 ruff 报错或跳过门禁脚本。
+- MUST NOT 忽略 ruff / basedpyright 报错或跳过门禁脚本。
 
 Rationale：文档与类型由工具链从源码单一事实源生成，任何手工漂移都会
-被门禁阻断。
+被门禁阻断；规则的放宽必须逐条留痕、只减不增，零容忍语义不因更换
+检查器而降低。
 
 ### IV. 分层测试（Test Layering）
 
@@ -199,4 +209,4 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
   分层测试与凭据安全三条不可协商红线）；复杂度引入 MUST 在 PR 描述中
   给出理由。
 
-**Version**: 1.2.1 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-10-23
+**Version**: 1.3.0 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-11-29
