@@ -10,7 +10,7 @@
 
 ## 总览
 
-本项目总计 **35,031 行** Python 源码（`bilibili_api/` + `tools/`），`network.py`（2422 行）和 `video.py`（2672 行）两个文件占总量 14.5%。以下按 **依赖拓扑顺序** 排列 8 个阶段，每个阶段独立可交付、可测试。前序阶段完成后才启动后续。
+本项目总计 **35,031 行** Python 源码（`../bilibili_api` + `tools/`），`network.py`（2422 行）和 `video.py`（2672 行）两个文件占总量 14.5%。以下按 **依赖拓扑顺序** 排列 8 个阶段，每个阶段独立可交付、可测试。前序阶段完成后才启动后续。
 
 ### 阶段依赖图
 
@@ -359,7 +359,7 @@ from ._api import *
 | **44 个业务模块** (activity ~ watchroom) | **无改动** | 全部通过 `from .utils.network import ...`，re-export 兼容 |
 | **3 个 client 实现** (AioHTTP/CurlCFFI/HTTPX) | **无改动** | 同理 |
 | `__init__.py` | **无改动** | 同理 |
-| `tests/` | **无改动** | 同理 |
+| `../tests` | **无改动** | 同理 |
 
 **零破坏性变更**：所有 import 路径保持不变。
 
@@ -576,7 +576,7 @@ ruff check --fix bilibili_api/
 | 受影响文件 | 改动类型 | 说明 |
 |-----------|----------|------|
 | **~39+ 个 .py 文件** | **自动修改** | ruff `UP` 规则集 |
-| `pyproject.toml` | **小改** | lint.select 新增 `"UP"` |
+| `../pyproject.toml` | **小改** | lint.select 新增 `"UP"` |
 | 所有 42 个测试文件 | **无改动** | tests 已有 `per-file-ignores` |
 | `__init__.py` | **自动修改** | `Union` → `\|` |
 | `utils/network.py` (re-export 壳) | **自动修改** | 但其内容全是 re-export，无类型注解 |
@@ -645,7 +645,7 @@ ignore = ["E501"]
 | `clients/CurlCFFIClient.py` | **修改** | 同上 (5 处) |
 | `clients/HTTPXClient.py` | **修改** | 同上 (4 处) |
 | `interactive_video.py` | **修改** | stream_detecting_params (1 处) |
-| `pyproject.toml` | **小改** | lint.select 新增 `"B"` |
+| `../pyproject.toml` | **小改** | lint.select 新增 `"B"` |
 
 **⚠️ 破坏性**：`BiliAPIClient` 是 ABC，其子类签名必须匹配。但 `None` 默认值对调用者完全透明（传入 `{}` 仍然有效），所以**实际上零破坏**。
 
@@ -666,7 +666,7 @@ python3 -c "from bilibili_api.utils.network import get_client; print('ABC intact
 
 ### 现状
 
-`bilibili_api/__init__.py` 第 95-97 行：
+`../bilibili_api/__init__.py` 第 95-97 行：
 
 ```python
 def __register_all_clients():
@@ -696,7 +696,7 @@ client_class = getattr(client_module, client)
 
 | 受影响文件 | 改动类型 | 说明 |
 |-----------|----------|------|
-| `bilibili_api/__init__.py` | **单行修改** | `eval()` → `getattr()` |
+| `../bilibili_api/__init__.py` | **单行修改** | `eval()` → `getattr()` |
 
 零破坏性变更。
 
@@ -817,13 +817,13 @@ bilibili_api/
 | 受影响文件 | 改动类型 | 说明 |
 |-----------|----------|------|
 | `video.py` | **重构** | Video 主类保留 + re-export |
-| `bilibili_api/_video_appeal.py` | **新建** | |
-| `bilibili_api/_video_monitor.py` | **新建** | |
-| `bilibili_api/_video_download.py` | **新建** | |
-| `pyproject.toml` | **小改** | setuptools.packages 新增条目（或通配符） |
+| `../bilibili_api/_video_appeal.py` | **新建** | |
+| `../bilibili_api/_video_monitor.py` | **新建** | |
+| `../bilibili_api/_video_download.py` | **新建** | |
+| `../pyproject.toml` | **小改** | setuptools.packages 新增条目（或通配符） |
 | `__init__.py` | **无改动** | 已有 `from . import video` |
 | `ass.py` | **无改动** | 通过 `from .video import Video`，re-export 兼容 |
-| `tests/test_video.py` | **无改动** | 通过 `from bilibili_api import video` |
+| `../tests/test_video.py` | **无改动** | 通过 `from bilibili_api import video` |
 | `tools/ivitools/download.py` | **无改动** | `from bilibili_api import video` |
 
 **零破坏性变更**：所有公开 import 路径不变。
@@ -897,7 +897,7 @@ git add -A && git commit -m "refactor: Phase X - 描述"
 
 ---
 
-## 附录：需要更新 `pyproject.toml` 的位置
+## 附录：需要更新 `../pyproject.toml` 的位置
 
 ```toml
 # Phase 4: 新增 UP 规则集

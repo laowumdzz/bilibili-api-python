@@ -53,7 +53,7 @@
 
 ## 6. 豁免清单（EXEMPT，验证时排除）
 
-`CHANGELOGS/v17.md`、`CHANGELOGS/v18.md`、`REFACTORING.spec.md`、`specs/001-*`、`specs/002-*`、`specs/005-*`、`specs/008-*`、`specs/009-*`（本特性自述）、`bilibili-api-registry/`（独立嵌套仓库，与客户端适配无关）。〔2026-10-11 勘误扩充，与 quickstart §4 豁免保持一致〕`CHANGELOGS/UNRELEASED.md`（移除记录本体）、`docs/request_client.md` 自定义客户端教程节（research R5 裁决的"第三方自定义接入示例"教学语境；节外命中仍须人工分类）、`tests/test_offline_client_selection.py`（FR-007 移除契约锚定断言）、`.specify/memory/constitution.md`（头部 Sync Impact Report 的 from→to 修订记载）。
+`CHANGELOGS/v17.md`、`CHANGELOGS/v18.md`、`../REFACTORING.spec.md`、`specs/001-*`、`specs/002-*`、`specs/005-*`、`specs/008-*`、`specs/009-*`（本特性自述）、`bilibili-api-registry/`（独立嵌套仓库，与客户端适配无关）。〔2026-10-11 勘误扩充，与 quickstart §4 豁免保持一致〕`CHANGELOGS/UNRELEASED.md`（移除记录本体）、`docs/request_client.md` 自定义客户端教程节（research R5 裁决的"第三方自定义接入示例"教学语境；节外命中仍须人工分类）、`tests/test_offline_client_selection.py`（FR-007 移除契约锚定断言）、`.specify/memory/constitution.md`（头部 Sync Impact Report 的 from→to 修订记载）。
 
 ## 状态一致性规则
 

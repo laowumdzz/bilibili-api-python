@@ -84,7 +84,7 @@
 
 ## R7 豁免清单（不回改的历史记录）
 
-以下文件含 curl_cffi 字样但属历史事实记录，按 spec FR-006 豁免：`CHANGELOGS/v17.md`、`CHANGELOGS/v18.md`、`REFACTORING.spec.md`（上游时代重构设计存档）、`specs/001-*` `specs/002-*` `specs/005-*` `specs/008-*` 及其子工件、本特性 `specs/009-*/` 自身（描述移除这一行为本身）。
+以下文件含 curl_cffi 字样但属历史事实记录，按 spec FR-006 豁免：`CHANGELOGS/v17.md`、`CHANGELOGS/v18.md`、`../REFACTORING.spec.md`（上游时代重构设计存档）、`specs/001-*` `specs/002-*` `specs/005-*` `specs/008-*` 及其子工件、本特性 `specs/009-*/` 自身（描述移除这一行为本身）。
 
 ## R8 impersonate 设置面消亡核查
 

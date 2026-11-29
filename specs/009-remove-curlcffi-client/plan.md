@@ -26,7 +26,7 @@
 
 **Performance Goals**: N/A（纯移除；剩余客户端行为语义不变）
 
-**Constraints**: 干净移除不留报错桩（澄清裁决）；历史 CHANGELOG（v17/v18）、`REFACTORING.spec.md`、既往 specs 归档不回改；错误提示不得残留 curl_cffi 安装指引；`uv.lock` 不手改（随 `uv sync` 再生）
+**Constraints**: 干净移除不留报错桩（澄清裁决）；历史 CHANGELOG（v17/v18）、`../REFACTORING.spec.md`、既往 specs 归档不回改；错误提示不得残留 curl_cffi 安装指引；`uv.lock` 不手改（随 `uv sync` 再生）
 
 **Scale/Scope**: 合计 21 处触点（库代码 4：1 删除 3 编辑；依赖 3：pyproject / requirements 编辑 + uv.lock 再生；测试 4：3 改 1 增；用户文档 8：README、docs/README、request_client、configuration、audio、troubleshooting 编辑 + CHANGELOGS 新节 + docs/modules/client.md 重生成；治理 2：AGENTS、宪法修订），明细以 [data-model.md](./data-model.md) 为权威口径
 
