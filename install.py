@@ -16,7 +16,7 @@ if use_uv:
 else:
     print("未检测到 uv，回退到 pip ...")
     subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"])
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "ruff", "pyrefly"])
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "ruff", "basedpyright"])
 
 # 初始化 Githooks：直接指向 .githooks 目录，源目录更新即时生效
 print("初始化 GitHooks 中...")
@@ -28,5 +28,5 @@ print("后续命令请使用 uv 前缀:")
 print("  uv run python ...")
 print("  uv run ruff check ./bilibili_api/")
 print("  uv run ruff format ./bilibili_api/")
-print("  uv run pyrefly check ./bilibili_api/")
+print("  uv run basedpyright")
 print("  uv run pytest")
