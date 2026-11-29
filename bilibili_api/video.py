@@ -8,6 +8,7 @@ bilibili_api.video
 注意，同时存在 page_index 和 cid 的参数，两者至少提供一个。
 """
 
+from collections.abc import Awaitable
 import datetime
 from inspect import iscoroutine, isfunction
 import json
@@ -168,13 +169,15 @@ class Video:
     async def __get_bvid(self) -> str:
         res = self.get_bvid()
         if iscoroutine(res):
-            return await res
+            # 子类（如 Episode）会以 async 覆写同名方法；同步声明下协程分支需显式收窄
+            return await cast(Awaitable[str], res)
         return res
 
     async def __get_aid(self) -> int:
         res = self.get_aid()
         if iscoroutine(res):
-            return await res
+            # 子类（如 Episode）会以 async 覆写同名方法；同步声明下协程分支需显式收窄
+            return await cast(Awaitable[int], res)
         return res
 
     async def get_info(self) -> dict:
@@ -199,9 +202,11 @@ class Video:
             bool: 是否是番剧
         """
         info = await self.__get_info_cached()
-        if not info.get("redirect_url"):
+        # 局部收窄：先取出 redirect_url 再判空，避免 None 进入 URL 构造
+        redirect_url = info.get("redirect_url")
+        if not redirect_url:
             return False
-        url = URL(info.get("redirect_url"))
+        url = URL(redirect_url)
         if url.host == "www.bilibili.com" and len(url.parts) >= 3:
             if url.parts[1] == "bangumi" and url.parts[2] == "play":
                 return True

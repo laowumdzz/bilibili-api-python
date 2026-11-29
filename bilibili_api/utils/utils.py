@@ -145,6 +145,8 @@ def crack_uid(crc32: str):
         snum = crctable[__index[3 - i]]
         ht ^= snum >> ((3 - i) * 8)
         i -= 1
+    # 初始化以覆盖循环零执行的推断路径（实际 range 恒非空，运行时不触发默认值）
+    deepCheckData: list = [0]
     for i in range(10000000):
         lastindex = __crc32lastindex(i)
         if lastindex == __index[3]:

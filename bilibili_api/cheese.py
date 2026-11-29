@@ -353,7 +353,7 @@ class CheeseVideo:
 
         danmakus = []
 
-        for seg in range(from_seg, to_seg + 1):
+        for seg in range(from_seg, cast(int, to_seg) + 1):
             if date is None:
                 # 仅当获取当前弹幕时需要该参数
                 params["segment_index"] = seg + 1

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum
 from functools import cmp_to_key
+from typing import cast
 
 
 class VideoQuality(Enum):
@@ -446,7 +447,11 @@ class VideoDownloadURLDataDetecter:
         if codecs is None:
             codecs = [VideoCodecs.AV1, VideoCodecs.AVC, VideoCodecs.HEV, VideoCodecs.UNKNOWN]
         if self.check_flv_mp4_stream():
-            return self.detect_all()
+            # detect_all 推断返回不含 None 的窄列表；list 不变，显式对齐本方法声明的宽类型
+            return cast(
+                "list[VideoStreamDownloadURL | AudioStreamDownloadURL | FLVStreamDownloadURL | MP4StreamDownloadURL | None]",
+                self.detect_all(),
+            )
         else:
             data = self.detect(
                 video_max_quality=video_max_quality,
