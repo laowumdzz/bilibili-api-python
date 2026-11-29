@@ -1,13 +1,24 @@
 # bilibili-api-python Constitution
 
+<!-- Sync Impact Report
+- Version change: 1.3.0 → 1.4.0
+- Modified principles:
+  - I. 异步优先：同步执行载体表述纠正（`@sync` 装饰器 → `sync()` 调用式函数，与 utils/sync.py 现状一致）
+  - III. 质量门禁：门禁链路补齐末步「打包边界校验」，新增打包边界约束（基础包不含适配器代码与依赖；适配器独立发行包交付）
+- Added sections: 无
+- Removed sections: 无
+- Follow-up TODOs: 无
+（本报告为修订评审临时材料，提交前 MUST 移除。）
+-->
+
 ## Core Principles
 
 ### I. 异步优先（Async-First Library）
 
 本项目是纯异步 Python 库，不是 CLI 应用或服务。
 
-- 所有 API 调用函数 MUST 为 `async def`；同步包装仅允许通过
-  `utils/sync.py` 的 `@sync` 装饰器提供。
+- 所有 API 调用函数 MUST 为 `async def`；同步执行辅助仅允许通过
+  `utils/sync.py` 的 `sync()` 函数提供（调用式包装，非装饰器）。
 - 库代码中 MUST NOT 出现 `asyncio.run()`——事件循环由调用方负责启动。
 - 异步路径中 MUST NOT 使用同步阻塞操作（`time.sleep`、`requests.get` 等）。
 - HTTP 访问 MUST 经由 `BiliAPIClient` 抽象层；内置客户端集合为 `aiohttp`
@@ -53,7 +64,7 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 - 门禁链路：`ruff check` → `ruff format --check` → tests/scripts 阻断检查
   → `basedpyright check`（根 `pyproject.toml` 与
   `nonebot-adapter/pyproject.toml` 两节 `[tool.basedpyright]` 配置分别
-  检查基础包与适配器子项目）→ 文档漂移校验。
+  检查基础包与适配器子项目）→ 文档漂移校验 → 打包边界校验。
 - 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
   basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
   版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
@@ -75,11 +86,18 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 - CI 的文档漂移校验 MUST 设置 `DOCS_DRIFT_STRICT=1`；mypy JSON 缓存缺失时，
   门禁 MUST 以固定 `mypy==1.18.2` 自动重建后继续，MUST NOT 静默跳过漂移
   校验。
+- 打包边界 MUST 经 `scripts/check_packaging.py` 校验（门禁末步）：基础包
+  `bilibili-api-python` MUST NOT 包含 NoneBot 适配器文件，MUST NOT 声明
+  `nonebot2` / `betterproto` 依赖或 `nonebot` extra；适配器 MUST 以独立
+  发行包 `bilibili-api-python-nonebot` 经 `nonebot-adapter/` 子项目（uv
+  workspace 成员）交付，只包含 `nonebot.adapters.bilibili_live` 及其子包，
+  版本 MUST 与基础包一致（由 `BILIBILI_API_VERSION` 派生）并精确依赖
+  同版本基础包。
 - MUST NOT 忽略 ruff / basedpyright 报错或跳过门禁脚本。
 
 Rationale：文档与类型由工具链从源码单一事实源生成，任何手工漂移都会
 被门禁阻断；规则的放宽必须逐条留痕、只减不增，零容忍语义不因更换
-检查器而降低。
+检查器而降低；打包边界经门禁自动校验，防止适配器代码与依赖回流基础包。
 
 ### IV. 分层测试（Test Layering）
 
@@ -209,4 +227,4 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
   分层测试与凭据安全三条不可协商红线）；复杂度引入 MUST 在 PR 描述中
   给出理由。
 
-**Version**: 1.3.0 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-11-29
+**Version**: 1.4.0 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-11-29
