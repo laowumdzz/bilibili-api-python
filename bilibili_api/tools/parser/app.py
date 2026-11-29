@@ -1,6 +1,8 @@
 import json
+from typing import Any
 
-from fastapi import FastAPI, Request, Response
+# fastapi 为可选依赖（仅解析服务使用），未安装时不影响库本体，故抑制导入缺失检查
+from fastapi import FastAPI, Request, Response  # pyright: ignore[reportMissingImports]
 
 import bilibili_api
 
@@ -35,7 +37,7 @@ async def bilibili_api_web(
     Returns:
         dict: 响应体
     """
-    vars: dict[str, str] = dict(request.query_params)
+    vars: dict[str, Any] = dict(request.query_params)
     max_age = vars.pop("max_age", None)
     if max_age is not None:
         response.headers["Cache-Control"] = f"max-age={max_age}"

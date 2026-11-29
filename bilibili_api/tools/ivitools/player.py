@@ -9,7 +9,14 @@ import sys
 import time
 import zipfile
 
-from PyQt6 import QtCore, QtGui, QtMultimedia, QtMultimediaWidgets, QtWidgets
+# PyQt6 为可选依赖（仅内置播放器使用），未安装时不影响库本体，故抑制导入缺失检查
+from PyQt6 import (  # pyright: ignore[reportMissingImports]
+    QtCore,
+    QtGui,
+    QtMultimedia,
+    QtMultimediaWidgets,
+    QtWidgets,
+)
 
 try:
     from ...utils.utils import restricted_eval
@@ -274,6 +281,9 @@ class ButtonLabel(QtWidgets.QLabel):
 
 
 class MPlayer:
+    # 播放进度（毫秒），由进度回调赋值；类层注解声明属性
+    last_position: int
+
     def setup(self, Form):
         # UI
         Form.setObjectName("Form")

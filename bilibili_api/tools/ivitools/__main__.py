@@ -30,7 +30,8 @@ def run_args(command: str, args: list[str]):
         download_interactive_video(args[0], args[1])
     elif command == "play":
         try:
-            import PyQt6
+            # PyQt6 为可选依赖（仅内置播放器使用），缺失时经 ImportError 降级提示
+            import PyQt6  # pyright: ignore[reportMissingImports]
         except ImportError:
             warnings.warn(
                 "IVITools Built-in Player require PyQt6 but IVITools can't find it. \nYou can install it by `pip3 install PyQt6`. ",
