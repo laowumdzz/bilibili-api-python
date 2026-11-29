@@ -184,3 +184,63 @@ ignore-missing-imports = ["PyQt6", "fastapi", "PyInstaller", "PyInstaller.utils.
 # 曾在此处配置的 [tool.pyrefly.errors] 豁免表已清空移除，类型检查默认全量启用，
 # 任何新增类型错误都会被 scripts/lint.py（含 scripts/type_ratchet.py 棘轮）直接拦截。
 
+
+[tool.basedpyright]
+# 检查器版本精确固定为 basedpyright==1.40.2（dev 组），本节语义与该版本绑定；
+# 升级版本 = 显式变更，须重跑实测复核零容忍基线与降档表（FR-013）。
+typeCheckingMode = "recommended"
+# basedpyright 默认档即为 recommended；显式写出以便审计与后续版本对照
+# （澄清会话 2026-11-29 锁定）。
+include = ["bilibili_api"]
+exclude = ["**/tests/**", "**/docs/**", "**/scripts/**"]
+# FR-003：受检范围与迁移前等价（排除目录经 include 已天然隔离，显式保留以防
+# include 未来扩展时范围失守）。
+enableTypeIgnoreComments = true
+# 承接存量 110 处裸 `# type: ignore` 的行级抑制语义（pyrefly 等价行为，
+# research.md R4）；后续如逐处转换为规则级注记，方可考虑关闭本项。
+
+# —— 较轻规则降 hint（澄清会话口径："较轻者降为 hint 不阻断"）——
+# 以下 28 条为 recommended 档实测 fire 的 warning 级规则（2026-11-29 /
+# basedpyright 1.40.2 基线）；其中代码卫生类（unused import / unused variable /
+# unnecessary cast / unreachable / deprecated）已由 ruff（F / UP / B）硬性把关，
+# 不重复拦截。降档表治理：只减不增——移除条目（重新启用规则）为收紧可随时进行；
+# 新增条目 MUST 附实测计数与理由（contracts/gate-tooling.md）。
+reportUnknownArgumentType = "hint" # 6724
+reportUnknownMemberType = "hint" # 2474
+reportUnknownVariableType = "hint" # 1943
+reportUnknownParameterType = "hint" # 819
+reportAny = "hint" # 272
+reportExplicitAny = "hint" # 82
+reportMissingParameterType = "hint" # 240
+reportUnannotatedClassAttribute = "hint" # 216
+reportUnusedCallResult = "hint" # 148
+reportImplicitOverride = "hint" # 134
+reportUnnecessaryComparison = "hint" # 27
+reportUnnecessaryIsInstance = "hint" # 17
+reportUnreachable = "hint" # 16
+reportPrivateUsage = "hint" # 13
+reportPrivateLocalImportUsage = "hint" # 4
+reportUntypedFunctionDecorator = "hint" # 9
+reportUntypedBaseClass = "hint" # 1
+reportRedeclaration = "hint" # 4
+reportImplicitStringConcatenation = "hint" # 4
+reportMissingTypeStubs = "hint" # 3
+reportCallInDefaultInitializer = "hint" # 3
+reportUnnecessaryCast = "hint" # 1
+reportUnnecessaryTypeIgnoreComment = "hint" # 47
+reportIgnoreCommentWithoutRule = "hint" # 113
+reportDeprecated = "hint" # 5
+reportUnusedFunction = "hint" # 5
+reportUnusedImport = "hint" # 1
+reportUnusedParameter = "hint" # 18
+
+# —— 个别放宽（error 级 → hint；FR-005"逐条显式配置并写明理由"，只减不增）——
+reportMissingTypeArgument = "hint" # 627：裸泛型存量注解风格，泛型化属独立重构
+reportUninitializedInstanceVariable = "hint" # 58：类层属性注解风格存量
+reportMissingSuperCall = "hint" # 29：补调 super().__init__ 有运行时语义风险（FR-012）
+reportSelfClsParameterName = "hint" # 23：上游首参命名存量，改名影响下游
+reportImportCycles = "hint" # 15：循环导入为有意设计（延迟导入破环）
+reportFunctionMemberAccess = "hint" # 9：danmaku2ass 函数对象挂缓存属性
+reportInvalidCast = "hint" # 3：联合返回类型的有意收窄
+reportImplicitAbstractClass = "hint" # 1（适配器）：补 ABC 改变 MRO，违反 FR-012
+reportUnsafeMultipleInheritance = "hint" # 3（适配器）：适配器异常层次既有设计

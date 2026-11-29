@@ -36,3 +36,56 @@ project-includes = ["nonebot/**"]
 project-excludes = ["tests/**", "docs/**", "scripts/**"]
 # 基础包源码位于父目录；editable 安装的 finder 不被 pyrefly 识别，显式给出导入根。
 search-path = [".."]
+
+[tool.basedpyright]
+# 检查器版本精确固定于根 pyproject.toml dev 组（basedpyright==1.40.2）；升级版本
+# = 显式变更，须重跑实测复核零容忍基线与降档表（FR-013）。
+typeCheckingMode = "recommended"
+include = ["nonebot"]
+exclude = ["**/tests/**", "**/docs/**", "**/scripts/**"]
+# 基础包源码位于父目录；workspace/editable 安装的 finder 不被检查器识别，
+# 显式给出导入根（pyrefly 时代 search-path 的等价键）。
+extraPaths = [".."]
+enableTypeIgnoreComments = true
+# 承接裸 `# type: ignore` 的行级抑制语义（与根配置一致，research.md R4）。
+
+# —— 较轻规则降 hint（与根配置同一张降档表，逐条一致；实测计数见根配置注释）——
+reportUnknownArgumentType = "hint"
+reportUnknownMemberType = "hint"
+reportUnknownVariableType = "hint"
+reportUnknownParameterType = "hint"
+reportAny = "hint"
+reportExplicitAny = "hint"
+reportMissingParameterType = "hint"
+reportUnannotatedClassAttribute = "hint"
+reportUnusedCallResult = "hint"
+reportImplicitOverride = "hint"
+reportUnnecessaryComparison = "hint"
+reportUnnecessaryIsInstance = "hint"
+reportUnreachable = "hint"
+reportPrivateUsage = "hint"
+reportPrivateLocalImportUsage = "hint"
+reportUntypedFunctionDecorator = "hint"
+reportUntypedBaseClass = "hint"
+reportRedeclaration = "hint"
+reportImplicitStringConcatenation = "hint"
+reportMissingTypeStubs = "hint"
+reportCallInDefaultInitializer = "hint"
+reportUnnecessaryCast = "hint"
+reportUnnecessaryTypeIgnoreComment = "hint"
+reportIgnoreCommentWithoutRule = "hint"
+reportDeprecated = "hint"
+reportUnusedFunction = "hint"
+reportUnusedImport = "hint"
+reportUnusedParameter = "hint"
+
+# —— 个别放宽（error 级 → hint；FR-005"逐条显式配置并写明理由"，只减不增）——
+reportMissingTypeArgument = "hint"
+reportUninitializedInstanceVariable = "hint"
+reportMissingSuperCall = "hint"
+reportSelfClsParameterName = "hint"
+reportImportCycles = "hint"
+reportFunctionMemberAccess = "hint"
+reportInvalidCast = "hint"
+reportImplicitAbstractClass = "hint"
+reportUnsafeMultipleInheritance = "hint"
