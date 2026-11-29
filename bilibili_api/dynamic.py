@@ -9,7 +9,7 @@ from enum import Enum
 import json
 import re
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import yaml
 
@@ -80,7 +80,8 @@ class DynamicContentType(Enum):
 async def _name2uid(uname: str, credential: Credential) -> int:
     global uname2uid
     if uname2uid.get(uname) is None:
-        resp = (await user.name2uid(uname, credential=credential))["uid_list"]
+        # name2uid 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
+        resp = cast(dict, await user.name2uid(uname, credential=credential))["uid_list"]
         if len(resp) == 0:
             return 0
         if resp[0]["name"] != uname:

@@ -9,7 +9,7 @@ bilibili_api.utils.parse_link
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from yarl import URL
 
@@ -41,7 +41,8 @@ if TYPE_CHECKING:
 
 # 功能子模块惰性导入：本模块被包 __init__ 急切导入，若在顶层导入这些子模块会令
 # bilibili_api 的惰性导出失效并形成循环引用，故延迟到首次调用解析函数时加载。
-_SUBMODULES_IMPORTED = False
+# 可变标志用小写模块私有变量承载（全大写名会被视为常量，禁止二次赋值）。
+_submodules_imported = False
 
 
 def _ensure_submodules() -> None:
@@ -50,8 +51,8 @@ def _ensure_submodules() -> None:
 
     仅首次调用时执行实际导入，后续调用为标志位检查，开销可忽略。
     """
-    global _SUBMODULES_IMPORTED
-    if _SUBMODULES_IMPORTED:
+    global _submodules_imported
+    if _submodules_imported:
         return
     from ..article import Article as _Article
     from ..article import ArticleList as _ArticleList
@@ -110,7 +111,7 @@ def _ensure_submodules() -> None:
             "Video": _Video,
         }
     )
-    _SUBMODULES_IMPORTED = True
+    _submodules_imported = True
 
 
 class ResourceType(Enum):
@@ -474,7 +475,8 @@ async def parse_cheese_video(url: URL, credential: Credential) -> CheeseVideo | 
                 clid = int(url.parts[3][2:])
                 cl = CheeseList(season_id=clid, credential=credential)
                 return CheeseVideo(
-                    epid=(await cl.get_list_raw())["items"][0]["id"],
+                    # get_list_raw 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
+                    epid=cast(dict, await cl.get_list_raw())["items"][0]["id"],
                     credential=credential,
                 )
     return -1

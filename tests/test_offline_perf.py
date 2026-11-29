@@ -51,7 +51,7 @@ def test_parse_link_lazy_submodules():
     # 模块自身可导入且入口函数可用（子模块是否已加载取决于测试收集顺序，不在此断言）
     assert callable(pl_module.parse_link)
     pl_module._ensure_submodules()
-    assert pl_module._SUBMODULES_IMPORTED is True
+    assert pl_module._submodules_imported is True
     assert pl_module.Video.__name__ == "Video"
     assert pl_module.Episode.__name__ == "Episode"
 
