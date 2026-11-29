@@ -35,29 +35,20 @@ ret = run(["ruff", "check", "./tests/", "./scripts/"])
 if ret != 0:
     sys.exit(ret)
 
-print("Running pyrefly check ...")
-# 不带显式路径调用：使 pyproject [tool.pyrefly] 的 project-includes / project-excludes
-# 生效（显式路径调用会绕过 excludes，测试与脚本目录的豁免将失效）。
-ret = run(["pyrefly", "check"])
+print("Running basedpyright check ...")
+# 不带显式路径（也无子命令）调用：basedpyright 沿用 pyright 式 CLI，裸调用即按
+# 所在目录 pyproject [tool.basedpyright] 的 include / exclude 全量检查
+# （显式路径调用会绕过 excludes，测试与脚本目录的排除将失效）。
+ret = run(["basedpyright"])
 if ret != 0:
     sys.exit(ret)
 
-# 独立发行包使用自己的 [tool.pyrefly] 配置（项目根为 nonebot-adapter/），单独检查。
-print("Running pyrefly check on nonebot-adapter ...")
+# 独立发行包使用自己的 [tool.basedpyright] 配置（项目根为 nonebot-adapter/），单独检查。
+print("Running basedpyright check on nonebot-adapter ...")
 if shutil.which("uv"):
-    ret = subprocess.call(["uv", "run", "pyrefly", "check"], cwd="nonebot-adapter")
+    ret = subprocess.call(["uv", "run", "basedpyright"], cwd="nonebot-adapter")
 else:
-    ret = subprocess.call([sys.executable, "-m", "pyrefly", "check"], cwd="nonebot-adapter")
-if ret != 0:
-    sys.exit(ret)
-
-# 豁免错误码存量棘轮（2026-08-29 引入）：[tool.pyrefly.errors] 豁免类别的存量计数只减不增，
-# 新增类型错误在此被阻断；存量清零后从豁免表与脚本基线中移除对应错误码。
-print("Running pyrefly type ratchet check ...")
-if shutil.which("uv"):
-    ret = subprocess.call(["uv", "run", "python", "scripts/type_ratchet.py"])
-else:
-    ret = subprocess.call([sys.executable, "scripts/type_ratchet.py"])
+    ret = subprocess.call([sys.executable, "-m", "basedpyright"], cwd="nonebot-adapter")
 if ret != 0:
     sys.exit(ret)
 
