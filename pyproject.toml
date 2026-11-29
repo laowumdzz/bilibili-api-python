@@ -64,8 +64,6 @@ packages = [
 [dependency-groups]
 dev = [
     "ruff>=0.12",
-    # 旧类型检查器暂留至门禁切换（T012 随配置节一并移除）
-    "pyrefly>=0.1",
     # 类型检查器版本精确固定：升级 = 显式变更，须重跑实测复核零容忍基线与降档表
     "basedpyright==1.40.2",
     "pytest>=9.1.1",
@@ -148,8 +146,6 @@ ignore = [
 "scripts/lint.py" = ["T201"]
 # scripts/check_commit_msg.py 为命令行脚本，允许 print
 "scripts/check_commit_msg.py" = ["T201"]
-# scripts/type_ratchet.py 为命令行门禁脚本，允许 print
-"scripts/type_ratchet.py" = ["T201"]
 # scripts/login_and_cache.py 为交互式登录脚本，允许 print
 "scripts/login_and_cache.py" = ["T201"]
 # scripts/check_packaging.py 为命令行打包边界门禁脚本，允许 print
@@ -171,20 +167,6 @@ mark-parentheses = false
 [tool.ruff.lint.pyupgrade]
 keep-runtime-typing = true
 
-[tool.pyrefly]
-project-includes = ["bilibili_api/**"]
-project-excludes = ["tests/**", "docs/**", "scripts/**"]
-# 可选依赖（tools 层 PyQt6 / fastapi、_pyinstaller 钩子的 PyInstaller）未安装时
-# 以 typing.Any 替代，抑制对应 missing-import；其余类型检查不受影响。
-# 注：门禁均以显式路径调用（pyrefly check ./bilibili_api/），此时配置文件的
-# project-excludes 不生效，故改用本配置项而非排除目录。
-ignore-missing-imports = ["PyQt6", "fastapi", "PyInstaller", "PyInstaller.utils.hooks"]
-
-# 存量类型错误豁免已于 2026-09 特性 005（specs/005-pyrefly-type-debt）整体退役：
-# 曾在此处配置的 [tool.pyrefly.errors] 豁免表已清空移除，类型检查默认全量启用，
-# 任何新增类型错误都会被 scripts/lint.py（含 scripts/type_ratchet.py 棘轮）直接拦截。
-
-
 [tool.basedpyright]
 # 检查器版本精确固定为 basedpyright==1.40.2（dev 组），本节语义与该版本绑定；
 # 升级版本 = 显式变更，须重跑实测复核零容忍基线与降档表（FR-013）。
@@ -196,7 +178,7 @@ exclude = ["**/tests/**", "**/docs/**", "**/scripts/**"]
 # FR-003：受检范围与迁移前等价（排除目录经 include 已天然隔离，显式保留以防
 # include 未来扩展时范围失守）。
 enableTypeIgnoreComments = true
-# 承接存量 110 处裸 `# type: ignore` 的行级抑制语义（pyrefly 等价行为，
+# 承接存量 110 处裸 `# type: ignore` 的行级抑制语义（与迁移前检查器等价行为，
 # research.md R4）；后续如逐处转换为规则级注记，方可考虑关闭本项。
 
 # —— 较轻规则降 hint（澄清会话口径："较轻者降为 hint 不阻断"）——
