@@ -219,3 +219,11 @@ Task: "置换 _live_danmaku.py 4 处注记（T015）"
 - 所有实测计数（72 / 15 / 4 / 2 / 28 / 9 等）的权威出处为 research.md 与 data-model.md，任务内不再复述推导
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently
+
+---
+
+## Phase 8: Convergence
+
+> $speckit-converge 追加（2026-11-29）。实现已终态达标（两口径 0 error、门禁全绿、离线测试 531/1、SC-001–006 全部满足）；仅余 1 项 LOW 级留痕缺口。
+
+- [X] T030 在 `specs/013-basedpyright-migration/verification.md` 补记 `nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:413` 错误路径行为变化的说明与接受理由（bytes 与 files 同传时由原实现的运行时崩溃改为归一空表单，代码内注释已述理由）——FR-012 字面边界为"注解 / 局部收窄 / 忽略注记"，此退化输入路径的行为差异须留痕供 FR-012 评审确认接受，或经评审改回纯注解收窄形式 per FR-012 (partial)

@@ -1,6 +1,7 @@
 # Verification: 013-basedpyright-migration
 
-> 验收记录（SC-005 耗时对比 + 终态断言核对）。由 T001 创建，T028 追加迁移后数据。
+> 验收记录（SC-005 耗时对比 + 终态断言核对）。由 T001 创建，T028 追加迁移后
+> 数据，T030 追加 FR-012 留痕。
 
 ## 1. 迁移前基线（T001，SC-005 前值）
 
@@ -77,3 +78,34 @@ recommended 档全量规则集；占完整门禁总时长比例小，无显著�
   零容忍语义在场（T020 / T021）。
 - doc_gen 文档漂移管线（FR-011）：`mypy==1.18.2` 固定管线零改动，
   lint.py 内漂移校验步骤全绿。
+
+## 4. FR-012 留痕：适配器上传分支退化输入路径的行为差异（T030，2026-11-29）
+
+**位置**：`nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:413`
+（`NoneBotClient.request()` 上传分支；T019 修复，提交 `b2b1482`）。
+
+**变更内容**：`form = dict(data or {})` →
+`form = dict(data) if isinstance(data, dict) else {}`（代码内注释已述理由）。
+
+**行为差异**：仅在退化输入路径上存在——`files` 非空且 `data` 为 `bytes`
+时，原实现于 `dict(bytes)` 处抛 `TypeError`（运行时崩溃；崩溃点位于请求
+发出之前，且在文件句柄的 `try/finally` 之前，句柄只能等 GC 回收），现归一
+为空表单继续构造请求。契约内输入逐值等价：`data=None` 与 `data=dict` 的
+表单结果与原实现一致；`data: str` 与 `files` 同传在更早处（第 406-407 行）
+由 `NotImplementedError` 守卫，未涉及本行。
+
+**与 FR-012 的关系**：FR-012 字面边界为"注解 / 局部收窄 / 忽略注记"
+（spec.md FR-012），要求运行时行为零变化。本修复采用了真实类型收窄
+（`isinstance`），但附带上述退化路径的失败模式差异，超出 FR-012 字面的
+"零运行时变化"口径，须留痕评审。
+
+**接受理由**：按 docstring 约定（`str` / `bytes` 走 `content`，`dict` 走
+表单），`bytes` 与 `files` 同传属无意义组合；原行为是发出请求前的必然崩溃，
+不存在任何被依赖的可用行为，归一为空表单仅改变失败模式（异常 → 降级），
+不改变任何可用路径的行为。相比 `cast(dict, bytes)` 式纯注解收窄（类型断言
+失真、保留崩溃语义），`isinstance` 收窄与真实类型一致且更安全。
+
+**处置**：留痕供 FR-012 评审确认接受（$speckit-converge 判定的 LOW 级
+缺口）。若评审不接受，替代方案为改回纯注解收窄形式：保留原
+`form = dict(data or {})` 表达式与崩溃语义，以 `cast` /
+`# pyright: ignore[...]` 注记消除报错 per FR-012 (partial)。
