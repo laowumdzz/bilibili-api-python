@@ -19,3 +19,61 @@
     与本特性迁移内容无关。
   - `mypy` 缓存落后 9 个源文件的提示为非严格模式通告（本地未设 `DOCS_DRIFT_STRICT=1`），
     不影响判定。
+
+## 2. 实现期实测更正：规则级忽略注记形态（T010 / T014–T016）
+
+设计文档（research.md R7、data-model.md 实体 3）原拟定规则级注记为
+`# basedpyright: ignore[<码>]`。实现期实测（basedpyright 1.40.2，合成用例 +
+全仓跑测）证实该形态**不抑制任何诊断**；官方 comments 文档亦只记载
+`# pyright: ignore[<规则名>]` 语法。全部注记（4 处新增导入注记 + 15 处置换）
+统一采用实测生效的 `# pyright: ignore[...]` 形态，data-model.md 实体 3、
+research.md R5/R7 与 tasks.md 相应表述已同步更正。规则名映射、逐处保留设计
+意图注释等其余处置不变。
+
+## 3. 迁移后终态验收（T026–T029，2026-11-29）
+
+### 耗时对比（T028，SC-005 记录性指标）
+
+| 阶段 | 完整门禁总耗时（`time (uv run python scripts/lint.py)`） | 环境 |
+|---|---|---|
+| 迁移前（§1） | 18.9 s / 17.9 s | Windows 11，CPython 3.12.13 venv，pyrefly==1.2.0 |
+| 迁移后（终态） | 22.3 s | 同机同环境，basedpyright==1.40.2 |
+
+结论：总耗时约 +4 s（约 1.2 倍），与 R11 单步实测趋势一致（basedpyright
+base 6.0 s / adapter 3.3 s vs pyrefly 2.6 s / 1.3 s），主要来自新检查器
+recommended 档全量规则集；占完整门禁总时长比例小，无显著劣化，无需
+进一步说明。
+
+### 终态断言逐条核对（contracts/gate-tooling.md 1–6 与 quickstart §1–§8）
+
+1. `uv run basedpyright`（根与 nonebot-adapter 两口径）均退出码 0、
+   0 error / 0 warning（基线 72 → 0；适配器 2 → 0）。
+2. `uv run python scripts/lint.py` 全绿（退出码 0）：链路 ruff check →
+   format --check → tests/scripts 阻断检查 → basedpyright（基础包）→
+   basedpyright（适配器，独立步骤独立判定）→ 文档漂移校验 →
+   打包边界检查；日志无 pyrefly 字样、无棘轮步骤。
+3. `scripts/type_ratchet.py` 已删除（提交 46d609a）；根与适配器
+   `[tool.pyrefly]` 配置节、dev 组 pyrefly 依赖、其 ruff per-file-ignores
+   豁免条目均已移除（提交 754e272）；`uv run pyrefly check` 报
+   program not found。
+4. 拦截力（终态复测）：注入 `x: int = "a"` 后门禁退出码 1，输出定位
+   `bilibili_api\__init__.py:340:10 - error`；还原后门禁恢复全绿
+   （退出码 0）。
+5. 防呆（FR-008，T013 实测）：临时移除 venv 的 basedpyright 入口后
+   门禁以退出码 2 明确失败（`Failed to spawn: basedpyright /
+   program not found`），未被解释为零错误放行；还原后恢复。
+6. 旧工具残留（SC-004）：`pyrefly` 大小写不敏感检索活动工具链与治理
+   文档（两处 pyproject、scripts/、install.py、.github/workflows/、
+   AGENTS.md、宪章、bilibili_api/、nonebot-adapter/nonebot/）命中 0；
+   `specs/` 与 `CHANGELOGS/` 历史命中保留不改写。
+
+### 其他终态核对
+
+- 离线测试基线（SC-006 / FR-012）：`uv run pytest -m "not integration"`
+  = **531 passed / 1 skipped**，与迁移前一致。
+- `BILIBILI_API_VERSION` = "21.0.0"，未变（FR-014）；迁移条目已记入
+  `CHANGELOGS/UNRELEASED.md`。
+- AGENTS.md 与宪章（v1.3.0，独立提交）门禁链表述均为 basedpyright 且
+  零容忍语义在场（T020 / T021）。
+- doc_gen 文档漂移管线（FR-011）：`mypy==1.18.2` 固定管线零改动，
+  lint.py 内漂移校验步骤全绿。
