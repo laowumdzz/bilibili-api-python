@@ -64,7 +64,10 @@ packages = [
 [dependency-groups]
 dev = [
     "ruff>=0.12",
+    # 旧类型检查器暂留至门禁切换（T012 随配置节一并移除）
     "pyrefly>=0.1",
+    # 类型检查器版本精确固定：升级 = 显式变更，须重跑实测复核零容忍基线与降档表
+    "basedpyright==1.40.2",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.3",
     "httpx>=0.28.1",
@@ -180,3 +183,4 @@ ignore-missing-imports = ["PyQt6", "fastapi", "PyInstaller", "PyInstaller.utils.
 # 存量类型错误豁免已于 2026-09 特性 005（specs/005-pyrefly-type-debt）整体退役：
 # 曾在此处配置的 [tool.pyrefly.errors] 豁免表已清空移除，类型检查默认全量启用，
 # 任何新增类型错误都会被 scripts/lint.py（含 scripts/type_ratchet.py 棘轮）直接拦截。
+
