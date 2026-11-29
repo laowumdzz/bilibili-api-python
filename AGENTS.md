@@ -61,7 +61,7 @@ uv run python scripts/lint.py                             # 全量门禁
 uv run --with "mypy==1.18.2" python scripts/doc_gen.py    # 改 docstring 后重新生成 docs/modules
 ```
 
-`scripts/lint.py` 依次执行 ruff check / format、tests + scripts 阻断检查、pyrefly 全量类型检查、`scripts/type_ratchet.py` 零容忍校验与 `docs/modules/` 漂移校验（CI 设 `DOCS_DRIFT_STRICT=1`，漂移即失败）。不要跳过门禁。
+`scripts/lint.py` 依次执行 ruff check / format、tests + scripts 阻断检查、basedpyright 全量类型检查（根 `pyproject.toml` 与 `nonebot-adapter/pyproject.toml` 两节配置分别检查）与 `docs/modules/` 漂移校验（CI 设 `DOCS_DRIFT_STRICT=1`，漂移即失败）。不要跳过门禁。
 
 测试：
 
@@ -106,7 +106,7 @@ CI 口径以 `.github/workflows/ci.yml` 为准：PR 跑 `-m readonly`；每周�
 ## 编码规范
 
 - 遵循 PEP 8；提交前 `scripts/lint.py` 必须全绿。
-- 类型检查零容忍：pyrefly 存量豁免已整体退役，`pyproject.toml` 的 `[tool.pyrefly.errors]` 豁免表已移除；任何新增类型错误都会被门禁拦截。
+- 类型检查零容忍：由 basedpyright（recommended 档）承接，检查配置在根 `pyproject.toml` 与 `nonebot-adapter/pyproject.toml` 的 `[tool.basedpyright]` 两节；规则降档表（降 hint 条目）为封闭枚举、只减不增，新增放宽条目 MUST 附实测计数与理由；任何新增类型错误都会被门禁拦截。
 - 函数参数与返回值全面类型注解；公共函数使用完整中文 docstring（Args / Returns / Raises），`scripts/doc_gen.py` 会据此生成文档。
 - 下划线命名，与现有代码保持一致；中英文之间加半角空格（含 docstring 与注释）。
 - 所有 API 调用函数使用 `async def`；库代码禁止 `asyncio.run()`（由调用方负责）。
@@ -136,7 +136,7 @@ CI 口径以 `.github/workflows/ci.yml` 为准：PR 跑 `-m readonly`；每周�
 - 不要用 `pip install` 直接装包，统一用 `uv add` / `uv sync`。
 - 不要在库代码或测试中硬编码凭据；不要把 `.bilibili.cookie` / TEMP 缓存提交到仓库。
 - 不要用 `print()` 调试，用 `logging`。
-- 不要忽略 ruff / pyrefly 错误，不要跳过 `scripts/lint.py`。
+- 不要忽略 ruff / basedpyright 错误，不要跳过 `scripts/lint.py`。
 - 不要主动 push 到远端；本地提交直接在 `main`。
 - 不要使用位置参数调用 API 函数，统一用关键字参数。
 - 不要在异步代码中使用同步阻塞操作（`time.sleep`、`requests.get` 等）。
