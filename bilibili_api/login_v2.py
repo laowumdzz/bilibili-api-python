@@ -485,7 +485,7 @@ class QrCodeLogin:
         img_dir = os.path.join(tempfile.gettempdir(), "qrcode.png")
         # pypng 的 Image.save 运行时同样接受文件名字符串（内部自动转二进制流），
         # qrcode 存根仅声明流形态，属工具误报，局部忽略（spec 005 FR-004）
-        img.save(img_dir)  # pyrefly: ignore[bad-argument-type]
+        img.save(img_dir)  # pyright: ignore[reportArgumentType]
         self.__qr_picture = Picture.from_file(img_dir)
         self.__qr_terminal = qrcode_terminal.qr_terminal_str(self.__qr_link)
 

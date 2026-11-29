@@ -792,7 +792,7 @@ class LiveDanmaku(AsyncEvent):
                 self.logger.warning("未提供登录凭据，使用匿名身份连接")
                 # 匿名哨兵：0 保持 falsy（未登录语义）且可被下方 int() 取出 uid=0；
                 # Credential.dedeuserid 注解为 str | None，此为既有的跨类型哨兵用法
-                self.credential.dedeuserid = 0  # pyrefly: ignore[bad-assignment]
+                self.credential.dedeuserid = 0  # pyright: ignore[reportAttributeAccessIssue]
             else:
                 # 运行时导入，破解 live ↔ _live_danmaku 循环依赖
                 from .live import get_self_info
@@ -812,7 +812,7 @@ class LiveDanmaku(AsyncEvent):
                         await asyncio.sleep(self.retry_after)
                 if not self.credential.has_dedeuserid():
                     # 同上：匿名哨兵 0
-                    self.credential.dedeuserid = 0  # pyrefly: ignore[bad-assignment]
+                    self.credential.dedeuserid = 0  # pyright: ignore[reportAttributeAccessIssue]
                     self.logger.warning("获取用户信息失败，使用匿名身份连接")
 
         verifyData = {
@@ -891,7 +891,7 @@ class LiveDanmaku(AsyncEvent):
             if timeout_at is None and now >= next_send_at:
                 self.logger.debug("发送 WebSocket 心跳包")
                 # 心跳任务仅在连接建立（__ws 已创建）后启动，跨方法时序类型层不可见
-                await self.__client.ws_send(self.__ws, HEARTBEAT)  # pyrefly: ignore[bad-argument-type]
+                await self.__client.ws_send(self.__ws, HEARTBEAT)  # pyright: ignore[reportArgumentType]
                 sent_at = loop.time()
                 timeout_at = sent_at + 30.0
                 next_send_at = float("inf")  # 收到响应前不再发送下一次心跳包（等价于原实现计数器进入负值区间）
@@ -911,7 +911,7 @@ class LiveDanmaku(AsyncEvent):
         data = self.__pack(data, protocol_version, datapack_type)
         self.logger.debug(f"发送原始数据：{data}")
         # __send 仅在 ws_create 之后被调用，__ws 必已创建，跨方法时序类型层不可见
-        await self.__client.ws_send(self.__ws, data)  # pyrefly: ignore[bad-argument-type]
+        await self.__client.ws_send(self.__ws, data)  # pyright: ignore[reportArgumentType]
 
     @staticmethod
     def __pack(data: bytes, protocol_version: int, datapack_type: int) -> bytes:

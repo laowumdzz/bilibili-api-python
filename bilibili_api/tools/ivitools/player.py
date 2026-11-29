@@ -580,7 +580,7 @@ class MPlayer:
                 if var.is_random():
                     # 类外写入 InteractiveVariable 名称重整私有值槽，工具存根不可见
                     # mimosa-ignore
-                    var._InteractiveVariable__var_value = random.random() * 100  # pyrefly: ignore[missing-attribute]
+                    var._InteractiveVariable__var_value = random.random() * 100  # pyright: ignore[reportAttributeAccessIssue]
             for btn in self.choice_buttons:
                 if (
                     (pos[0] - btn.pos[0] <= 200)

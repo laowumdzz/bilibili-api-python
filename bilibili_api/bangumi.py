@@ -1368,8 +1368,8 @@ class Episode(Video):
         super().__init__(bvid="BV1Am411y7iK", credential=self.credential)
         # 有意以实例属性屏蔽父类的同步 mutator（Episode 的 aid/bvid 不可直接改写），
         # 属性赋值与父类方法签名的差异为设计意图
-        self.set_aid = self.__set_aid_e  # pyrefly: ignore[bad-assignment]
-        self.set_bvid = self.__set_bvid_e  # pyrefly: ignore[bad-assignment]
+        self.set_aid = self.__set_aid_e  # pyright: ignore[reportAttributeAccessIssue]
+        self.set_bvid = self.__set_bvid_e  # pyright: ignore[reportAttributeAccessIssue]
 
     async def turn_to_video(self) -> Video:
         """
@@ -1390,7 +1390,7 @@ class Episode(Video):
         self.__ep_aid = bvid2aid(self.__ep_bvid)
 
     # 父类 get_bvid 为同步方法而 Episode 为异步（历史设计），对齐任一侧均破坏兼容，局部忽略
-    async def get_bvid(self) -> str:  # pyrefly: ignore[bad-override]
+    async def get_bvid(self) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取 BVID。
 
@@ -1403,7 +1403,7 @@ class Episode(Video):
         return cast(str, self.__ep_bvid)
 
     # 父类 get_aid 为同步方法而 Episode 为异步（历史设计），对齐任一侧均破坏兼容，局部忽略
-    async def get_aid(self) -> int:  # pyrefly: ignore[bad-override]
+    async def get_aid(self) -> int:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取 AID。
 
@@ -1590,7 +1590,7 @@ class Episode(Video):
         return await super().get_danmaku_view(0)
 
     # 父类首参为 page_index 而子类为 date，位置调用序无法两全，局部忽略
-    async def get_danmakus(  # pyrefly: ignore[bad-override]
+    async def get_danmakus(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         date: datetime.date | None = None,
         from_seg: int | None = None,
@@ -1612,7 +1612,7 @@ class Episode(Video):
         return await super().get_danmakus(0, date, from_seg=from_seg, to_seg=to_seg)
 
     # 父类首参为 page_index 而子类为 date，位置调用序无法两全，局部忽略
-    async def get_history_danmaku_index(self, date: datetime.date | None = None) -> list[str] | None:  # pyrefly: ignore[bad-override]
+    async def get_history_danmaku_index(self, date: datetime.date | None = None) -> list[str] | None:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取特定月份存在历史弹幕的日期。
 
@@ -1625,7 +1625,7 @@ class Episode(Video):
         return await super().get_history_danmaku_index(0, date)
 
     # 父类首参为 page_index 而子类为 danmaku，位置调用序无法两全，局部忽略
-    async def send_danmaku(self, danmaku: Danmaku) -> dict:  # pyrefly: ignore[bad-override]
+    async def send_danmaku(self, danmaku: Danmaku) -> dict:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         发送弹幕。
 
@@ -1638,7 +1638,7 @@ class Episode(Video):
         return await super().send_danmaku(0, danmaku)
 
     # 父类首参为 page_index 而子类为 dmid，位置调用序无法两全，局部忽略
-    async def recall_danmaku(self, dmid: int) -> dict:  # pyrefly: ignore[bad-override]
+    async def recall_danmaku(self, dmid: int) -> dict:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         撤回弹幕。
 
@@ -1743,7 +1743,7 @@ class Episode(Video):
         return await super().get_pbp(0)
 
     # 父类前两参为 cid/page_index 而子类首参为 up_mid，位置调用序无法两全，局部忽略
-    async def get_ai_conclusion(self, up_mid: int | None = None) -> dict:  # pyrefly: ignore[bad-override]
+    async def get_ai_conclusion(self, up_mid: int | None = None) -> dict:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取稿件 AI 总结结果。
 

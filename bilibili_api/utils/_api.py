@@ -446,8 +446,8 @@ class Api:
         供声明返回 dict 的接口调用点使用的链尾类型化访问器：请求链路与
         request() 完全一致（状态码校验、code 校验、data / result 字段提取、
         -403 时的 wbi 重试），仅在返回前做一次中心化类型收窄。收窄逻辑
-        集中在此处，替代在约 380 个业务模块调用点散落 cast（spec
-        005-pyrefly-type-debt FR-004）。request() / result 的联合返回类型
+        集中在此处，替代在约 380 个业务模块调用点散落 cast（特性
+        005 FR-004）。request() / result 的联合返回类型
         与行为保持不变，本访问器为纯增量选项。
 
         Returns:
