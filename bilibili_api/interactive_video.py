@@ -330,7 +330,7 @@ class InteractiveJumpingCommand:
                 var_name = var.get_id()
                 var_value = var.get_value()
                 var_new_value = var_new_value.replace(var_name, str(var_value))
-            var_new_value_calc = restricted_eval(var_new_value)
+            var_new_value_calc = cast(int, restricted_eval(var_new_value))
             for idx, var in enumerate(self.__vars):
                 if var.get_name() == var_name_:
                     self.__vars[idx] = InteractiveVariable(
@@ -392,7 +392,8 @@ class InteractiveNode:
 
     async def __get_cached_edge_info(self) -> dict:
         if not self.__info:
-            self.__info = await self.__parent.get_edge_info(self.__id)
+            # get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
+            self.__info = cast(dict, await self.__parent.get_edge_info(self.__id))
         return self.__info
 
     def get_jumping_command(self) -> InteractiveJumpingCommand:
@@ -575,7 +576,8 @@ class InteractiveGraph:
         """
         if self.__node.get_node_id() != 0:
             return self.__node
-        edge_info = await self.__parent.get_edge_info(None)
+        # get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
+        edge_info = cast(dict, await self.__parent.get_edge_info(None))
         if "hidden_vars" in edge_info.keys():
             node_vars = edge_info["hidden_vars"]
         else:
@@ -740,7 +742,8 @@ class InteractiveVideo(Video):
             InteractiveGraph: 情节树
         """
         if not self.__graph:
-            edge_info = await self.get_edge_info(None)
+            # get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
+            edge_info = cast(dict, await self.get_edge_info(None))
             cid = await self.get_cid()
             self.__graph = InteractiveGraph(self, edge_info["edges"]["skin"], cid)
         return self.__graph
