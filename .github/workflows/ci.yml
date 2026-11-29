@@ -28,7 +28,7 @@ jobs:
         run: python scripts/check_commit_msg.py --range "origin/${{ github.base_ref }}" HEAD
 
   lint:
-    name: Lint (ruff + pyrefly, Python ${{ matrix.python-version }})
+    name: Lint (ruff + basedpyright, Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
