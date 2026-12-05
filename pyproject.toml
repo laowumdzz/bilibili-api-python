@@ -1,12 +1,12 @@
 [build-system]
-requires = ["setuptools>=68.0", "setuptools-scm"]
+requires = ["setuptools>=68.0", "setuptools-scm>=10.3.4"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "bilibili-api-python"
-authors = [{ name = "Nemo2011", email = "yimoxia@outlook.com" }]
-maintainers = [{ name = "MoyuScript" }, { name = "Nemo2011" }]
-dynamic = ["version", "readme"] # 移除了 "dependencies"
+authors = [{ name = "laowumdzz", email = "laow46572@gmail.com" }, { name = "Nemo2011", email = "yimoxia@outlook.com" }]
+maintainers = [{ name = "MoyuScript" }, { name = "Nemo2011" }, { name = "laowumdzz" }]
+dynamic = ["version", "readme"]
 license = { text = "GPL-3.0-or-later" }
 description = "The fork of module bilibili-api. 哔哩哔哩的各种 API 调用便捷整合（视频、动态、直播等），另外附加一些常用的功能。"
 requires-python = ">=3.10"
@@ -21,17 +21,17 @@ classifiers = [
 ]
 scripts = { "ivitools" = "bilibili_api.tools.ivitools.__main__:main" }
 dependencies = [
-    "beautifulsoup4",
-    "lxml",
-    "pyyaml",
-    "brotli",
-    "qrcode",
-    "APScheduler",
-    "pillow",
-    "yarl",
-    "pycryptodomex",
-    "qrcode_terminal",
-    "PyJWT",
+    "beautifulsoup4>=4.15.0",
+    "lxml>=6.2.0",
+    "pyyaml>=6.0.4",
+    "brotli>=1.2.1",
+    "qrcode>=8.2",
+    "APScheduler>=3.11.3",
+    "pillow>=12.3.0",
+    "yarl>=1.25.1",
+    "pycryptodomex>=3.24.2",
+    "qrcode_terminal>=0.8",
+    "PyJWT>=2.15.1",
     "aiohttp>=3.9",
     "defusedxml>=0.7.1",
     "pydantic>=2.9",
