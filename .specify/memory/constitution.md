@@ -1,16 +1,5 @@
 # bilibili-api-python Constitution
 
-<!-- Sync Impact Report
-- Version change: 1.3.0 → 1.4.0
-- Modified principles:
-  - I. 异步优先：同步执行载体表述纠正（`@sync` 装饰器 → `sync()` 调用式函数，与 utils/sync.py 现状一致）
-  - III. 质量门禁：门禁链路补齐末步「打包边界校验」，新增打包边界约束（基础包不含适配器代码与依赖；适配器独立发行包交付）
-- Added sections: 无
-- Removed sections: 无
-- Follow-up TODOs: 无
-（本报告为修订评审临时材料，提交前 MUST 移除。）
--->
-
 ## Core Principles
 
 ### I. 异步优先（Async-First Library）
@@ -183,10 +172,16 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
 
 ## 开发工作流
 
-1. 功能开发 SHOULD 从 `dev` 分支切出新分支，PR 合入目标为 `dev`；
-   `dev` 远端建立前，外部贡献 MUST 先通过 Issue 与维护者沟通。维护者
-   在本地 `main` 上的维护性直提交（chore / fix 等，见既有 git 实践）
-   不视为违规，但 SHOULD 保持"一个提交只做一件事"的粒度。
+1. 分支模型：一切开发操作 MUST 落在 `dev`，`main` MUST 仅经 PR 合并更新。
+   - `dev` 为唯一开发主线：功能开发 MUST 从 `dev` 切出新分支并以 PR
+     合入 `dev`；维护者的维护性提交（chore / fix / docs 等，含紧急修复）
+     与宪章修订 MUST 直接提交在 `dev`，MUST NOT 在 `main` 上提交。
+   - `main` MUST NOT 接受任何直接提交或直接推送（含本地 `main` 上的
+     直提交）；合入 `main` 的 PR 源分支 MUST 为 `dev`，且 MUST 通过 III 的
+     质量门禁；MUST NOT 以 hotfix 等理由绕过 `dev` 直接改动 `main`。
+   - `dev` 远端分支建立前：外部贡献 MUST 先通过 Issue 与维护者沟通；
+     `dev` → `main` 的 PR 流程以远端 `dev` 分支建立为前提，在此之前
+     `main` MUST 保持不变。
 2. 完成后运行 `uv run python scripts/lint.py` 全量门禁；CI MUST 在
    Python 3.10 与 3.13 两端运行离线门禁与测试。
 3. 新增功能后 MUST 运行
@@ -215,16 +210,21 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
 - 凭据测试分层的权威映射表为
   `specs/007-credential-test-tiers/data-model.md`；宪章、`AGENTS.md` 与
   测试 marker 的层级描述 MUST 与该表保持一致。
+- 分支模型为硬约束（见「开发工作流」第 1 条）：自 2026-12-05 起，`main`
+  上的新提交 MUST 全部由已合并的 PR 引入；远端 `main` SHOULD 启用分支
+  保护（要求 PR、禁止直推）作为服务端兜底；`AGENTS.md`、README 与贡献
+  指南中的分支描述 MUST 与本宪章保持一致。
 - 修订程序：修订 MUST 通过独立提交完成，提交信息以
   `docs: amend constitution to vX.Y.Z ...` 说明变更内容；评审期可在文件
   头部附 Sync Impact Report（版本变化、增删原则、迁移事项），该报告为
   临时材料，MUST 在提交前移除，持久变更记录由提交信息承载。
 - 版本策略遵循语义化版本：原则删除或重新定义为 MAJOR；新增原则、章节或
   实质性扩充既有约束为 MINOR；措辞与澄清为 PATCH。
-- `.github/workflows/` 中的 CI MUST 落实本宪章的质量门禁与测试分层要求；
-  修改 CI 口径的 PR MUST 在描述中说明与宪章条款的对应关系。
+- `.github/workflows/` 中的 CI MUST 落实本宪章的质量门禁、测试分层与
+  分支模型要求：MUST 覆盖对 `dev` 与 `main` 的推送及以二者为目标的
+  PR；修改 CI 口径的 PR MUST 在描述中说明与宪章条款的对应关系。
 - 合规审查：每次 PR review MUST 核对宪章合规性（尤其是质量门禁、
   分层测试与凭据安全三条不可协商红线）；复杂度引入 MUST 在 PR 描述中
   给出理由。
 
-**Version**: 1.4.0 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-11-29
+**Version**: 1.5.0 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-05
