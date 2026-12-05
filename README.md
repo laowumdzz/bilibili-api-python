@@ -58,7 +58,7 @@ $ pip3 install git+https://github.com/laowumdzz/bilibili-api-python.git@main
 # 需要 NoneBot 直播适配器时，再安装独立发行包（自动带入 nonebot2 / betterproto）
 $ pip3 install "bilibili-api-python-nonebot @ git+https://github.com/laowumdzz/bilibili-api-python.git@main#subdirectory=nonebot-adapter"
 
-# 开发中代码在 dev 分支（待 dev 分支建立后可用，当前请先用 main）
+# 开发中代码在 dev 分支（全部开发在 dev 进行，经 PR 合入 main）
 $ pip3 install git+https://github.com/laowumdzz/bilibili-api-python.git@dev
 
 # 或锁定某个发布版本（将 <tag> 替换为 GitHub Releases 页面中的 tag 名）
@@ -338,7 +338,7 @@ $ uv run python install.py       # 初始化 Git Hooks（commit-msg + pre-commit
 $ uv run python scripts/lint.py  # 质量门禁自检（ruff + format + 类型检查 + 文档漂移）
 ```
 
-然后从 main 分支新建一个分支，在该分支上工作。提交信息遵循 Conventional Commits 规范（Git Hook 会校验格式）。
+然后从 dev 分支新建一个分支，在该分支上工作。提交信息遵循 Conventional Commits 规范（Git Hook 会校验格式）。
 如果你觉得已经可以了，请向本仓库的 dev 分支发起 Pull Request（项目约定 PR 合入 dev；dev 分支建立前，可先通过 [Issue 入口][issues-new] 与维护者沟通）。
 
 无需凭据即可运行的离线测试：`uv run pytest -m "not integration"`。分层测试与开发约定详见仓库 [AGENTS.md](AGENTS.md)。

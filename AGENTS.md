@@ -10,7 +10,7 @@
 - **许可**：GPL-3.0-or-later。
 - **版本**：见 `bilibili_api/__init__.py` 的 `BILIBILI_API_VERSION`。
 - **远端**：https://github.com/laowumdzz/bilibili-api-python（fork 自 nemo2011/bilibili-api，由 AI 维护）。
-- **贡献路径**：PR 目标分支为 `dev`（远端尚未建立；建立前外部贡献先通过 Issue 沟通）。本地维护性提交直接在 `main` 进行，推送远端仅在用户明确要求时执行。
+- **贡献路径**：一切开发操作都在 `dev` 进行（功能分支 PR 合入 `dev`，本地维护性提交直接在 `dev`）；`main` 只能经 `dev` → `main` 的 PR 合并，禁止直接提交或直推。远端 `dev` 尚未建立，建立前外部贡献先通过 Issue 沟通；推送远端仅在用户明确要求时执行。
 - **接口事实来源**：`bilibili-api-registry/`（项目根目录下的独立嵌套 git 仓库，未纳入本仓库追踪，抽取自 bilibili-API-collect 文档；获取步骤见「接口来源与新增 API 流程」）。
 - **NoneBot 适配器**：独立发行包 `bilibili-api-python-nonebot`（`nonebot-adapter/` 子项目，uv workspace 成员），基础包 `bilibili-api-python` 默认**不含**适配器代码与 `nonebot2` / `betterproto` 依赖。适配器通过 `uv sync` 装在开发环境，版本由 `setup.py` 从 `BILIBILI_API_VERSION` 派生；打包边界由 `scripts/check_packaging.py`（`scripts/lint.py` 末尾）校验。
 - **Python 环境**：uv 管理的 `.venv`；所有命令使用 `uv run` 前缀。
@@ -120,7 +120,7 @@ CI 口径以 `.github/workflows/ci.yml` 为准：PR 跑 `-m readonly`；每周�
 - 允许的 type：`build` `chore` `ci` `docs` `feat` `fix` `perf` `refactor` `release` `revert` `style` `test` `tests`。
 - 破坏性变更尽量避免；必须时用 `!` 并在 body 写 `BREAKING CHANGE:`。
 - 一个提交只做一件事（修 bug + 加功能 = 两个提交）。
-- 不要主动 push 到远端；本地维护性提交直接在 `main` 进行。
+- 分支模型（详见宪章「开发工作流」第 1 条）：一切开发操作在 `dev` 进行——功能分支从 `dev` 切出并以 PR 合入 `dev`，本地维护性提交直接在 `dev`；`main` 只能经 `dev` → `main` 的 PR 合并，禁止直接提交或直推（含 hotfix）。不要主动 push 到远端。
 
 ## 常见陷阱
 
@@ -137,7 +137,7 @@ CI 口径以 `.github/workflows/ci.yml` 为准：PR 跑 `-m readonly`；每周�
 - 不要在库代码或测试中硬编码凭据；不要把 `.bilibili.cookie` / TEMP 缓存提交到仓库。
 - 不要用 `print()` 调试，用 `logging`。
 - 不要忽略 ruff / basedpyright 错误，不要跳过 `scripts/lint.py`。
-- 不要主动 push 到远端；本地提交直接在 `main`。
+- 不要主动 push 到远端；不要在 `main` 上直接提交或直推（`main` 只经 `dev` → `main` 的 PR 合并）。
 - 不要使用位置参数调用 API 函数，统一用关键字参数。
 - 不要在异步代码中使用同步阻塞操作（`time.sleep`、`requests.get` 等）。
 - 不要在 `cred0` / `cred1` 中引入写操作，或让 `cred3` 进入默认运行 / CI。
