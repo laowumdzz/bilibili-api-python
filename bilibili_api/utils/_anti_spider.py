@@ -142,14 +142,6 @@ async def _active_buvid(buvid3: str, buvid4: str) -> None:
 
         return "-".join([gen_part(size) for size in pck]) + str(t).ljust(5, "0") + "infoc"
 
-    def gen_b_lsid() -> str:
-        """生成 b_lsid cookie：8 位大写十六进制随机数 + 下划线 + 毫秒时间戳十六进制。"""
-        ret = ""
-        for _ in range(8):
-            ret += hex(random.randint(0, 15))[2:].upper()  # mimosa-ignore
-        ret = f"{ret}_{hex(get_time_milli())[2:].upper()}"
-        return ret
-
     def gen_buvid_fp(key: str, seed: int):
         """对 payload 字符串做 murmur3 哈希生成 buvid_fp 指纹。"""
         source = io.BytesIO(bytes(key, "ascii"))
