@@ -175,3 +175,19 @@
   reportUnnecessaryCast、reportRedeclaration、reportCallInDefaultInitializer、
   reportUnusedImport 从两处配置同时移除并同步守卫常量（RETIRED_RULES 记 B1）；
   两处条目数 35 → 28 一致。
+
+### B1 门禁、拦截验证与补记（S7 / T018）
+
+- `uv run python scripts/lint.py` 全绿（exit 0）；`uv run pytest -m "not integration"`
+  全绿：**541 passed**（基线 531 + 守卫 7 + 默认时间戳回归 2 + PyQt6 解锁 1）。
+- 守卫探针：9 条已退役规则（B0 2 条 + B1 7 条）的探针在 base / adapter 两单元
+  全部报出标记行（tests/test_offline_type_gate.py 7 passed）。
+- 负向抽测（本轮落在**适配器**检查单元；与 B0 的基础包抽测轮换）：向
+  `nonebot-adapter/.../scheduler.py` 注入 `cast(Any, 已为 Any 的表达式)` →
+  `uv run python scripts/lint.py` 非零退出（exit 1），精确报出
+  `scheduler.py:533:9 - warning: 当前已为 "Any" 类型，不需要调用 cast
+  (reportUnnecessaryCast)`；还原后恢复全绿。同一条抽测违规与守卫探针
+  （reportUnnecessaryCast 探针片段）报出同一规则与位置（门禁路径与探针路径
+  等价，规格 FR-010）。
+- 备注：B1 提交期间曾因 game.py 嵌套 cast 未过 ruff format 使首次提交被
+  pre-commit 拦截，格式修正后按原定拆分重新提交（无内容差异）。
