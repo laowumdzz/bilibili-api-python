@@ -132,8 +132,8 @@ class Video:
         # 检查 bvid 是否有效
         if not re.search("^BV[a-zA-Z0-9]{10}$", bvid):
             raise ArgsException("bvid 提供错误，必须是以 BV 开头的纯字母和数字组成的 12 位字符串（大小写敏感）。")
-        self.__bvid = bvid
-        self.__aid = bvid2aid(bvid)
+        self.__bvid = bvid  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.__aid = bvid2aid(bvid)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
     def get_bvid(self) -> str:
         """

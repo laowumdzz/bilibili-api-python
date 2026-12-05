@@ -189,9 +189,9 @@ class AccountSlot:
             uid (int): 账号 uid（存储主键）。
             credential (Credential): 从存储取得的深拷贝快照。
         """
-        self.uid = uid
-        self.credential = credential
-        self.state = AccountState.AVAILABLE
+        self.uid: int = uid
+        self.credential: Credential = credential
+        self.state: AccountState = AccountState.AVAILABLE
         self.last_error: str | None = None
 
     def __repr__(self) -> str:

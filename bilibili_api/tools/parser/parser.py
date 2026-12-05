@@ -17,7 +17,7 @@ class ParseError(Exception):
 
     def __init__(self, operations: list[dict[str, str | list[Any] | dict[str, Any]]]):
         super().__init__(operations[-1]["sentence"])
-        self.operations = operations
+        self.operations: list[dict[str, str | list[Any] | dict[str, Any]]] = operations
 
 
 async def parse(path: str, params: dict[str, str] | None = None) -> Any:

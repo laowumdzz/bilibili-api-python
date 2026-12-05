@@ -162,18 +162,18 @@ class ConnectionScheduler:
             persist_credential (Callable[[int, Any], Awaitable[None]] | None, optional):
                 刷新成功后的凭据写回回调. Defaults to None.
         """
-        self.config = config
-        self.pool = pool
-        self.ops = ops
-        self._clock = clock if clock is not None else time.monotonic
-        self._sleep = sleep if sleep is not None else asyncio.sleep
-        self._persist_credential = persist_credential
+        self.config: NoneBotLiveConfig = config
+        self.pool: AccountPool = pool
+        self.ops: SchedulerOps = ops
+        self._clock: Callable[[], float] = clock if clock is not None else time.monotonic
+        self._sleep: Callable[[float], Awaitable[None]] = sleep if sleep is not None else asyncio.sleep
+        self._persist_credential: Callable[[int, Any], Awaitable[None]] | None = persist_credential
         self.subscriptions: dict[int, RoomSubscription] = {}
-        self._semaphore = asyncio.Semaphore(config.max_concurrent_connects)
-        self._closed = False
+        self._semaphore: asyncio.Semaphore = asyncio.Semaphore(config.max_concurrent_connects)
+        self._closed: bool = False
         self._background: set[asyncio.Task[Any]] = set()
-        self._connect_calls = 0
-        self._connect_peak = 0
+        self._connect_calls: int = 0
+        self._connect_peak: int = 0
 
     @property
     def connect_peak(self) -> int:

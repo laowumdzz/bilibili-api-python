@@ -757,7 +757,7 @@ class User:
         params = {"vmid": self.get_uid(), "pn": pn, "ps": ps}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def top_followers(self, since=None) -> dict[str, Any]:
+    async def top_followers(self, since: int | None = None) -> dict[str, Any]:
         """
         获取用户粉丝排行
         Args:

@@ -87,7 +87,7 @@ class DLC:
         self.__act_id = act_id
         self.__lottery_id = None
         self.__basic_info = None
-        self.credential = credential if credential else Credential()
+        self.credential: Credential = credential if credential else Credential()
         if dlc_lottery_id.get(self.__act_id):
             self.__lottery_id = dlc_lottery_id[self.__act_id]
 
@@ -169,7 +169,7 @@ class Garb:
             credential (Credential | None, optional): 凭据类。Defaults to None.
         """
         self.__item_id = item_id
-        self.credential = credential if credential else Credential()
+        self.credential: Credential = credential if credential else Credential()
 
     def get_item_id(self) -> int:
         """

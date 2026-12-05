@@ -129,7 +129,7 @@ class FavoriteList:
         keyword: str | None = None,
         order: FavoriteListContentOrder = FavoriteListContentOrder.MTIME,
         mode: SearchFavoriteListMode = SearchFavoriteListMode.ONLY,
-        tid=0,
+        tid: int = 0,
     ) -> dict[str, Any]:
         """
         获取视频收藏夹内容。

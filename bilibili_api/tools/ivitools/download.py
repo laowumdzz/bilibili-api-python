@@ -4,6 +4,8 @@ ivitools.download
 下载互动视频
 """
 
+from typing import Any
+
 from bilibili_api import interactive_video, sync, video
 
 
@@ -16,31 +18,31 @@ def download_interactive_video(bvid: str, out: str):
     )
 
     @downloader.on("START")
-    async def on_start(data):
+    async def on_start(data: Any):
         pass
 
     @downloader.on("GET")
-    async def on_get(data):
+    async def on_get(data: Any):
         pass
 
     @downloader.on("PREPARE_DOWNLOAD")
-    async def on_prepare_download(data):
+    async def on_prepare_download(data: Any):
         pass
 
     @downloader.on("DOWNLOAD_PART")
-    async def on_download_part(data):
+    async def on_download_part(data: Any):
         pass
 
     @downloader.on("DOWNLOAD_SUCCESS")
-    async def on_download_success(adta):
+    async def on_download_success(adta: Any):
         pass
 
     @downloader.on("PACKAGING")
-    async def on_packaing(data):
+    async def on_packaing(data: Any):
         pass
 
     @downloader.on("SUCCESS")
-    async def on_success(data):
+    async def on_success(data: Any):
         pass
 
     try:

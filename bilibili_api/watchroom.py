@@ -62,8 +62,8 @@ class MessageSegment:
     """
 
     def __init__(self, msg: str, is_emoji: bool = False):
-        self.msg = msg
-        self.msg_type = MessageType.EMOJI if is_emoji else MessageType.PLAIN
+        self.msg: str = msg
+        self.msg_type: MessageType = MessageType.EMOJI if is_emoji else MessageType.PLAIN
 
     def __repr__(self) -> str:
         if self.msg_type == MessageType.EMOJI:

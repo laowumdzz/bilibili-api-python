@@ -25,10 +25,10 @@ class AioHTTPClient(BiliAPIClient):
 
     def __init__(
         self,
-        proxy="",
-        timeout=0,
-        verify_ssl=True,
-        trust_env=True,
+        proxy: str = "",
+        timeout: float = 0,
+        verify_ssl: bool = True,
+        trust_env: bool = True,
         chunk_size: int = 262144,
         session: aiohttp.ClientSession | None = None,
     ):

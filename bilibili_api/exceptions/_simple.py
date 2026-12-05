@@ -11,7 +11,7 @@ class CredentialNoAcTimeValueException(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "未传入有效的 ac_time_value"
+        self.msg: str = "未传入有效的 ac_time_value"
 
 
 class CredentialNoBiliJctException(ApiException):
@@ -20,7 +20,7 @@ class CredentialNoBiliJctException(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "未传入有效的 bili_jct"
+        self.msg: str = "未传入有效的 bili_jct"
 
 
 class CredentialNoBuvid3Exception(ApiException):
@@ -29,7 +29,7 @@ class CredentialNoBuvid3Exception(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "未传入有效的 buvid3"
+        self.msg: str = "未传入有效的 buvid3"
 
 
 class CredentialNoBuvid4Exception(ApiException):
@@ -38,7 +38,7 @@ class CredentialNoBuvid4Exception(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "未传入有效的 buvid4"
+        self.msg: str = "未传入有效的 buvid4"
 
 
 class CredentialNoDedeUserIDException(ApiException):
@@ -47,7 +47,7 @@ class CredentialNoDedeUserIDException(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "未传入有效的 dedeuserid"
+        self.msg: str = "未传入有效的 dedeuserid"
 
 
 class CredentialNoSessdataException(ApiException):
@@ -56,7 +56,7 @@ class CredentialNoSessdataException(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "未传入有效的 sessdata"
+        self.msg: str = "未传入有效的 sessdata"
 
 
 class DanmakuClosedException(ApiException):
@@ -65,7 +65,7 @@ class DanmakuClosedException(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "弹幕已关闭"
+        self.msg: str = "弹幕已关闭"
 
 
 class DynamicExceedImagesException(ApiException):
@@ -74,7 +74,7 @@ class DynamicExceedImagesException(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "动态携带图片数超过上限"
+        self.msg: str = "动态携带图片数超过上限"
 
 
 class WbiRetryTimesExceedException(ApiException):
@@ -83,7 +83,7 @@ class WbiRetryTimesExceedException(ApiException):
     def __init__(self):
         """初始化异常并设置固定错误信息。"""
         super().__init__()
-        self.msg = "WBI 重试次数超限"
+        self.msg: str = "WBI 重试次数超限"
 
 
 # ── 模式 B: 有参构造 (7 个) ──────────────────────────────────
@@ -92,7 +92,7 @@ class WbiRetryTimesExceedException(ApiException):
 class ArgsException(ApiException):
     """调用参数错误时抛出（如缺少必要参数、参数组合不合法）。"""
 
-    def __init__(self, msg="参数错误"):
+    def __init__(self, msg: str = "参数错误"):
         """
         Args:
             msg (str, optional): 错误信息. Defaults to "参数错误".
@@ -103,7 +103,7 @@ class ArgsException(ApiException):
 class InitialStateException(ApiException):
     """未能从页面获取到初始状态（__initial_state）时抛出。"""
 
-    def __init__(self, msg="未获取到初始状态"):
+    def __init__(self, msg: str = "未获取到初始状态"):
         """
         Args:
             msg (str, optional): 错误信息. Defaults to "未获取到初始状态".
@@ -114,7 +114,7 @@ class InitialStateException(ApiException):
 class LiveException(ApiException):
     """直播相关操作出错时抛出（如直播间不存在、操作被拒绝）。"""
 
-    def __init__(self, msg="直播间异常"):
+    def __init__(self, msg: str = "直播间异常"):
         """
         Args:
             msg (str, optional): 错误信息. Defaults to "直播间异常".
@@ -125,7 +125,7 @@ class LiveException(ApiException):
 class LoginError(ApiException):
     """登录流程出错时抛出（如密码错误、二维码过期、短信验证失败）。"""
 
-    def __init__(self, msg="登录错误"):
+    def __init__(self, msg: str = "登录错误"):
         """
         Args:
             msg (str, optional): 错误信息. Defaults to "登录错误".
@@ -136,7 +136,7 @@ class LoginError(ApiException):
 class ResponseException(ApiException):
     """请求响应不符合预期时抛出（如无法解析响应内容）。"""
 
-    def __init__(self, msg="响应错误"):
+    def __init__(self, msg: str = "响应错误"):
         """
         Args:
             msg (str, optional): 错误信息. Defaults to "响应错误".
@@ -147,7 +147,7 @@ class ResponseException(ApiException):
 class StatementException(ApiException):
     """API 定义语句（data/api/*.json）错误时抛出。"""
 
-    def __init__(self, msg="声明错误"):
+    def __init__(self, msg: str = "声明错误"):
         """
         Args:
             msg (str, optional): 错误信息. Defaults to "声明错误".
@@ -158,7 +158,7 @@ class StatementException(ApiException):
 class VideoUploadException(ApiException):
     """视频上传过程出错时抛出（如分片上传失败、提交被拒绝）。"""
 
-    def __init__(self, msg="上传错误"):
+    def __init__(self, msg: str = "上传错误"):
         """
         Args:
             msg (str, optional): 错误信息. Defaults to "上传错误".
@@ -178,4 +178,4 @@ class GeetestException(ApiException):
             msg (str, optional): 错误信息，为空时使用默认文案. Defaults to "".
         """
         super().__init__()
-        self.msg = msg if msg else "验证码处理错误"
+        self.msg: str = msg if msg else "验证码处理错误"

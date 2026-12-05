@@ -250,7 +250,7 @@ class JuryCase:
 
             credential (Credential)                    : 凭据类
         """
-        self.case_id = case_id
+        self.case_id: str = case_id
         self.credential: Credential = credential
 
     async def get_details(self) -> dict[str, Any]:

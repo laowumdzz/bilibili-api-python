@@ -683,8 +683,8 @@ class ParagraphNode(Node):
 
     def __init__(self):
         """初始化子节点列表与默认对齐方式（左对齐）。"""
-        self.children = []
-        self.align = "left"
+        self.children: list[Node] = []
+        self.align: str = "left"
 
     def markdown(self):
         """
@@ -714,7 +714,7 @@ class HeadingNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -746,7 +746,7 @@ class BlockquoteNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -779,7 +779,7 @@ class ItalicNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -811,7 +811,7 @@ class BoldNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -843,7 +843,7 @@ class DelNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -875,7 +875,7 @@ class UnderlineNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -907,7 +907,7 @@ class UlNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -936,7 +936,7 @@ class OlNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -968,7 +968,7 @@ class LiNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -997,8 +997,8 @@ class ColorNode(Node):
 
     def __init__(self):
         """初始化颜色值（默认黑色）与子节点列表。"""
-        self.color = "000000"
-        self.children = []
+        self.color: str = "000000"
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -1028,8 +1028,8 @@ class FontSizeNode(Node):
 
     def __init__(self):
         """初始化字号（默认 16）与子节点列表。"""
-        self.size = 16
-        self.children = []
+        self.size: int = 16
+        self.children: list[Node] = []
 
     def markdown(self):
         """
@@ -1065,7 +1065,7 @@ class TextNode(Node):
         Args:
             text (str): 文本内容
         """
-        self.text = text
+        self.text: str = text
 
     def markdown(self):
         """
@@ -1098,8 +1098,8 @@ class ImageNode(Node):
 
     def __init__(self):
         """初始化图片 URL 与替代文本。"""
-        self.url = ""
-        self.alt = ""
+        self.url: str = ""
+        self.alt: str = ""
 
     def markdown(self):
         """
@@ -1130,7 +1130,7 @@ class LatexNode(Node):
 
     def __init__(self):
         """初始化公式代码。"""
-        self.code = ""
+        self.code: str = ""
 
     def markdown(self):
         """
@@ -1161,8 +1161,8 @@ class CodeNode(Node):
 
     def __init__(self):
         """初始化代码内容与语言。"""
-        self.code = ""
-        self.lang = ""
+        self.code: str = ""
+        self.lang: str = ""
 
     def markdown(self):
         """
@@ -1193,7 +1193,7 @@ class VideoCardNode(Node):
 
     def __init__(self):
         """初始化稿件 aid。"""
-        self.aid = 0
+        self.aid: int = 0
 
     def markdown(self):
         """
@@ -1219,7 +1219,7 @@ class ArticleCardNode(Node):
 
     def __init__(self):
         """初始化专栏 cvid。"""
-        self.cvid = 0
+        self.cvid: int = 0
 
     def markdown(self):
         """
@@ -1245,7 +1245,7 @@ class BangumiCardNode(Node):
 
     def __init__(self):
         """初始化剧集 epid。"""
-        self.epid = 0
+        self.epid: int = 0
 
     def markdown(self):
         """
@@ -1271,7 +1271,7 @@ class MusicCardNode(Node):
 
     def __init__(self):
         """初始化音频 auid。"""
-        self.auid = 0
+        self.auid: int = 0
 
     def markdown(self):
         """
@@ -1297,7 +1297,7 @@ class ShopCardNode(Node):
 
     def __init__(self):
         """初始化商品 pwid。"""
-        self.pwid = 0
+        self.pwid: int = 0
 
     def markdown(self):
         """
@@ -1323,7 +1323,7 @@ class ComicCardNode(Node):
 
     def __init__(self):
         """初始化漫画 mcid。"""
-        self.mcid = 0
+        self.mcid: int = 0
 
     def markdown(self):
         """
@@ -1349,7 +1349,7 @@ class LiveCardNode(Node):
 
     def __init__(self):
         """初始化直播间 room_id。"""
-        self.room_id = 0
+        self.room_id: int = 0
 
     def markdown(self):
         """
@@ -1375,8 +1375,8 @@ class AnchorNode(Node):
 
     def __init__(self):
         """初始化链接地址与显示文本。"""
-        self.url = ""
-        self.text = ""
+        self.url: str = ""
+        self.text: str = ""
 
     def markdown(self):
         """

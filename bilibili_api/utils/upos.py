@@ -137,8 +137,8 @@ class UposFileUploader:
     _session: BiliAPIClient
 
     def __init__(self, file: UposFile, preupload: dict[str, Any]) -> None:
-        self.file = file
-        self.preupload = preupload
+        self.file: UposFile = file
+        self.preupload: dict[str, Any] = preupload
         self._upload_id = preupload["upload_id"]
         self._upload_url = f"https:{preupload['endpoint']}/{preupload['upos_uri'].removeprefix('upos://')}"
         self._session = get_client()

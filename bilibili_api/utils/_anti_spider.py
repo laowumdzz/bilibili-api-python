@@ -57,7 +57,7 @@ class AntiSpiderCache:
                     )
         return (self._buvid3, self._buvid4)
 
-    async def get_bili_ticket(self, credential=None):
+    async def get_bili_ticket(self, credential: Credential | None = None):
         """获取 bili_ticket，过期时自动刷新（双重检查锁避免并发重复获取）"""
         if time.time() > int(self._bili_ticket_expires):
             self.invalidate_bili_ticket()
@@ -136,7 +136,7 @@ async def _active_buvid(buvid3: str, buvid4: str) -> None:
         mp = [*list("123456789ABCDEF"), "10"]
         pck = [8, 4, 4, 4, 12]
 
-        def gen_part(x):
+        def gen_part(x: int):
             """从字符表中随机取 x 个字符组成一段。"""
             return "".join([random.choice(mp) for _ in range(x)])  # mimosa-ignore
 

@@ -14,7 +14,8 @@ import time
 from typing import Any, cast
 import warnings
 
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
+# apscheduler 无 py.typed 且 PyPI 无存根包（research.md R5）
+from apscheduler.schedulers.asyncio import AsyncIOScheduler  # pyright: ignore[reportMissingTypeStubs]
 
 from bilibili_api.exceptions import ApiException
 
@@ -281,15 +282,14 @@ class Event:
     + content:       事件内容
     """
 
-    receiver_id: int
-    receiver_type: int
-    sender_uid: int
-    talker_id: int
-    msg_seqno: int
-    msg_type: int
-    msg_key: int
-    timestamp: int
-    content: str | int | Picture | Video
+    receiver_id: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    receiver_type: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    sender_uid: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    talker_id: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    msg_seqno: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    msg_type: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    msg_key: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    timestamp: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
     def __init__(self, data: dict[str, Any], self_uid: int):
         """
@@ -301,7 +301,7 @@ class Event:
             self_uid (int): 用户自身 UID
         """
         self.__dict__.update(data)
-        self.uid = self_uid
+        self.uid: int = self_uid
 
         try:
             self.__content()
@@ -339,7 +339,7 @@ class Event:
         mt = self.msg_type
 
         if mt == EventType.TEXT.value:
-            self.content = content.get("content")  # type: ignore
+            self.content: str | int | Picture | Video = content.get("content")  # type: ignore
 
         elif mt == EventType.WELCOME.value:
             self.content = content.get("content") + str(content.get("group_id"))  # type: ignore
@@ -445,28 +445,28 @@ class Session(AsyncEvent):
     会话类，用来开启消息监听。
     """
 
-    def __init__(self, credential: Credential, debug=False):
+    def __init__(self, credential: Credential, debug: bool = False):
         super().__init__()
         # 会话状态
         self.__status = 0
 
         # 已获取会话中最大的时间戳 默认当前时间
-        self.maxTs = int(time.time() * 1000000)
+        self.maxTs: int = int(time.time() * 1000000)
 
         # 会话UID为键 会话中最大Seqno为值
-        self.maxSeqno = {}
+        self.maxSeqno: dict[int, int] = {}
 
         # 凭证
         self.credential: Credential = credential
 
         # 异步定时任务框架
-        self.sched = AsyncIOScheduler(timezone="Asia/Shanghai")
+        self.sched: AsyncIOScheduler = AsyncIOScheduler(timezone="Asia/Shanghai")
 
         # 已接收的所有事件 用于撤回时找回
-        self.events = {}
+        self.events: dict[str, Event] = {}
 
         # logging
-        self.logger = logging.getLogger("Session")
+        self.logger: logging.Logger = logging.getLogger("Session")
         self.logger.setLevel(logging.DEBUG if debug else logging.INFO)
         if not self.logger.handlers:
             handler = logging.StreamHandler()
@@ -524,7 +524,7 @@ class Session(AsyncEvent):
 
         # 获取自身UID 用于后续判断消息是发送还是接收
         self_info = await get_self_info(self.credential)
-        self.uid = self_info["mid"]
+        self.uid: int = self_info["mid"]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # 初始化 只接收开始运行后的新消息
         js = await get_sessions(self.credential)
@@ -568,7 +568,9 @@ class Session(AsyncEvent):
                         event = Event(message, self.uid)
                         if event.msg_type == EventType.WITHDRAW.value:
                             self.logger.info(
-                                str(self.events.get(event.content, f"key={event.content}"))
+                                # 撤回事件的 content 携带被撤回消息的 msg_key（int / str 不定），与 str 键字典的
+                                # 既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变）
+                                str(cast("dict[Any, Event]", self.events).get(event.content, f"key={event.content}"))
                                 + f" 被撤回({event.timestamp})"
                             )
                         else:

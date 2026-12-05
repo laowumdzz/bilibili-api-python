@@ -86,7 +86,7 @@ def crack_uid(crc32: str):
     crctable = _CRC_TABLE
     __index: list[int] = [0, 0, 0, 0]
 
-    def __crc32(input_):
+    def __crc32(input_: str | int):
         if not isinstance(input_, str):
             input_ = str(input_)
         crcstart = 0xFFFFFFFF
@@ -96,7 +96,7 @@ def crack_uid(crc32: str):
             crcstart = (crcstart >> 8) ^ crctable[index]
         return crcstart
 
-    def __crc32lastindex(input_):
+    def __crc32lastindex(input_: str | int):
         if not isinstance(input_, str):
             input_ = str(input_)
         crcstart = 0xFFFFFFFF
@@ -107,13 +107,13 @@ def crack_uid(crc32: str):
             crcstart = (crcstart >> 8) ^ crctable[index]
         return index
 
-    def __getcrcindex(t):
+    def __getcrcindex(t: int):
         for i in range(256):
             if crctable[i] >> 24 == t:
                 return i
         return -1
 
-    def __deepCheck(i, index):
+    def __deepCheck(i: int, index: list[int]):
         tc = 0x00
         str_ = ""
         hash_ = __crc32(i)
@@ -242,7 +242,7 @@ def to_form_urlencoded(data: dict[str, Any]) -> str:
     return "&".join(temp)
 
 
-def to_timestamps(time_start, time_end):
+def to_timestamps(time_start: str, time_end: str):
     """
     将两个日期字符串转换为整数时间戳 (int) 元组，并验证时间顺序。
 

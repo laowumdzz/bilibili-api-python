@@ -394,7 +394,7 @@ class HTTPXClient(BiliAPIClient):
         """
         raise ApiException("httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>")
 
-    async def ws_send(self, *args, **kwargs) -> None:
+    async def ws_send(self, *args: Any, **kwargs: Any) -> None:
         """
         httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>
         """
@@ -406,7 +406,7 @@ class HTTPXClient(BiliAPIClient):
         """
         raise ApiException("httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>")
 
-    async def ws_close(self, *args, **kwargs) -> None:
+    async def ws_close(self, *args: Any, **kwargs: Any) -> None:
         """
         httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>
         """

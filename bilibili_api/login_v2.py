@@ -15,7 +15,9 @@ from typing import Any, cast
 from Cryptodome.Cipher import PKCS1_v1_5
 from Cryptodome.PublicKey import RSA
 import qrcode
-import qrcode_terminal
+
+# qrcode_terminal 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点就地最小包装
+import qrcode_terminal  # pyright: ignore[reportMissingTypeStubs]
 import yarl
 
 from .exceptions import ArgsException, GeetestException, LoginError
@@ -28,7 +30,7 @@ from .utils.utils import get_api, raise_for_statement, to_form_urlencoded
 API = get_api("login")
 
 
-def encrypt(_hash, key, password) -> str:
+def encrypt(_hash: str, key: str, password: str) -> str:
     encryptor = PKCS1_v1_5.new(RSA.importKey(bytes(key, "utf-8")))
     return str(base64.b64encode(encryptor.encrypt(bytes(_hash + password, "utf-8"))), "utf-8")
 
@@ -253,9 +255,9 @@ class PhoneNumber:
                 code = country if isinstance(country, int) else int(country.lstrip("+"))
         else:
             code = get_code_by_country(country)  # type: ignore
-        self.number = number
-        self.code = code
-        self.id_ = get_id_by_code(self.code)
+        self.number: str = number
+        self.code: int = code
+        self.id_: int = get_id_by_code(self.code)
 
     def __str__(self):
         return f"+{self.code} {self.number} (bilibili 地区 id {self.id_})"
@@ -487,7 +489,8 @@ class QrCodeLogin:
         # qrcode 存根仅声明流形态，属工具误报，局部忽略（spec 005 FR-004）
         img.save(img_dir)  # pyright: ignore[reportArgumentType]
         self.__qr_picture = Picture.from_file(img_dir)
-        self.__qr_terminal = qrcode_terminal.qr_terminal_str(self.__qr_link)
+        qr_terminal: str = qrcode_terminal.qr_terminal_str(self.__qr_link)
+        self.__qr_terminal = qr_terminal
 
     async def check_state(self) -> QrCodeLoginEvents:
         """

@@ -25,9 +25,9 @@ class ResponseCodeException(ApiException):
             raw (dict, optional):   原始响应数据. Defaults to None.
         """
         super().__init__(msg)
-        self.msg = msg
-        self.code = code
-        self.raw = raw
+        self.msg: str = msg
+        self.code: int = code
+        self.raw: dict[str, Any] | None = raw
 
     def __str__(self):
         return f"接口返回错误代码：{self.code}，信息：{self.msg}。\n{self.raw}"

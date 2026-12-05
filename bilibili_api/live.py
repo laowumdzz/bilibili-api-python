@@ -132,7 +132,7 @@ class LiveRoom:
 
             credential      (Credential, optional): 凭据. Defaults to None.
         """
-        self.room_display_id = room_display_id
+        self.room_display_id: int = room_display_id
 
         self.credential: Credential = Credential() if credential is None else credential
 

@@ -421,7 +421,7 @@ class DelNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Any] = []
 
     def markdown(self):
         """
@@ -453,7 +453,7 @@ class UnderlineNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        self.children: list[Any] = []
 
     def markdown(self):
         """
@@ -476,7 +476,7 @@ class TextNode(Node):
         Args:
             text (str): 文本内容
         """
-        self.text = text
+        self.text: str = text
 
     def markdown(self):
         """

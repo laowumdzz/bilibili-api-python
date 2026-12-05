@@ -113,22 +113,22 @@ class Danmaku:
 
             uid       (int, optional)                   : 弹幕发送者 UID。Defaults to -1.
         """
-        self.text = text
-        self.dm_time = dm_time
+        self.text: str = text
+        self.dm_time: float = dm_time
         # 缺省在实例化时取当前时间；默认值不能直接调用 time.time()（导入时仅求值一次）
-        self.send_time = time.time() if send_time is None else send_time
-        self.crc32_id = crc32_id
-        self.color = color
-        self.weight = weight
-        self.id_ = id_
-        self.id_str = id_str
-        self.action = action
-        self.mode = mode.value if isinstance(mode, DmMode) else mode
-        self.font_size = font_size.value if isinstance(font_size, DmFontSize) else font_size
-        self.is_sub = is_sub
-        self.pool = pool
-        self.attr = attr
-        self.uid = uid
+        self.send_time: float | None = time.time() if send_time is None else send_time
+        self.crc32_id: str = crc32_id
+        self.color: str = color
+        self.weight: int = weight
+        self.id_: int = id_
+        self.id_str: str = id_str
+        self.action: str = action
+        self.mode: DmMode | int = mode.value if isinstance(mode, DmMode) else mode
+        self.font_size: DmFontSize | int = font_size.value if isinstance(font_size, DmFontSize) else font_size
+        self.is_sub: bool = is_sub
+        self.pool: int = pool
+        self.attr: int = attr
+        self.uid: int = uid
 
     def __str__(self):
         ret = f"{self.send_time}, {self.dm_time}, {self.text}"
@@ -187,11 +187,11 @@ class SpecialDanmaku:
 
             pool    (int)               : 弹幕池. Defaults to 2.
         """
-        self.content = content
-        self.id_ = id_
-        self.id_str = id_str
-        self.mode = mode.value if isinstance(mode, DmMode) else mode
-        self.pool = pool
+        self.content: str = content
+        self.id_: int = id_
+        self.id_str: str = id_str
+        self.mode: DmMode | int = mode.value if isinstance(mode, DmMode) else mode
+        self.pool: int = pool
 
     def __str__(self):
         return f"{self.content}"

@@ -43,8 +43,8 @@ class InteractionEndException(Exception):
             game_id (str): 玩法 id。
             timestamp (int): 结束时间戳。
         """
-        self.game_id = game_id
-        self.timestamp = timestamp
+        self.game_id: str = game_id
+        self.timestamp: int = timestamp
 
 
 class BilibiliLiveAdapterException(AdapterException):

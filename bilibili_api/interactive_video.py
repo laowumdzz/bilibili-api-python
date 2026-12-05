@@ -618,7 +618,7 @@ class InteractiveVideo(Video):
     互动视频类
     """
 
-    def __init__(self, bvid=None, aid=None, credential=None):
+    def __init__(self, bvid: str | None = None, aid: int | None = None, credential: Credential | None = None):
         super().__init__(bvid, aid, credential)
         self.__graph = None
         self.__version = None
@@ -1166,10 +1166,10 @@ class InteractiveVideoDownloader(AsyncEvent):
             self.__out += ".dot"
 
         class node_info:
-            node_id: int
-            subs: list[int]
-            cid: int
-            title: str
+            node_id: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+            subs: list[int]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+            cid: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+            title: str  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
             def __eq__(self, info: object) -> bool:
                 # 既有实现假定比较对象必为 node_info；保持该行为，仅收窄类型

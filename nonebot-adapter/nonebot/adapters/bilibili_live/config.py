@@ -11,7 +11,7 @@ nonebot.adapters.bilibili_live.config
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -110,7 +110,7 @@ def _format_validation_error(exc: ValidationError) -> str:
 class BotAccountConfig(BaseModel):
     """一代账号的监听声明。"""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
 
     uid: int = Field(..., gt=0)
     """凭据存储中的账号 uid，必须已存在于存储中。"""
@@ -136,7 +136,7 @@ class BotAccountConfig(BaseModel):
 class NoneBotLiveConfig(BaseModel):
     """适配器配置根。"""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
 
     bots: list[BotAccountConfig] = Field(..., min_length=1)
     """账号与房间声明；至少 1 项，同一 uid 不得重复。"""

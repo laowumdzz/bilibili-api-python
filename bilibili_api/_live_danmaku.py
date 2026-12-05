@@ -7,9 +7,8 @@ import logging
 import struct
 from typing import TYPE_CHECKING, Any
 
-import brotli
-
 from .exceptions import LiveException
+from .utils._third_party_wrappers import brotli_decompress
 from .utils.AsyncEvent import AsyncEvent
 from .utils.BytesReader import BytesReader
 from .utils.network import (
@@ -471,22 +470,22 @@ class LiveDanmaku(AsyncEvent):
     (*: 包含 protobuf 格式数据的事件，模块将自动解析 protobuf 数据格式并连同原数据一同返回)
     """
 
-    PROTOCOL_VERSION_RAW_JSON = 0
-    PROTOCOL_VERSION_HEARTBEAT = 1
-    PROTOCOL_VERSION_BROTLI_JSON = 3
+    PROTOCOL_VERSION_RAW_JSON: int = 0
+    PROTOCOL_VERSION_HEARTBEAT: int = 1
+    PROTOCOL_VERSION_BROTLI_JSON: int = 3
 
-    DATAPACK_TYPE_HEARTBEAT = 2
-    DATAPACK_TYPE_HEARTBEAT_RESPONSE = 3
-    DATAPACK_TYPE_NOTICE = 5
-    DATAPACK_TYPE_VERIFY = 7
-    DATAPACK_TYPE_VERIFY_SUCCESS_RESPONSE = 8
+    DATAPACK_TYPE_HEARTBEAT: int = 2
+    DATAPACK_TYPE_HEARTBEAT_RESPONSE: int = 3
+    DATAPACK_TYPE_NOTICE: int = 5
+    DATAPACK_TYPE_VERIFY: int = 7
+    DATAPACK_TYPE_VERIFY_SUCCESS_RESPONSE: int = 8
 
-    STATUS_INIT = 0
-    STATUS_CONNECTING = 1
-    STATUS_ESTABLISHED = 2
-    STATUS_CLOSING = 3
-    STATUS_CLOSED = 4
-    STATUS_ERROR = 5
+    STATUS_INIT: int = 0
+    STATUS_CONNECTING: int = 1
+    STATUS_ESTABLISHED: int = 2
+    STATUS_CLOSING: int = 3
+    STATUS_CLOSED: int = 4
+    STATUS_ERROR: int = 5
 
     def __init__(
         self,
@@ -525,7 +524,7 @@ class LiveDanmaku(AsyncEvent):
         self.room: "LiveRoom | None" = None
 
         # logging
-        self.logger = logging.getLogger(f"LiveDanmaku_{self.room_display_id}")
+        self.logger: logging.Logger = logging.getLogger(f"LiveDanmaku_{self.room_display_id}")
         self.logger.setLevel(logging.DEBUG if debug else logging.INFO)
         if not self.logger.handlers:
             handler = logging.StreamHandler()
@@ -610,13 +609,13 @@ class LiveDanmaku(AsyncEvent):
 
         # 连接直播间
         self.logger.debug("准备连接直播间")
-        self.__client = get_client()
+        self.__client = get_client()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         available_hosts: list[dict[str, Any]] = conf["host_list"][::-1]
         retry = self.max_retry
         host = None
 
         @self.on("TIMEOUT")
-        async def on_timeout(ev):
+        async def on_timeout(ev: Any):
             # 连接超时
             self.err_reason = "心跳响应超时"
             await self.__client.ws_close(self.__ws)  # type: ignore
@@ -643,7 +642,7 @@ class LiveDanmaku(AsyncEvent):
                 self.__ws = await self.__client.ws_create(uri, headers=HEADERS.copy())
 
                 @self.on("VERIFICATION_SUCCESSFUL")
-                async def on_verification_successful(data):
+                async def on_verification_successful(data: Any):
                     # 新建心跳任务
                     while len(self.__tasks) > 0:
                         self.__tasks.pop().cancel()
@@ -694,7 +693,7 @@ class LiveDanmaku(AsyncEvent):
                 retry -= 1
                 await asyncio.sleep(self.retry_after)
 
-    async def __handle_data(self, data) -> None:
+    async def __handle_data(self, data: Any) -> None:
         """
         处理数据
         """
@@ -940,7 +939,7 @@ class LiveDanmaku(AsyncEvent):
         offset = 0
         header = struct.unpack(">IHHII", data[:16])
         if header[2] == LiveDanmaku.PROTOCOL_VERSION_BROTLI_JSON:
-            realData = brotli.decompress(data[16:])
+            realData = brotli_decompress(data[16:])
         else:
             realData = data
 

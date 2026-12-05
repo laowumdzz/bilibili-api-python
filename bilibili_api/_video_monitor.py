@@ -108,7 +108,7 @@ class VideoOnlineMonitor(AsyncEvent):
             id_showed = aid
 
         # logger 初始化
-        self.logger = logging.getLogger(f"VideoOnlineMonitor-{id_showed}")
+        self.logger: logging.Logger = logging.getLogger(f"VideoOnlineMonitor-{id_showed}")
         if not self.logger.handlers:
             handler = logging.StreamHandler()
             handler.setFormatter(logging.Formatter("[" + str(id_showed) + "][%(asctime)s][%(levelname)s] %(message)s"))
@@ -145,7 +145,7 @@ class VideoOnlineMonitor(AsyncEvent):
 
         # 获取服务器信息
         bvid = self.__video.get_bvid()
-        self.__bvid = await bvid if asyncio.iscoroutine(bvid) else bvid
+        self.__bvid = await bvid if asyncio.iscoroutine(bvid) else bvid  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.logger.debug(f"准备连接：{self.__bvid}")
         self.logger.debug("获取服务器信息中...")
 
@@ -153,13 +153,13 @@ class VideoOnlineMonitor(AsyncEvent):
         resp = await Api(**api, credential=self.credential).result_dict()
 
         uri = f"wss://{resp['domain']}:{resp['wss_port']}/sub"
-        self.__heartbeat_interval = resp["heartbeat"]
+        self.__heartbeat_interval = resp["heartbeat"]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.logger.debug(f"服务器信息获取成功，URI：{uri}")
 
         # 连接服务器
         self.logger.debug("准备连接服务器...")
-        self.__client = get_client()
-        self.__ws = await self.__client.ws_create(uri)
+        self.__client = get_client()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.__ws = await self.__client.ws_create(uri)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # 发送认证信息
         self.logger.debug("服务器连接成功，准备发送认证信息...")

@@ -34,7 +34,7 @@ class VoteChoices:
     """
 
     def __init__(self) -> None:
-        self.choices = []
+        self.choices: list[dict[str, Any]] = []
 
     def add_choice(self, desc: str, image: str | Picture | None = None) -> "VoteChoices":
         """

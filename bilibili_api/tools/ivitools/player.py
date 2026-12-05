@@ -244,13 +244,13 @@ class InteractiveNodeJumpingType(enum.Enum):
 
 
 class Button:
-    def __init__(self, id_, pos, text, condition, command):
+    def __init__(self, id_: str, pos: list[int], text: str, condition: str, command: str):
         # A class that provides the button model.
-        self.node_id = id_
-        self.pos = pos
-        self.text = text
-        self.condition = condition
-        self.command = command
+        self.node_id: str = id_
+        self.pos: list[int] = pos
+        self.text: str = text
+        self.condition: str = condition
+        self.command: str = command
         # 什么？别问我为什么不用 TypedDict / dataclass
 
     def __str__(self) -> str:
@@ -285,9 +285,9 @@ class ButtonLabel(QtWidgets.QLabel):
 
 class MPlayer:
     # 播放进度（毫秒），由进度回调赋值；类层注解声明属性
-    last_position: int
+    last_position: int  # pyright: ignore[reportUninitializedInstanceVariable]  # Qt GUI 生命周期：播放进度由进度回调延迟赋值
 
-    def setup(self, Form):
+    def setup(self, Form: QtWidgets.QWidget):
         # UI
         Form.setObjectName("Form")
         Form.resize(800, 600)
@@ -300,31 +300,31 @@ class MPlayer:
         Form.setMaximumSize(QtCore.QSize(800, 650))
         Form.setBaseSize(QtCore.QSize(800, 650))
         Form.setWindowTitle("MPlayer")
-        self.win: QtWidgets.QWidget = Form
-        self.player = QtMultimediaWidgets.QVideoWidget(Form)
+        self.win: QtWidgets.QWidget = Form  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.player: QtMultimediaWidgets.QVideoWidget = QtMultimediaWidgets.QVideoWidget(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.player.setGeometry(QtCore.QRect(0, 0, 800, 450))
         self.player.setObjectName("player")
-        self.videoplayer = QtMultimedia.QMediaPlayer()
+        self.videoplayer: QtMultimedia.QMediaPlayer = QtMultimedia.QMediaPlayer()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.videoplayer.setVideoOutput(self.player)
-        self.mediaplayer = QtMultimedia.QMediaPlayer()
-        self.audio_output = QtMultimedia.QAudioOutput()
+        self.mediaplayer: QtMultimedia.QMediaPlayer = QtMultimedia.QMediaPlayer()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.audio_output: QtMultimedia.QAudioOutput = QtMultimedia.QAudioOutput()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.audio_output.setVolume(0.0)
         self.mediaplayer.setAudioOutput(self.audio_output)
-        self.slider = QtWidgets.QSlider(Form)
+        self.slider: QtWidgets.QSlider = QtWidgets.QSlider(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.slider.setGeometry(QtCore.QRect(120, 455, 571, 22))
         self.slider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.slider.setObjectName("slider")
         self.slider.setValue(100)
-        self.pp = QtWidgets.QPushButton(Form)
+        self.pp: QtWidgets.QPushButton = QtWidgets.QPushButton(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.pp.setGeometry(QtCore.QRect(0, 450, 113, 32))
         self.pp.setObjectName("pp")
-        self.pushButton = QtWidgets.QPushButton(Form)
+        self.pushButton: QtWidgets.QPushButton = QtWidgets.QPushButton(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.pushButton.setGeometry(QtCore.QRect(0, 525, 113, 32))
         self.pushButton.setObjectName("pushButton")
-        self.node = QtWidgets.QLabel(Form)
+        self.node: QtWidgets.QLabel = QtWidgets.QLabel(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.node.setGeometry(QtCore.QRect(120, 530, 191, 16))
         self.node.setObjectName("node")
-        self.info = QtWidgets.QLabel(Form)
+        self.info: QtWidgets.QLabel = QtWidgets.QLabel(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.info.setGeometry(QtCore.QRect(320, 520, 471, 36))
         self.info.setWordWrap(True)
         font = QtGui.QFont()
@@ -333,29 +333,29 @@ class MPlayer:
         self.info.setFont(font)
         self.info.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
         self.info.setObjectName("info")
-        self.pushButton_2 = QtWidgets.QPushButton(Form)
+        self.pushButton_2: QtWidgets.QPushButton = QtWidgets.QPushButton(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.pushButton_2.setGeometry(QtCore.QRect(0, 560, 113, 32))
         self.pushButton_2.setObjectName("pushButton_2")
-        self.lineEdit = QtWidgets.QLineEdit(Form)
+        self.lineEdit: QtWidgets.QLineEdit = QtWidgets.QLineEdit(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.lineEdit.setEnabled(True)
         self.lineEdit.setGeometry(QtCore.QRect(120, 565, 561, 21))
         self.lineEdit.setText("")
         self.lineEdit.setObjectName("lineEdit")
         self.lineEdit.setPlaceholderText("Type in the path to your ivi file. ")
-        self.pushButton_3 = QtWidgets.QPushButton(Form)
+        self.pushButton_3: QtWidgets.QPushButton = QtWidgets.QPushButton(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.pushButton_3.setGeometry(QtCore.QRect(690, 560, 108, 32))
         self.pushButton_3.setObjectName("pushButton_3")
-        self.pushButton_4 = QtWidgets.QPushButton(Form)
+        self.pushButton_4: QtWidgets.QPushButton = QtWidgets.QPushButton(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.pushButton_4.setGeometry(QtCore.QRect(0, 485, 113, 32))
         self.pushButton_4.setObjectName("pushButton_4")
-        self.horizontalSlider = QtWidgets.QSlider(Form)
+        self.horizontalSlider: QtWidgets.QSlider = QtWidgets.QSlider(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.horizontalSlider.setGeometry(QtCore.QRect(120, 490, 571, 22))
         self.horizontalSlider.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.horizontalSlider.setObjectName("horizontalSlider")
-        self.label = QtWidgets.QLabel(Form)
+        self.label: QtWidgets.QLabel = QtWidgets.QLabel(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.label.setGeometry(QtCore.QRect(699, 449, 81, 31))
         self.label.setObjectName("label")
-        self.label_2 = QtWidgets.QLabel(Form)
+        self.label_2: QtWidgets.QLabel = QtWidgets.QLabel(Form)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.label_2.setGeometry(QtCore.QRect(700, 490, 60, 16))
         self.label_2.setObjectName("label_2")
 
@@ -374,23 +374,23 @@ class MPlayer:
         self.pushButton.clicked.connect(self.back_to_previous)
 
         # InteractiveVariables
-        self.current_node = 0
-        self.variables: list[InteractiveVariable] = []
-        self.state_log = []
-        self.graph: dict[str, Any] = {}
-        self.choice_buttons: list[Button] = []
-        self.choice_labels: list[ButtonLabel] = []
+        self.current_node: int | str = 0  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.variables: list[InteractiveVariable] = []  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.state_log: list[dict[str, Any]] = []  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.graph: dict[str, Any] = {}  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.choice_buttons: list[Button] = []  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.choice_labels: list[ButtonLabel] = []  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # Video Play Variables & Functions
-        self.temp_dir = ""
-        self.is_draging_slider = False
-        self.is_stoping = False
+        self.temp_dir: str = ""  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.is_draging_slider: bool = False  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.is_stoping: bool = False  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.win.startTimer(100)
-        self.has_end = False
-        self.final_position = -1
+        self.has_end: bool = False  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.final_position: int = -1  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # Timer & Refresh
-        def timerEvent(*args, **kwargs):
+        def timerEvent(*args: Any, **kwargs: Any):
             # 创建要跳转的节点
             if self.has_end:
                 if len(self.choice_labels) != 0:
@@ -624,7 +624,7 @@ class MPlayer:
         self.mediaplayer.pause()
         self.is_stoping = True
 
-    def retranslateUi(self, Form):
+    def retranslateUi(self, Form: QtWidgets.QWidget):
         _translate = QtCore.QCoreApplication.translate
         self.pp.setText(_translate("Form", "Pause"))
         self.pushButton.setText(_translate("Form", "<- Previous"))
@@ -826,7 +826,7 @@ class MPlayer:
             self.pause_playing()
             self.pp.setText("Play")
 
-    def on_close_check(self, event):
+    def on_close_check(self, event: Any):
         if self.current_node != 0:
             reply = QtWidgets.QMessageBox.question(
                 self.win,

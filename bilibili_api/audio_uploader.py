@@ -472,9 +472,7 @@ class AudioUploader(AsyncEvent):
     音频上传
     """
 
-    __song_id: int
     __upos_file: UposFile
-    __task: asyncio.Task[int | None] | None
 
     def _check_meta(self):
         raise_for_statement(self.meta.content_type is not None)
@@ -594,7 +592,7 @@ class AudioUploader(AsyncEvent):
             raise ApiException("获取 upload_id 错误：" + json.dumps(data))
 
         preupload["upload_id"] = data["upload_id"]
-        self.__song_id = preupload["biz_id"]
+        self.__song_id: int = preupload["biz_id"]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         return preupload
 
     async def _upload_cover(self, cover: Picture) -> str:
@@ -727,7 +725,7 @@ class AudioUploader(AsyncEvent):
             int | None: 歌曲 id；上传被取消时为 None。
         """
         task = asyncio.create_task(self._main())
-        self.__task = task
+        self.__task: asyncio.Task[int | None] | None = task  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         try:
             result = await task

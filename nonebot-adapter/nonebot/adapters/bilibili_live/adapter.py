@@ -68,7 +68,7 @@ class Adapter(BaseAdapter):
         self._scheduler: ConnectionScheduler | None = None
         self._client: BiliAPIClient | None = None
         self._ws_ids: dict[int, int] = {}
-        self._closed = False
+        self._closed: bool = False
         self._clock: Callable[[], float] = time.monotonic
         self._sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
         self.setup()

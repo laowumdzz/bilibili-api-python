@@ -7,7 +7,7 @@ from __future__ import annotations
 import binascii
 import re
 import time
-from typing import Any, cast
+from typing import Any, ClassVar, cast
 import urllib.parse
 import uuid
 
@@ -48,7 +48,7 @@ class Credential(BaseModel):
     """
 
     # extra="allow"：允许调用方经 **kwargs 注入任意附加字段（既有语义），并随序列化保留。
-    model_config = ConfigDict(extra="allow")
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="allow")
 
     sessdata: str | None = None
     bili_jct: str | None = None
@@ -67,7 +67,7 @@ class Credential(BaseModel):
         dedeuserid: str | None = None,
         ac_time_value: str | None = None,
         proxy: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         各字段获取方式查看：https://nemo2011.github.io/bilibili-api/#/get-credential.md

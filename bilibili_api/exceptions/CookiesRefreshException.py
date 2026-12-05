@@ -14,7 +14,7 @@ class CookiesRefreshException(ApiException):
 
     def __init__(self, msg: str = "Cookies 刷新错误。"):
         super().__init__(msg)
-        self.msg = msg
+        self.msg: str = msg
 
     def __str__(self):
         return self.msg

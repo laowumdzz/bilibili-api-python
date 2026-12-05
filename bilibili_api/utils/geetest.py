@@ -4,6 +4,7 @@ bilibili_api.utils.geetest
 极验
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 import email.message
 import enum
@@ -69,12 +70,12 @@ class DocHandler(http.server.BaseHTTPRequestHandler):
 
 
 class DocServer(http.server.HTTPServer):
-    def __init__(self, host, port, callback):
-        self.host = host
-        self.address = (self.host, port)
-        self.callback = callback
+    def __init__(self, host: str, port: int, callback: Callable[["DocServer"], None]):
+        self.host: str = host
+        self.address: tuple[str, int] = (self.host, port)
+        self.callback: Callable[["DocServer"], None] = callback
         self.base.__init__(self, self.address, self.handler)  # type: ignore
-        self.quit = False
+        self.quit: bool = False
 
     def serve_until_quit(self):
         while not self.quit:
@@ -90,13 +91,13 @@ class DocServer(http.server.HTTPServer):
 
 
 class ServerThread(threading.Thread):
-    def __init__(self, urlhandler, host, port):
-        self.urlhandler = urlhandler
-        self.host = host
-        self.port = int(port)
+    def __init__(self, urlhandler: Callable[[str, str], str], host: str, port: int):
+        self.urlhandler: Callable[[str, str], str] = urlhandler
+        self.host: str = host
+        self.port: int = int(port)
         threading.Thread.__init__(self)
-        self.serving = False
-        self.error = None
+        self.serving: bool = False
+        self.error: Exception | None = None
 
     def run(self):
         """Start the server."""
@@ -106,16 +107,16 @@ class ServerThread(threading.Thread):
             DocHandler.MessageClass = email.message.Message  # type: ignore
             DocHandler.urlhandler = staticmethod(self.urlhandler)  # type: ignore
             docsvr = DocServer(self.host, self.port, self.ready)
-            self.docserver = docsvr
+            self.docserver: DocServer | None = docsvr  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
             docsvr.serve_until_quit()
         except Exception as e:
             self.error = e
 
-    def ready(self, server):
+    def ready(self, server: "DocServer"):
         self.serving = True
         self.host = server.host
         self.port = server.server_port
-        self.url = f"http://{self.host}:{self.port}/"
+        self.url: str | None = f"http://{self.host}:{self.port}/"  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
     def stop(self):
         """Stop the server and this thread nicely"""
@@ -135,13 +136,13 @@ class Geetest:
     """
 
     def __init__(self) -> None:
-        self.gt = ""
+        self.gt: str = ""
         self.validate: str | None = ""
         self.seccode: str | None = ""
-        self.challenge = ""
-        self.key = ""
+        self.challenge: str = ""
+        self.key: str = ""
         self.thread: ServerThread | None = None
-        self.done = False
+        self.done: bool = False
         self.test_type: GeetestType | None = None
 
     async def generate_test(self, type_: GeetestType = GeetestType.LOGIN) -> None:

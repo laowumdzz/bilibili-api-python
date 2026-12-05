@@ -148,7 +148,7 @@ class CheeseVideo:
         cheese     (CheeseList): 所属的课程
     """
 
-    def __init__(self, epid, credential: Credential | None = None):
+    def __init__(self, epid: int, credential: Credential | None = None):
         """
         Args:
             epid      (int)       : 单集 ep_id
@@ -157,7 +157,7 @@ class CheeseVideo:
         """
         global cheese_video_meta_cache
         self.__epid = epid
-        self.cheese = None
+        self.cheese: CheeseList | None = None
         self.__aid = None
         self.__cid = None
         self.__meta = None

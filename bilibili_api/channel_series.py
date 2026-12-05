@@ -80,11 +80,11 @@ class ChannelSeries:
         from .user import User
 
         self.__uid = uid
-        self.is_new = type_.value
-        self.id_ = id_
-        self.owner = User(self.__uid, credential=credential)
+        self.is_new: int = type_.value
+        self.id_: int = id_
+        self.owner: User = User(self.__uid, credential=credential)
         self.credential: Credential = credential if credential else Credential()
-        self.meta = None
+        self.meta: dict[str, Any] | None = None
         if f"{type_.value}-{id_}" in channel_meta_cache.keys():
             self.meta = channel_meta_cache[f"{type_.value}-{id_}"]
 
@@ -99,13 +99,15 @@ class ChannelSeries:
             params = {"series_id": self.id_}
         resp = await Api(**api).update_params(**params).result_dict()
         if self.is_new:
-            self.meta = resp["info"]
-            self.meta["mid"] = resp["info"]["upper"]["mid"]
-            self.__uid = self.meta["mid"]
+            meta = resp["info"]
+            self.meta = meta
+            meta["mid"] = resp["info"]["upper"]["mid"]
+            self.__uid = meta["mid"]
             self.owner = User(self.__uid, credential=self.credential)
         else:
-            self.meta = resp["meta"]
-            self.__uid = self.meta["mid"]
+            meta = resp["meta"]
+            self.meta = meta
+            self.__uid = meta["mid"]
             self.owner = User(self.__uid, credential=self.credential)
 
     def get_type(self) -> ChannelSeriesType:

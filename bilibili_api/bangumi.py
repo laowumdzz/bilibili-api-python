@@ -10,6 +10,7 @@ bilibili_api.bangumi
 
 """
 
+from collections.abc import Callable
 import datetime
 from enum import Enum
 from typing import Any, cast
@@ -779,16 +780,16 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.Anime): 风格
             """
-            self.season_type = IndexFilter.Type.ANIME
-            self.season_version = version
-            self.spoken_language_type = spoken_language
-            self.area = area
-            self.is_finish = finish_status
-            self.copyright = copyright
-            self.season_status = payment
-            self.season_month = season
-            self.year = year
-            self.style_id = style
+            self.season_type: IndexFilter.Type = IndexFilter.Type.ANIME
+            self.season_version: IndexFilter.Version = version
+            self.spoken_language_type: IndexFilter.Spoken_Language = spoken_language
+            self.area: IndexFilter.Area = area
+            self.is_finish: IndexFilter.Finish_Status = finish_status
+            self.copyright: IndexFilter.Copyright = copyright
+            self.season_status: IndexFilter.Payment = payment
+            self.season_month: IndexFilter.Season = season
+            self.year: str | int = year
+            self.style_id: IndexFilter.Style.Anime = style
 
     class Movie:
         """
@@ -815,11 +816,11 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.Movie): 风格
             """
-            self.season_type = IndexFilter.Type.MOVIE
-            self.area = area
-            self.release_date = release_date
-            self.style_id = style
-            self.season_status = payment
+            self.season_type: IndexFilter.Type = IndexFilter.Type.MOVIE
+            self.area: IndexFilter.Area = area
+            self.release_date: str | int = release_date
+            self.style_id: IndexFilter.Style.Movie = style
+            self.season_status: IndexFilter.Payment = payment
 
     class Documentary:
         """
@@ -844,11 +845,11 @@ class IndexFilterMeta:
 
                 producer (Index_Filter.Producer): 制作方
             """
-            self.season_type = IndexFilter.Type.DOCUMENTARY
-            self.release_date = release_date
-            self.style_id = style
-            self.season_status = payment
-            self.producer_id = producer
+            self.season_type: IndexFilter.Type = IndexFilter.Type.DOCUMENTARY
+            self.release_date: str | int = release_date
+            self.style_id: IndexFilter.Style.Documentary = style
+            self.season_status: IndexFilter.Payment = payment
+            self.producer_id: IndexFilter.Producer = producer
 
     class TV:
         """
@@ -873,11 +874,11 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.TV): 风格
             """
-            self.season_type = IndexFilter.Type.TV
-            self.area = area
-            self.release_date = release_date
-            self.style_id = style
-            self.season_status = payment
+            self.season_type: IndexFilter.Type = IndexFilter.Type.TV
+            self.area: IndexFilter.Area = area
+            self.release_date: str | int = release_date
+            self.style_id: IndexFilter.Style.TV = style
+            self.season_status: IndexFilter.Payment = payment
 
     class GuoChuang:
         """
@@ -908,13 +909,13 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.GuoChuang): 风格
             """
-            self.season_type = IndexFilter.Type.GUOCHUANG
-            self.season_version = version
-            self.is_finish = finish_status
-            self.copyright = copyright
-            self.season_status = payment
-            self.year = year
-            self.style_id = style
+            self.season_type: IndexFilter.Type = IndexFilter.Type.GUOCHUANG
+            self.season_version: IndexFilter.Version = version
+            self.is_finish: IndexFilter.Finish_Status = finish_status
+            self.copyright: IndexFilter.Copyright = copyright
+            self.season_status: IndexFilter.Payment = payment
+            self.year: str | int = year
+            self.style_id: IndexFilter.Style.GuoChuang = style
 
     class Variety:
         """
@@ -933,9 +934,9 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.Variety): 风格
             """
-            self.season_type = IndexFilter.Type.VARIETY
-            self.season_status = payment
-            self.style_id = style
+            self.season_type: IndexFilter.Type = IndexFilter.Type.VARIETY
+            self.season_status: IndexFilter.Payment = payment
+            self.style_id: IndexFilter.Style.Variety = style
 
 
 async def get_index_info(
@@ -1030,10 +1031,10 @@ class Bangumi:
         self.__ssid = ssid
         self.__epid = epid
         self.__up_info = None
-        self.raw = None
-        self.oversea = oversea
-        self.ep_list = None
-        self.ep_item = None
+        self.raw: dict[str, Any] | None = None
+        self.oversea: bool = oversea
+        self.ep_list: list[Any] | None = None
+        self.ep_item: list[dict[str, Any]] | None = None
 
         if self.__media_id != -1 and self.__ssid != -1:
             bangumi_md_to_ss[self.__media_id] = self.__ssid
@@ -1063,7 +1064,7 @@ class Bangumi:
         else:
             api = API["info"]["collective_info"]
         resp = await Api(**api, credential=self.credential).update_params(**params).result_dict()
-        self.__raw = resp
+        self.__raw = resp  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         # 确认有结果后，取出数据
         self.__ssid = resp["season_id"]
         self.__media_id = resp["media_id"]
@@ -1354,7 +1355,7 @@ class Episode(Video):
         global episode_data_cache
         self.credential: Credential = credential if credential else Credential()
         self.__epid: int = epid
-        self.bangumi = None
+        self.bangumi: Bangumi | None = None
         self.__ep_aid = None
         self.__ep_bvid = None
         self.__ep_info_html = None
@@ -1368,8 +1369,8 @@ class Episode(Video):
         super().__init__(bvid="BV1Am411y7iK", credential=self.credential)
         # 有意以实例属性屏蔽父类的同步 mutator（Episode 的 aid/bvid 不可直接改写），
         # 属性赋值与父类方法签名的差异为设计意图
-        self.set_aid = self.__set_aid_e  # pyright: ignore[reportAttributeAccessIssue]
-        self.set_bvid = self.__set_bvid_e  # pyright: ignore[reportAttributeAccessIssue]
+        self.set_aid: Callable[..., Any] = self.__set_aid_e  # pyright: ignore[reportAttributeAccessIssue]
+        self.set_bvid: Callable[..., Any] = self.__set_bvid_e  # pyright: ignore[reportAttributeAccessIssue]
 
     async def turn_to_video(self) -> Video:
         """

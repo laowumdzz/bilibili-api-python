@@ -755,7 +755,7 @@ async def get_danmakus(
     ctime_to: datetime | None = None,
     modes: DanmakuMode | list[DanmakuMode] | None = None,
     pools: DanmakuPool | list[DanmakuPool] | None = None,
-    attrs=None,  # 未知参数，我在高级筛选里面找不到
+    attrs: dict[str, Any] | None = None,  # 未知参数，我在高级筛选里面找不到
     order: DanmakuOrder = DanmakuOrder.CTIME,
     sort: DanmakuSort = DanmakuSort.DESC,
     pn: int = 1,

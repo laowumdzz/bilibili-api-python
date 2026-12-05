@@ -31,7 +31,7 @@ class BaseCredentialStoreManager(ABC):
         if getattr(self, "_ready", False):
             return
         self._setup_once()
-        self._ready = True
+        self._ready: bool = True
 
     @classmethod
     @abstractmethod
@@ -108,8 +108,8 @@ class BaseCredentialStoreManager(ABC):
 
     def _setup_once(self) -> None:
         self._credentials: dict[int, Credential] = {}
-        self._lock = asyncio.Lock()
-        self._persist_lock = asyncio.Lock()
+        self._lock: asyncio.Lock = asyncio.Lock()
+        self._persist_lock: asyncio.Lock = asyncio.Lock()
 
     @classmethod
     async def load(cls) -> Self:

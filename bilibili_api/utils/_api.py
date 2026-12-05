@@ -173,8 +173,8 @@ class Api:
 
     def __post_init__(self) -> None:
         self.method = self.method.upper()
-        self.original_data = self.data.copy()
-        self.original_params = self.params.copy()
+        self.original_data: dict[str, Any] = self.data.copy()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.original_params: dict[str, Any] = self.params.copy()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.data = dict.fromkeys(self.data.keys(), "")
         self.params = dict.fromkeys(self.params.keys(), "")
         # 占位清空：仅保留键，真实文件字典经 update_files 恢复

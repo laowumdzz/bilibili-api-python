@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import IntEnum
-from typing import Any
+from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,7 +26,7 @@ class Medal(BaseModel):
 
     # 网页帧同时存在 `is_light`（上游字段名）与 `is_lighted`（规范别名）两种写法，
     # 双写法都接受；`is_lighted` 为规范名称（FR-010a）。
-    model_config = ConfigDict(populate_by_name=True)
+    model_config: ClassVar[ConfigDict] = ConfigDict(populate_by_name=True)
 
     name: str
     level: int

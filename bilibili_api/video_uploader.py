@@ -123,7 +123,7 @@ class VideoUploaderPage:
             title        (str)           : 视频标题
             description  (str, optional) : 视频简介. Defaults to "".
         """
-        self.path = path
+        self.path: str = path
         self.title: str = title
         self.description: str = description
 
@@ -362,9 +362,6 @@ class VideoMeta:
     porder: VideoPorderMeta | None = None  # 可选，商业相关参数。
     watermark: bool | None = False  # 可选，水印
 
-    __credential: Credential
-    __pre_info: dict[str, Any]
-
     def __init__(
         self,
         tid: int,  # 分区 ID。可以使用 channel 模块进行查询。
@@ -563,7 +560,7 @@ class VideoMeta:
         包括活动等在内，固定信息已经缓存于 data/video_uploader_meta_pre.json
         """
         api = _API["pre"]
-        self.__pre_info = await Api(**api, credential=self.__credential).result_dict()
+        self.__pre_info: dict[str, Any] = await Api(**api, credential=self.__credential).result_dict()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         return self.__pre_info
 
     def _check_tid(self) -> bool:
@@ -631,7 +628,7 @@ class VideoMeta:
         验证失败会抛出异常
         """
         credential.raise_for_no_sessdata()
-        self.__credential = credential
+        self.__credential: Credential = credential  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # await self._pre() # 缓存于 bilibili_api\data\video_uploader_meta_pre.json
         error_tags = await self._check_tags()
@@ -727,11 +724,11 @@ class VideoUploader(AsyncEvent):
         meta 保留字段：videos, cover
         """
         super().__init__()
-        self.meta = meta
-        self.pages = pages
+        self.meta: VideoMeta | dict[str, Any] = meta
+        self.pages: list[VideoUploaderPage] = pages
         self.credential: Credential = credential
         # cover 参数为 str | Picture：Picture 分支已由 isinstance 排除，剩余分支恒为 str
-        self.cover = (
+        self.cover: Picture = (
             self.meta.cover
             if isinstance(self.meta, VideoMeta)
             else cover
@@ -1378,10 +1375,10 @@ class VideoEditor(AsyncEvent):
             credential (Credential | None): 凭据类. Defaults to None.
         """
         super().__init__()
-        self.bvid = bvid
-        self.meta = meta
+        self.bvid: str = bvid
+        self.meta: dict[str, Any] = meta
         self.credential: Credential = credential if credential else Credential()
-        self.cover_path = cover
+        self.cover_path: str | Picture = cover
         self.__old_configs = {}
         self.meta["aid"] = bvid2aid(bvid)
         self.__task: Task[dict[str, Any]] | None = None

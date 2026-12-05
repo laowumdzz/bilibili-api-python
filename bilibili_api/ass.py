@@ -482,14 +482,14 @@ async def make_simple_json_file_subtitle(
 
 
 def _export_ass_from_xml(
-    file_local,
-    output_local,
-    stage_size,
-    font_name,
-    font_size,
-    alpha,
-    fly_time,
-    static_time,
+    file_local: str,
+    output_local: str,
+    stage_size: tuple[int, int],
+    font_name: str,
+    font_size: float,
+    alpha: float,
+    fly_time: float,
+    static_time: float,
 ) -> None:
     """
     以一个 XML 文件创建 ASS
@@ -524,14 +524,14 @@ def _export_ass_from_xml(
 async def make_ass_file_danmakus_protobuf(
     obj: Video | Episode | CheeseVideo,
     page: int = 0,
-    out="test.ass",
+    out: str = "test.ass",
     cid: int | None = None,
-    date=None,
-    font_name="Simsun",
-    font_size=25.0,
-    alpha=1,
-    fly_time=7,
-    static_time=5,
+    date: str | None = None,
+    font_name: str = "Simsun",
+    font_size: float = 25.0,
+    alpha: float = 1,
+    fly_time: float = 7,
+    static_time: float = 5,
 ) -> None:
     """
     生成视频弹幕文件
@@ -607,13 +607,13 @@ async def make_ass_file_danmakus_protobuf(
 async def make_ass_file_danmakus_xml(
     obj: Video | Episode | CheeseVideo,
     page: int = 0,
-    out="test.ass",
+    out: str = "test.ass",
     cid: int | None = None,
-    font_name="Simsun",
-    font_size=25.0,
-    alpha=1,
-    fly_time=7,
-    static_time=5,
+    font_name: str = "Simsun",
+    font_size: float = 25.0,
+    alpha: float = 1,
+    fly_time: float = 7,
+    static_time: float = 5,
 ) -> None:
     """
     生成视频弹幕文件

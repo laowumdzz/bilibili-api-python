@@ -25,7 +25,7 @@ class Festival:
             fes_id (str): 节日专门页编号
             credential (Credential, optional): 凭据类. Defaults to None.
         """
-        self.fes_id = fes_id
+        self.fes_id: str = fes_id
         self.credential: Credential = credential if credential else Credential()
 
     async def get_info(self) -> dict[str, Any]:
