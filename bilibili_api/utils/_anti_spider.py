@@ -428,7 +428,7 @@ async def _active_buvid(buvid3: str, buvid4: str) -> None:
         raise ExClimbWuzhiException(data["code"], data["msg"])
 
 
-def _enc_dm(params: dict[str, Any]) -> dict[str, Any]:
+def _enc_dm(params: dict[str, Any]) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]  # 在 utils/_api.py:257 实际使用（R10 查证：跨模块使用点未被本规则计入，属检查器分析盲区，见 ledgers/dispositions.md B5 行）
     """
     为请求参数补充 dm_img 系列风控字段（模拟浏览器行为指纹，当前为空记录 + 随机占位串）。
 
@@ -450,7 +450,7 @@ def _enc_dm(params: dict[str, Any]) -> dict[str, Any]:
     return params
 
 
-def _enc_sign(paramsordata: dict[str, Any]) -> dict[str, Any]:
+def _enc_sign(paramsordata: dict[str, Any]) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]  # 在 utils/_api.py:280,282 实际使用（同上：跨模块分析盲区，见 ledgers/dispositions.md B5 行）
     """
     为 APP 端请求计算 sign 签名：追加 appkey，按 key 排序拼接后与 appsec 一起做 MD5。
 

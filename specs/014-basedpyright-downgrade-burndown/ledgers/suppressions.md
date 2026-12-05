@@ -168,7 +168,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/interactive_video.py:756 | dict | narrow | get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict | legacy |
 
 
-| cast | bilibili_api/interactive_video.py:1186 | node_info | narrow | 既有实现假定比较对象必为 node_info；保持该行为，仅收窄类型 | legacy |
+| cast | bilibili_api/interactive_video.py:1177 | node_info | narrow | 既有实现假定比较对象必为 node_info；保持该行为，仅收窄类型 | legacy |
 
 
 | cast | bilibili_api/live.py:223 | int | narrow | 属性收窄失效，此处为唯一收窄点 | legacy |
@@ -210,10 +210,10 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/utils/_anti_spider.py:103 | dict | narrow | spi 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/utils/_anti_spider.py:434 | dict | narrow | 激活接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/utils/_anti_spider.py:426 | dict | narrow | 激活接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/utils/_anti_spider.py:518 | dict | narrow | bili_ticket 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/utils/_anti_spider.py:510 | dict | narrow | bili_ticket 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
 
 
 | cast | bilibili_api/utils/_api.py:181 | dict[str, BiliAPIFile] | narrow | 占位清空：仅保留键，真实文件字典经 update_files 恢复 | legacy |
@@ -367,16 +367,16 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/bangumi.py:1765 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/interactive_video.py:1178 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/interactive_video.py:1169 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/interactive_video.py:1179 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/interactive_video.py:1170 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/interactive_video.py:1180 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/interactive_video.py:1171 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/interactive_video.py:1181 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/interactive_video.py:1172 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
 | suppress | bilibili_api/session.py:286 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -622,6 +622,10 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/_video_download.py:223 | reportPrivateUsage | design | VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏） | added |
 
 | suppress | bilibili_api/_video_download.py:224 | reportPrivateUsage | design | VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏） | added |
+
+| suppress | bilibili_api/utils/_anti_spider.py:431 | reportUnusedFunction | third-party | `_enc_dm` 在 utils/_api.py:257 实际使用（dm 风控字段补全链路）；检查器未把跨模块使用点计入，属分析盲区（dispositions.md B5 行 / research.md R10），不删除函数 | added |
+
+| suppress | bilibili_api/utils/_anti_spider.py:453 | reportUnusedFunction | third-party | `_enc_sign` 在 utils/_api.py:280,282 实际使用（APP sign 签名链路）；同上分析盲区（dispositions.md B5 行 / research.md R10），不删除函数 | added |
 
 | suppress | bilibili_api/_video_download.py:396 | reportPrivateUsage | design | VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏） | added |
 
