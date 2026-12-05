@@ -793,6 +793,6 @@ async def upload_cover(cover: Picture, credential: Credential) -> str:
     raise_for_statement(len(cover.content) < 1024 * 1024 * 3, "3MB size limit")
     # 宽高比 1:1
     raise_for_statement(cover.width == cover.height, "width == height, 600 * 600 recommended")
-    files = {"file": cover._to_biliapifile()}
+    files = {"file": cover.to_biliapifile()}
     # 端点 data 恒为封面 URL（str），此处为唯一收窄点
     return cast(str, await Api(**api, credential=credential).update_files(**files).result)

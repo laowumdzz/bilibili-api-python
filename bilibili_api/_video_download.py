@@ -218,10 +218,10 @@ class VideoDownloadURLDataDetecter:
 
     def detect(
         self,
-        video_max_quality: VideoQuality = VideoQuality._8K,
-        audio_max_quality: AudioQuality = AudioQuality._192K,
-        video_min_quality: VideoQuality = VideoQuality._360P,
-        audio_min_quality: AudioQuality = AudioQuality._64K,
+        video_max_quality: VideoQuality = VideoQuality._8K,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
+        audio_max_quality: AudioQuality = AudioQuality._192K,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
+        video_min_quality: VideoQuality = VideoQuality._360P,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
+        audio_min_quality: AudioQuality = AudioQuality._64K,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
         video_accepted_qualities: list[VideoQuality] | None = None,
         audio_accepted_qualities: list[AudioQuality] | None = None,
         codecs: list[VideoCodecs] | None = None,
@@ -393,10 +393,10 @@ class VideoDownloadURLDataDetecter:
 
     def detect_best_streams(
         self,
-        video_max_quality: VideoQuality = VideoQuality._8K,
-        audio_max_quality: AudioQuality = AudioQuality._192K,
-        video_min_quality: VideoQuality = VideoQuality._360P,
-        audio_min_quality: AudioQuality = AudioQuality._64K,
+        video_max_quality: VideoQuality = VideoQuality._8K,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
+        audio_max_quality: AudioQuality = AudioQuality._192K,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
+        video_min_quality: VideoQuality = VideoQuality._360P,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
+        audio_min_quality: AudioQuality = AudioQuality._64K,  # pyright: ignore[reportPrivateUsage]  # VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏）
         video_accepted_qualities: list[VideoQuality] | None = None,
         audio_accepted_qualities: list[AudioQuality] | None = None,
         codecs: list[VideoCodecs] | None = None,

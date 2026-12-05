@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast, overload
 from urllib.parse import unquote
 
 from bs4 import BeautifulSoup, Tag, element
+from typing_extensions import override
 import yaml
 from yarl import URL
 
@@ -683,9 +684,11 @@ class ParagraphNode(Node):
 
     def __init__(self):
         """初始化子节点列表与默认对齐方式（左对齐）。"""
+        super().__init__()
         self.children: list[Node] = []
         self.align: str = "left"
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 段落文本
@@ -696,6 +699,7 @@ class ParagraphNode(Node):
         content = "".join([node.markdown() for node in self.children])
         return content + "\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -714,8 +718,10 @@ class HeadingNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 二级标题
@@ -728,6 +734,7 @@ class HeadingNode(Node):
             return ""
         return f"## {text}\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -746,8 +753,10 @@ class BlockquoteNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 引用块
@@ -761,6 +770,7 @@ class BlockquoteNode(Node):
 
         return t
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -779,8 +789,10 @@ class ItalicNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 斜体文本
@@ -793,6 +805,7 @@ class ItalicNode(Node):
             return ""
         return f" *{text}* "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -811,8 +824,10 @@ class BoldNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 加粗文本
@@ -825,6 +840,7 @@ class BoldNode(Node):
             return ""
         return f" **{t.lstrip().rstrip()}** "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -843,8 +859,10 @@ class DelNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 删除线文本
@@ -857,6 +875,7 @@ class DelNode(Node):
             return ""
         return f" ~~{text}~~ "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -875,8 +894,10 @@ class UnderlineNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 下划线文本（LaTeX 语法）
@@ -889,6 +910,7 @@ class UnderlineNode(Node):
             return ""
         return " $\\underline{" + text + "}$ "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -907,8 +929,10 @@ class UlNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 无序列表
@@ -918,6 +942,7 @@ class UlNode(Node):
         """
         return "\n".join(["- " + node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -936,8 +961,10 @@ class OlNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 有序列表
@@ -950,6 +977,7 @@ class OlNode(Node):
             t.append(f"{i + 1}. {node.markdown()}")
         return "\n".join(t)
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -968,8 +996,10 @@ class LiNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本（列表前缀由父节点添加）
@@ -979,6 +1009,7 @@ class LiNode(Node):
         """
         return "".join([node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -997,9 +1028,11 @@ class ColorNode(Node):
 
     def __init__(self):
         """初始化颜色值（默认黑色）与子节点列表。"""
+        super().__init__()
         self.color: str = "000000"
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本（Markdown 无颜色语法，仅透传子节点内容）
@@ -1009,6 +1042,7 @@ class ColorNode(Node):
         """
         return "".join([node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1028,9 +1062,11 @@ class FontSizeNode(Node):
 
     def __init__(self):
         """初始化字号（默认 16）与子节点列表。"""
+        super().__init__()
         self.size: int = 16
         self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本（Markdown 无字号语法，仅透传子节点内容）
@@ -1040,6 +1076,7 @@ class FontSizeNode(Node):
         """
         return "".join([node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1065,8 +1102,10 @@ class TextNode(Node):
         Args:
             text (str): 文本内容
         """
+        super().__init__()
         self.text: str = text
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本，处理空格/不间断空格并转义 Markdown 特殊字符
@@ -1083,6 +1122,7 @@ class TextNode(Node):
             txt = txt.replace(c, "\\" + c)
         return txt
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1098,9 +1138,11 @@ class ImageNode(Node):
 
     def __init__(self):
         """初始化图片 URL 与替代文本。"""
+        super().__init__()
         self.url: str = ""
         self.alt: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 图片语法，协议缺失时自动补全 https，并转义 alt 中的方括号
@@ -1113,6 +1155,7 @@ class ImageNode(Node):
         alt = self.alt.replace("[", "\\[")
         return f"![{alt}]({self.url})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据，协议缺失时自动补全 https
@@ -1130,8 +1173,10 @@ class LatexNode(Node):
 
     def __init__(self):
         """初始化公式代码。"""
+        super().__init__()
         self.code: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 公式（$$...$$ 或 $...$）
@@ -1146,6 +1191,7 @@ class LatexNode(Node):
             # 行内公式
             return f"${self.code}$"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1161,9 +1207,11 @@ class CodeNode(Node):
 
     def __init__(self):
         """初始化代码内容与语言。"""
+        super().__init__()
         self.code: str = ""
         self.lang: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 代码块（先反转义 HTML 实体）
@@ -1174,6 +1222,7 @@ class CodeNode(Node):
         self.code = html.unescape(self.code)
         return f"```{self.lang if self.lang else ''}\n{self.code}\n```\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据（先反转义 HTML 实体）
@@ -1193,8 +1242,10 @@ class VideoCardNode(Node):
 
     def __init__(self):
         """初始化稿件 aid。"""
+        super().__init__()
         self.aid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向视频页的 Markdown 链接
@@ -1204,6 +1255,7 @@ class VideoCardNode(Node):
         """
         return f"[视频 av{self.aid}](https://www.bilibili.com/av{self.aid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1219,8 +1271,10 @@ class ArticleCardNode(Node):
 
     def __init__(self):
         """初始化专栏 cvid。"""
+        super().__init__()
         self.cvid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向专栏页的 Markdown 链接
@@ -1230,6 +1284,7 @@ class ArticleCardNode(Node):
         """
         return f"[文章 cv{self.cvid}](https://www.bilibili.com/read/cv{self.cvid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1245,8 +1300,10 @@ class BangumiCardNode(Node):
 
     def __init__(self):
         """初始化剧集 epid。"""
+        super().__init__()
         self.epid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向番剧播放页的 Markdown 链接
@@ -1256,6 +1313,7 @@ class BangumiCardNode(Node):
         """
         return f"[番剧 ep{self.epid}](https://www.bilibili.com/bangumi/play/ep{self.epid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1271,8 +1329,10 @@ class MusicCardNode(Node):
 
     def __init__(self):
         """初始化音频 auid。"""
+        super().__init__()
         self.auid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向音频页的 Markdown 链接
@@ -1282,6 +1342,7 @@ class MusicCardNode(Node):
         """
         return f"[音乐 au{self.auid}](https://www.bilibili.com/audio/au{self.auid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1297,8 +1358,10 @@ class ShopCardNode(Node):
 
     def __init__(self):
         """初始化商品 pwid。"""
+        super().__init__()
         self.pwid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向会员购商品页的 Markdown 链接
@@ -1308,6 +1371,7 @@ class ShopCardNode(Node):
         """
         return f"[会员购 {self.pwid}](https://show.bilibili.com/platform/detail.html?id={self.pwid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1323,8 +1387,10 @@ class ComicCardNode(Node):
 
     def __init__(self):
         """初始化漫画 mcid。"""
+        super().__init__()
         self.mcid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向漫画详情页的 Markdown 链接
@@ -1334,6 +1400,7 @@ class ComicCardNode(Node):
         """
         return f"[漫画 mc{self.mcid}](https://manga.bilibili.com/m/detail/mc{self.mcid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1349,8 +1416,10 @@ class LiveCardNode(Node):
 
     def __init__(self):
         """初始化直播间 room_id。"""
+        super().__init__()
         self.room_id: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向直播间的 Markdown 链接
@@ -1360,6 +1429,7 @@ class LiveCardNode(Node):
         """
         return f"[直播 {self.room_id}](https://live.bilibili.com/{self.room_id})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1375,9 +1445,11 @@ class AnchorNode(Node):
 
     def __init__(self):
         """初始化链接地址与显示文本。"""
+        super().__init__()
         self.url: str = ""
         self.text: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 链接，转义显示文本中的方括号
@@ -1388,6 +1460,7 @@ class AnchorNode(Node):
         text = self.text.replace("[", "\\[")
         return f"[{text}]({self.url})"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1403,8 +1476,10 @@ class SeparatorNode(Node):
 
     def __init__(self):
         """分割线节点无属性，无需初始化。"""
+        super().__init__()
         pass
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 分割线
@@ -1414,6 +1489,7 @@ class SeparatorNode(Node):
         """
         return "\n------\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据

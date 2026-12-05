@@ -15,6 +15,8 @@ import datetime
 from enum import Enum
 from typing import Any, cast
 
+from typing_extensions import override
+
 from .exceptions import ApiException, ArgsException
 from .utils.aid_bvid_transformer import aid2bvid, bvid2aid
 from .utils.danmaku import Danmaku
@@ -1391,6 +1393,7 @@ class Episode(Video):
         self.__ep_aid = bvid2aid(self.__ep_bvid)
 
     # 父类 get_bvid 为同步方法而 Episode 为异步（历史设计），对齐任一侧均破坏兼容，局部忽略
+    @override
     async def get_bvid(self) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取 BVID。
@@ -1404,6 +1407,7 @@ class Episode(Video):
         return cast(str, self.__ep_bvid)
 
     # 父类 get_aid 为同步方法而 Episode 为异步（历史设计），对齐任一侧均破坏兼容，局部忽略
+    @override
     async def get_aid(self) -> int:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取 AID。
@@ -1434,6 +1438,7 @@ class Episode(Video):
         """
         return self.__epid
 
+    @override
     async def get_cid(self, page_index: int = 0) -> int:
         """
         获取稿件 cid
@@ -1491,6 +1496,7 @@ class Episode(Video):
         # __fetch_bangumi() 保证 self.bangumi 已构造；await 之后属性收窄失效，此处为唯一收窄点
         return cast("Bangumi", self.bangumi)
 
+    @override
     async def set_favorite(
         self, add_media_ids: list[int] | None = None, del_media_ids: list[int] | None = None
     ) -> dict[str, Any]:
@@ -1522,6 +1528,7 @@ class Episode(Video):
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
+    @override
     async def get_download_url(
         self,
         page_index: int | None = None,
@@ -1559,6 +1566,7 @@ class Episode(Video):
             self.__playurl = await Api(**api, credential=self.credential).update_params(**params).result_dict()
         return self.__playurl
 
+    @override
     async def get_danmaku_xml(self, page_index: int | None = None, cid: int | None = None) -> str:
         """
         获取所有弹幕的 xml 源文件（非装填）
@@ -1576,6 +1584,7 @@ class Episode(Video):
         # byte=True 时 request() 按契约返回原始字节流，联合返回类型无法表达该模式约束，此处为唯一收窄点
         return cast(bytes, await Api(url=url, method="GET").request(byte=True)).decode("utf-8")
 
+    @override
     async def get_danmaku_view(self, page_index: int | None = None, cid: int | None = None) -> dict[str, Any]:
         """
         获取弹幕设置、特殊弹幕、弹幕数量、弹幕分段等信息。
@@ -1591,6 +1600,7 @@ class Episode(Video):
         return await super().get_danmaku_view(0)
 
     # 父类首参为 page_index 而子类为 date，位置调用序无法两全，局部忽略
+    @override
     async def get_danmakus(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         date: datetime.date | None = None,
@@ -1613,6 +1623,7 @@ class Episode(Video):
         return await super().get_danmakus(0, date, from_seg=from_seg, to_seg=to_seg)
 
     # 父类首参为 page_index 而子类为 date，位置调用序无法两全，局部忽略
+    @override
     async def get_history_danmaku_index(self, date: datetime.date | None = None) -> list[str] | None:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取特定月份存在历史弹幕的日期。
@@ -1626,6 +1637,7 @@ class Episode(Video):
         return await super().get_history_danmaku_index(0, date)
 
     # 父类首参为 page_index 而子类为 danmaku，位置调用序无法两全，局部忽略
+    @override
     async def send_danmaku(self, danmaku: Danmaku) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         发送弹幕。
@@ -1639,6 +1651,7 @@ class Episode(Video):
         return await super().send_danmaku(0, danmaku)
 
     # 父类首参为 page_index 而子类为 dmid，位置调用序无法两全，局部忽略
+    @override
     async def recall_danmaku(self, dmid: int) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         撤回弹幕。
@@ -1651,6 +1664,7 @@ class Episode(Video):
         """
         return await super().recall_danmaku(0, dmid)
 
+    @override
     async def get_player_info(self, cid: int | None = None, epid: int | None = None) -> dict[str, Any]:
         """
         获取视频上一次播放的记录，字幕和地区信息。需要分集的 cid, 返回数据中含有json字幕的链接
@@ -1665,6 +1679,7 @@ class Episode(Video):
         """
         return await super().get_player_info(await self.get_cid(), self.get_epid())
 
+    @override
     async def get_subtitle(self, cid: int | None = None) -> dict[str, Any]:
         """
         获取字幕信息
@@ -1679,6 +1694,7 @@ class Episode(Video):
         # 声明与父类保持一致；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点
         return cast(dict[str, Any], subtitle)
 
+    @override
     async def submit_subtitle(
         self,
         lan: str,
@@ -1729,6 +1745,7 @@ class Episode(Video):
         """
         return await super().submit_subtitle(lan, data, submit, sign, 0)
 
+    @override
     async def get_pbp(self, page_index: int | None = None, cid: int | None = None) -> dict[str, Any]:
         """
         获取高能进度条
@@ -1744,6 +1761,7 @@ class Episode(Video):
         return await super().get_pbp(0)
 
     # 父类前两参为 cid/page_index 而子类首参为 up_mid，位置调用序无法两全，局部忽略
+    @override
     async def get_ai_conclusion(self, up_mid: int | None = None) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取稿件 AI 总结结果。

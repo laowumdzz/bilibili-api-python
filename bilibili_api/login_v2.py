@@ -19,6 +19,7 @@ import qrcode
 
 # qrcode_terminal 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点就地最小包装
 import qrcode_terminal  # pyright: ignore[reportMissingTypeStubs]
+from typing_extensions import override
 import yarl
 
 from .exceptions import ArgsException, GeetestException, LoginError
@@ -260,6 +261,7 @@ class PhoneNumber:
         self.code: int = code
         self.id_: int = get_id_by_code(self.code)
 
+    @override
     def __str__(self):
         return f"+{self.code} {self.number} (bilibili 地区 id {self.id_})"
 

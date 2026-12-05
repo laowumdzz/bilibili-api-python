@@ -16,6 +16,7 @@ import warnings
 
 # apscheduler 无 py.typed 且 PyPI 无存根包（research.md R5）
 from apscheduler.schedulers.asyncio import AsyncIOScheduler  # pyright: ignore[reportMissingTypeStubs]
+from typing_extensions import override
 
 from bilibili_api.exceptions import ApiException
 
@@ -308,6 +309,7 @@ class Event:
         except AttributeError:
             logging.error(f"解析消息错误：{data}")
 
+    @override
     def __str__(self):
         msg_type = "[]"
         user_id = 0
@@ -473,6 +475,7 @@ class Session(AsyncEvent):
             handler.setFormatter(logging.Formatter("[%(asctime)s][%(levelname)s]: %(message)s", "%Y-%m-%d %H:%M:%S"))
             self.logger.addHandler(handler)
 
+    @override
     def on(self, event_name: EventType | str | None = None, **kwargs: Any) -> Callable[..., Any]:
         """
         重载装饰器注册事件监听器

@@ -23,6 +23,7 @@ from nonebot.exception import (
 from nonebot.exception import (
     NetworkError as BaseNetworkError,
 )
+from typing_extensions import override
 
 __all__ = [
     "ActionFailed",
@@ -37,7 +38,7 @@ __all__ = [
 class InteractionEndException(Exception):
     """开放平台互动玩法结束信号（本特性不产生，保留类型以兼容上游导入）。"""
 
-    def __init__(self, game_id: str, timestamp: int) -> None:
+    def __init__(self, game_id: str, timestamp: int) -> None:  # pyright: ignore[reportMissingSuperCall]  # 不调 Exception.__init__ 保持 args/str(e) 既有可观测行为
         """
         Args:
             game_id (str): 玩法 id。
@@ -64,7 +65,7 @@ class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):  # pyright: 
     code: int
     message: str
 
-    def __init__(self, code: int, message: str) -> None:
+    def __init__(self, code: int, message: str) -> None:  # pyright: ignore[reportMissingSuperCall]  # 同上：不调基类 __init__ 保持异常可观测行为
         """
         Args:
             code (int): 业务错误码。
@@ -73,6 +74,7 @@ class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):  # pyright: 
         self.code = code
         self.message = message
 
+    @override
     def __repr__(self) -> str:
         return f"ActionFailed(code={self.code!r}, message={self.message!r})"
 

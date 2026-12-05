@@ -35,7 +35,8 @@ if TYPE_CHECKING:
     from ..note import Note, NoteType
     from ..opus import Opus
     from ..topic import Topic
-    from ..user import ChannelSeries, ChannelSeriesType, User
+    from ..channel_series import ChannelSeries, ChannelSeriesType
+    from ..user import User
     from ..user import get_self_info as get_self_info
     from ..video import Video
 
@@ -75,8 +76,8 @@ def _ensure_submodules() -> None:
     from ..note import NoteType as _NoteType
     from ..opus import Opus as _Opus
     from ..topic import Topic as _Topic
-    from ..user import ChannelSeries as _ChannelSeries
-    from ..user import ChannelSeriesType as _ChannelSeriesType
+    from ..user import ChannelSeries as _ChannelSeries  # pyright: ignore[reportPrivateLocalImportUsage]  # 惰性导入架构：parse_link 被包 __init__ 急切导入，运行时经 ..user 转导入为既有加载时序设计（TYPE_CHECKING 块已真修为定义模块）
+    from ..user import ChannelSeriesType as _ChannelSeriesType  # pyright: ignore[reportPrivateLocalImportUsage]  # 同上：惰性导入架构约束
     from ..user import User as _User
     from ..user import get_self_info as _get_self_info
     from ..video import Video as _Video

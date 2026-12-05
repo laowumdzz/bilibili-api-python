@@ -24,6 +24,8 @@ except ImportError:  # 以脚本方式直接运行时回退到绝对导入
     from bilibili_api.utils.utils import restricted_eval
 from typing import Any
 
+from typing_extensions import override
+
 
 class InteractiveVariable:
     """
@@ -74,6 +76,7 @@ class InteractiveVariable:
     def get_name(self) -> str:
         return self.__name
 
+    @override
     def __str__(self):
         return f"{self.__name} {self.__var_value}"
 
@@ -145,6 +148,7 @@ class InteractiveButton:
     def get_pos(self) -> tuple[int, int]:
         return self.__pos
 
+    @override
     def __str__(self):
         return f"{self.__text} {self.__pos}"
 
@@ -186,6 +190,7 @@ class InteractiveJumpingCondition:
         command = command.replace("false", "False")
         return bool(restricted_eval(command))
 
+    @override
     def __str__(self):
         return f"{self.__command}"
 
@@ -253,6 +258,7 @@ class Button:
         self.command: str = command
         # 什么？别问我为什么不用 TypedDict / dataclass
 
+    @override
     def __str__(self) -> str:
         return f"{self.pos} {self.text} {self.condition} {self.command}"
 

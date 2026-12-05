@@ -15,7 +15,10 @@ from ..exceptions import (
     ResponseCodeException,
     WbiRetryTimesExceedException,
 )
-from ._anti_spider import (
+
+# pyright: ignore[reportPrivateLocalImportUsage]  # 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，
+# 私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报）
+from ._anti_spider import (  # pyright: ignore[reportPrivateLocalImportUsage]
     _enc_dm,
     _enc_sign,
     anti_spider_cache,

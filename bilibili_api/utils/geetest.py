@@ -14,6 +14,8 @@ import select
 import threading
 from typing import Any, cast
 
+from typing_extensions import override
+
 from ..exceptions import GeetestException
 from .network import Api
 from .utils import get_api
@@ -64,13 +66,14 @@ class DocHandler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(self.urlhandler(self.path, content_type).encode("utf-8"))  # type: ignore
 
+    @override
     def log_message(self, format: str, *args: Any) -> None:
         # Don't log messages.
         pass
 
 
 class DocServer(http.server.HTTPServer):
-    def __init__(self, host: str, port: int, callback: Callable[["DocServer"], None]):
+    def __init__(self, host: str, port: int, callback: Callable[["DocServer"], None]):  # pyright: ignore[reportMissingSuperCall]  # 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行
         self.host: str = host
         self.address: tuple[str, int] = (self.host, port)
         self.callback: Callable[["DocServer"], None] = callback
@@ -84,6 +87,7 @@ class DocServer(http.server.HTTPServer):
                 self.handle_request()
         self.server_close()
 
+    @override
     def server_activate(self):
         self.base.server_activate(self)  # type: ignore
         if self.callback:
@@ -99,6 +103,7 @@ class ServerThread(threading.Thread):
         self.serving: bool = False
         self.error: Exception | None = None
 
+    @override
     def run(self):
         """Start the server."""
         try:

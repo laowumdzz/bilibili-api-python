@@ -7,6 +7,8 @@ bilibili_api.utils.Danmaku
 from enum import Enum
 import time
 
+from typing_extensions import override
+
 from .utils import crack_uid as _crack_uid
 
 
@@ -130,6 +132,7 @@ class Danmaku:
         self.attr: int = attr
         self.uid: int = uid
 
+    @override
     def __str__(self):
         ret = f"{self.send_time}, {self.dm_time}, {self.text}"
         return ret
@@ -193,5 +196,6 @@ class SpecialDanmaku:
         self.mode: DmMode | int = mode.value if isinstance(mode, DmMode) else mode
         self.pool: int = pool
 
+    @override
     def __str__(self):
         return f"{self.content}"

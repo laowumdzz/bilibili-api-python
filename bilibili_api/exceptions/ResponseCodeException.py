@@ -6,6 +6,8 @@ API 返回 code 错误。
 
 from typing import Any
 
+from typing_extensions import override
+
 from .ApiException import ApiException
 
 
@@ -29,5 +31,6 @@ class ResponseCodeException(ApiException):
         self.code: int = code
         self.raw: dict[str, Any] | None = raw
 
+    @override
     def __str__(self):
         return f"接口返回错误代码：{self.code}，信息：{self.msg}。\n{self.raw}"

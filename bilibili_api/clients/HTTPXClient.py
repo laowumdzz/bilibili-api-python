@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator
 from typing import Any, cast
 
 import httpx  # pylint: disable=E0401
+from typing_extensions import override
 
 from ..exceptions import ApiException
 from ..utils.network import (
@@ -145,6 +146,7 @@ class HTTPXClient(BiliAPIClient):
             _, oldest = self.__proxy_sessions.popitem(last=False)
             await oldest.aclose()
 
+    @override
     def get_wrapped_session(self) -> httpx.AsyncClient:
         """
         获取封装的第三方会话对象
@@ -154,6 +156,7 @@ class HTTPXClient(BiliAPIClient):
         """
         return self.__session
 
+    @override
     def set_proxy(self, proxy: str = "") -> None:
         """
         设置代理地址
@@ -166,6 +169,7 @@ class HTTPXClient(BiliAPIClient):
         # 主会话代理变更后，既有辅助会话的代理/配置组合全部失效，一并作废
         self.__drop_proxy_sessions()
 
+    @override
     def set_timeout(self, timeout: float = 0.0) -> None:
         """
         设置请求超时时间（秒），`<= 0` 表示不限时。
@@ -179,6 +183,7 @@ class HTTPXClient(BiliAPIClient):
         # 辅助会话的超时在创建时固化，无法随主会话原地更新，作废后按新配置惰性重建
         self.__drop_proxy_sessions()
 
+    @override
     def set_verify_ssl(self, verify_ssl: bool = True) -> None:
         """
         设置是否验证 SSL
@@ -191,6 +196,7 @@ class HTTPXClient(BiliAPIClient):
         # 辅助会话持旧验证配置（如关闭验证后经代理的请求仍在验证证书），作废重建
         self.__drop_proxy_sessions()
 
+    @override
     def set_trust_env(self, trust_env: bool = True) -> None:
         """
         设置 `trust_env`
@@ -223,6 +229,7 @@ class HTTPXClient(BiliAPIClient):
         """
         self.__chunk_size = chunk_size
 
+    @override
     async def request(
         self,
         method: str = "",
@@ -306,6 +313,7 @@ class HTTPXClient(BiliAPIClient):
         self._log_response(bili_api_resp)
         return bili_api_resp
 
+    @override
     async def download_create(
         self,
         url: str = "",
@@ -337,6 +345,7 @@ class HTTPXClient(BiliAPIClient):
         self.__download_iter[self.__download_cnt] = self.__downloads[self.__download_cnt].aiter_bytes(self.__chunk_size)
         return self.__download_cnt
 
+    @override
     async def download_chunk(self, cnt: int) -> bytes:
         """
         下载部分文件
@@ -356,6 +365,7 @@ class HTTPXClient(BiliAPIClient):
         )
         return data
 
+    @override
     def download_content_length(self, cnt: int) -> int:
         """
         获取下载总字节数
@@ -369,6 +379,7 @@ class HTTPXClient(BiliAPIClient):
         resp = self.__downloads[cnt]
         return int(resp.headers.get("content-length", "0"))
 
+    @override
     async def download_close(self, cnt: int) -> None:
         """
         结束下载
@@ -386,6 +397,7 @@ class HTTPXClient(BiliAPIClient):
             {"id": cnt},
         )
 
+    @override
     async def ws_create(
         self, url: str = "", params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None
     ) -> int:
@@ -394,24 +406,28 @@ class HTTPXClient(BiliAPIClient):
         """
         raise ApiException("httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>")
 
+    @override
     async def ws_send(self, *args: Any, **kwargs: Any) -> None:
         """
         httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>
         """
         raise ApiException("httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>")
 
+    @override
     async def ws_recv(self, cnt: int) -> tuple[bytes, BiliWsMsgType]:
         """
         httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>
         """
         raise ApiException("httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>")
 
+    @override
     async def ws_close(self, *args: Any, **kwargs: Any) -> None:
         """
         httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>
         """
         raise ApiException("httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>")
 
+    @override
     async def close(self) -> None:
         """
         关闭请求客户端，即关闭封装的第三方会话对象（含按代理缓存的辅助会话）

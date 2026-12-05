@@ -194,7 +194,7 @@ async def upload_image(image: Picture, credential: Credential, data: dict[str, A
     if data is None:
         data = {"biz": "new_dyn", "category": "daily"}
 
-    files = {"file_up": image._to_biliapifile()}
+    files = {"file_up": image.to_biliapifile()}
     return_info = await Api(**api, credential=credential).update_data(**data).update_files(**files).result_dict()
     return return_info
 

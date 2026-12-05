@@ -65,7 +65,7 @@ def _check_to_me(bot: Bot, event: Event) -> None:
         event.to_me = anchor is not None and int(bot.self_id) == anchor
 
 
-class Bot(BaseBot):
+class Bot(BaseBot):  # pyright: ignore[reportImplicitAbstractClass]  # 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类（补 ABC 改变 MRO 属破坏性变更）
     """适配器 Bot 基类：事件先补 `to_me` 再交给 NoneBot 处理链。"""
 
     async def _handle_event(self, event: Event) -> None:
@@ -337,7 +337,7 @@ class OpenBot(Bot):
     开放平台形态已拆到后续特性；实例化即抛明确错误，不提供半可用连接（FR-018）。
     """
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:  # pyright: ignore[reportMissingSuperCall]  # 开放平台形态未支持：__init__ 总是抛出，基类初始化为不可达路径
         """
         Raises:
             ArgsException: 总是抛出，说明开放平台形态尚未支持。

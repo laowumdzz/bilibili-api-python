@@ -10,6 +10,8 @@ import os
 from tempfile import mkstemp
 from typing import Any, cast
 
+from typing_extensions import override
+
 from .bangumi import Episode
 from .cheese import CheeseVideo
 from .exceptions import ArgsException
@@ -234,6 +236,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         self.__data_string = json.dumps(self.to_simple_json())
         return self.__data_string
 
+    @override
     def __str__(self):
         if self.__data_string is None:
             if self.__json_subtitle_data:

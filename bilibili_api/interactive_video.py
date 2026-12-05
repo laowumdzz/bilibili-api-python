@@ -19,6 +19,8 @@ from typing import Any, cast
 from urllib import parse
 import zipfile
 
+from typing_extensions import override
+
 from .exceptions import ApiException
 from .utils.AsyncEvent import AsyncEvent
 from .utils.network import HEADERS, Api, Credential, get_buvid, get_client
@@ -158,6 +160,7 @@ class InteractiveVariable:
         """
         return self.__name
 
+    @override
     def __str__(self):
         return f"{self.__name} {self.__var_value}"
 
@@ -217,6 +220,7 @@ class InteractiveButton:
         """
         return self.__pos
 
+    @override
     def __str__(self):
         return f"{self.__text} {self.__pos}"
 
@@ -277,6 +281,7 @@ class InteractiveJumpingCondition:
         command = command.replace("false", "False")
         return bool(restricted_eval(command))
 
+    @override
     def __str__(self):
         return f"{self.__command}"
 
@@ -532,6 +537,7 @@ class InteractiveNode:
         """
         return await self.__get_cached_edge_info()
 
+    @override
     def __str__(self):
         return f"{self.get_node_id()}"
 
@@ -728,6 +734,7 @@ class InteractiveVideo(Video):
         data = {"mark": score, "bvid": self.get_bvid()}
         return await Api(**api, credential=self.credential).update_data(**data).result
 
+    @override
     async def get_cid(self, page_index: int = 0) -> int:
         """
         获取稿件 cid
@@ -1173,6 +1180,7 @@ class InteractiveVideoDownloader(AsyncEvent):
             cid: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
             title: str  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
+            @override
             def __eq__(self, info: object) -> bool:
                 # 既有实现假定比较对象必为 node_info；保持该行为，仅收窄类型
                 info = cast("node_info", info)

@@ -32,6 +32,7 @@ from nonebot.drivers import (
     WebSocketClientMixin,
 )
 from nonebot.exception import WebSocketClosed
+from typing_extensions import override
 
 from bilibili_api.exceptions import ArgsException, NetworkException
 from bilibili_api.utils.network import BiliAPIClient, BiliAPIFile, BiliAPIResponse, BiliWsMsgType
@@ -279,6 +280,7 @@ class NoneBotClient(BiliAPIClient):
             stacklevel=2,
         )
 
+    @override
     def get_wrapped_session(self) -> Driver:
         """
         获取封装的会话对象。
@@ -290,6 +292,7 @@ class NoneBotClient(BiliAPIClient):
         """
         return self.__driver
 
+    @override
     def set_proxy(self, proxy: str = "") -> None:
         """
         设置代理地址。
@@ -299,6 +302,7 @@ class NoneBotClient(BiliAPIClient):
         """
         self.__proxy = proxy or None
 
+    @override
     def set_timeout(self, timeout: float = 0.0) -> None:
         """
         设置请求超时。
@@ -308,6 +312,7 @@ class NoneBotClient(BiliAPIClient):
         """
         self.__timeout = timeout
 
+    @override
     def set_verify_ssl(self, verify_ssl: bool = True) -> None:
         """
         设置是否验证 SSL（驱动不支持，仅保存并在关闭时告警）。
@@ -319,6 +324,7 @@ class NoneBotClient(BiliAPIClient):
         if not verify_ssl:
             self.__warn_verify_ssl()
 
+    @override
     def set_trust_env(self, trust_env: bool = True) -> None:
         """
         设置 `trust_env`（驱动不支持，仅保存并在关闭时告警）。
@@ -361,6 +367,7 @@ class NoneBotClient(BiliAPIClient):
             return None
         return Timeout(total=self.__timeout, connect=self.__timeout, read=None, close=self.__timeout)
 
+    @override
     async def request(
         self,
         method: str = "",
@@ -449,6 +456,7 @@ class NoneBotClient(BiliAPIClient):
             url=str(request.url),
         )
 
+    @override
     async def download_create(self, url: str = "", headers: dict[str, Any] | None = None) -> int:
         """
         开始流式下载。
@@ -503,6 +511,7 @@ class NoneBotClient(BiliAPIClient):
             )
         return cnt
 
+    @override
     async def download_chunk(self, cnt: int) -> bytes:
         """
         取下一块下载数据。
@@ -521,6 +530,7 @@ class NoneBotClient(BiliAPIClient):
         except StopAsyncIteration:
             return b""
 
+    @override
     def download_content_length(self, cnt: int) -> int:
         """
         取下载总字节数。
@@ -534,6 +544,7 @@ class NoneBotClient(BiliAPIClient):
         handle = self.__downloads.get(cnt)
         return 0 if handle is None else handle.content_length
 
+    @override
     async def download_close(self, cnt: int) -> None:
         """
         结束下载（幂等）。
@@ -554,6 +565,7 @@ class NoneBotClient(BiliAPIClient):
             with suppress(Exception):
                 await handle.closable.aclose()
 
+    @override
     async def ws_create(
         self, url: str = "", params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None
     ) -> int:
@@ -594,6 +606,7 @@ class NoneBotClient(BiliAPIClient):
         self.__wss[cnt] = _WsHandle(stack=stack, websocket=websocket)
         return cnt
 
+    @override
     async def ws_send(self, cnt: int, data: bytes) -> None:
         """
         发送 WebSocket 数据；句柄不存在或已关闭时静默返回。
@@ -607,6 +620,7 @@ class NoneBotClient(BiliAPIClient):
             return
         await handle.websocket.send_bytes(data)
 
+    @override
     async def ws_recv(self, cnt: int) -> tuple[bytes, BiliWsMsgType]:
         """
         接收 WebSocket 数据。
@@ -647,6 +661,7 @@ class NoneBotClient(BiliAPIClient):
                     return message, BiliWsMsgType.BINARY
                 return b"", BiliWsMsgType.BINARY
 
+    @override
     async def ws_close(self, cnt: int) -> None:
         """
         关闭 WebSocket 连接（幂等）。
@@ -669,6 +684,7 @@ class NoneBotClient(BiliAPIClient):
         with suppress(Exception):
             await handle.stack.aclose()
 
+    @override
     async def close(self) -> None:
         """
         关闭全部下载与 WebSocket 连接。

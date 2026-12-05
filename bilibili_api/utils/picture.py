@@ -7,6 +7,7 @@ import tempfile
 from typing import Any, cast
 
 from PIL import Image
+from typing_extensions import override
 from yarl import URL
 
 from .network import BiliAPIFile, Credential, get_client
@@ -60,9 +61,11 @@ class Picture:
     width: int = -1
     content: bytes = b""
 
+    @override
     def __str__(self) -> str:
         return f"Picture(height='{self.height}', width='{self.width}', imageType='{self.imageType}', size={self.size}, url='{self.url}')"
 
+    @override
     def __repr__(self) -> str:
         # no content...
         return f"Picture(height='{self.height}', width='{self.width}', imageType='{self.imageType}', size={self.size}, url='{self.url}')"
@@ -156,6 +159,14 @@ class Picture:
         img = Image.open(img_path)
         mime_type = img.get_format_mimetype()
         return BiliAPIFile(path=img_path, mime_type=mime_type)
+
+    def to_biliapifile(self) -> BiliAPIFile:
+        """转换为 BiliAPIFile（公开别名，委托 _to_biliapifile，零行为差异）。
+
+        Returns:
+            BiliAPIFile: 可用于上传的文件描述字典。
+        """
+        return self._to_biliapifile()
 
     async def upload(self, credential: Credential) -> "Picture":
         """

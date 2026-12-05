@@ -1,3 +1,5 @@
+from typing_extensions import override
+
 """
 bilibili_api.exceptions.ApiException
 
@@ -14,5 +16,6 @@ class ApiException(Exception):
         super().__init__(msg)
         self.msg: str = msg
 
+    @override
     def __str__(self):
         return self.msg

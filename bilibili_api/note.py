@@ -9,6 +9,7 @@ from html import unescape
 import json
 from typing import Any
 
+from typing_extensions import override
 import yaml
 
 from . import article
@@ -38,7 +39,7 @@ async def upload_image(img: Picture, credential: Credential) -> dict[str, Any]:
     credential.raise_for_no_sessdata()
     credential.raise_for_no_bili_jct()
     api = API["operate"]["upload_img"]
-    files = {"file": img._to_biliapifile()}
+    files = {"file": img.to_biliapifile()}
     return await Api(**api, credential=credential).update_files(**files).result_dict()
 
 
@@ -421,8 +422,10 @@ class DelNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Any] = []
 
+    @override
     def markdown(self):
         """
         转换为 Markdown 删除线文本
@@ -435,6 +438,7 @@ class DelNode(Node):
             return ""
         return f" ~~{text}~~"
 
+    @override
     def json(self):
         """
         转换为 JSON 数据
@@ -453,8 +457,10 @@ class UnderlineNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
+        super().__init__()
         self.children: list[Any] = []
 
+    @override
     def markdown(self):
         """
         转换为 Markdown 下划线文本（LaTeX 语法）
@@ -476,8 +482,10 @@ class TextNode(Node):
         Args:
             text (str): 文本内容
         """
+        super().__init__()
         self.text: str = text
 
+    @override
     def markdown(self):
         """
         转换为 Markdown 文本
@@ -487,6 +495,7 @@ class TextNode(Node):
         """
         return self.text
 
+    @override
     def json(self):
         """
         转换为 JSON 数据

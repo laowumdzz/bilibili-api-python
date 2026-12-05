@@ -15,6 +15,8 @@ from collections.abc import Awaitable, Callable
 from enum import Enum
 import json
 
+from typing_extensions import override
+
 from bilibili_api.exceptions import (
     ArgsException,
     CookiesRefreshException,
@@ -194,6 +196,7 @@ class AccountSlot:
         self.state: AccountState = AccountState.AVAILABLE
         self.last_error: str | None = None
 
+    @override
     def __repr__(self) -> str:
         return f"AccountSlot({self.uid}, {self.state.value})"
 

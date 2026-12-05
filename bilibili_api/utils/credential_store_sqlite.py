@@ -25,7 +25,7 @@ from Cryptodome.Hash import SHA256
 from Cryptodome.PublicKey import RSA
 from Cryptodome.Random import get_random_bytes
 import platformdirs
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from ..exceptions import (
     ArgsException,
@@ -164,6 +164,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         self._closed = True
 
     @classmethod
+    @override
     async def read_data(cls) -> dict[int, Credential]:
         """
         读出所有持久化数据凭证并实例化管理器返回。
@@ -188,6 +189,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         logger.info("凭据存储已加载 %d 条记录（%s）", len(result), inst.db_path)
         return result
 
+    @override
     async def store_data(self, credentials: dict[int, Credential]) -> None:
         """
         持久化给定快照；失败抛异常。
@@ -225,6 +227,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
             raise
         logger.info("凭据存储已持久化 %d 条记录（%s）", len(credentials), self.db_path)
 
+    @override
     async def add_credential(self, uid: int, credential: Credential, auto_persist: bool = True) -> bool:
         """
         添加或覆盖一条凭据（覆写基类以增加落盘失败回滚，FR-004）。
@@ -269,6 +272,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         logger.info("凭据存储已%s uid=%d（%s）", "覆盖" if not is_new else "添加", uid, self.db_path)
         return is_new
 
+    @override
     async def remove_credential(self, uid: int, auto_persist: bool = True) -> bool:
         """
         移除凭据（覆写基类以增加落盘失败回滚，FR-004）。

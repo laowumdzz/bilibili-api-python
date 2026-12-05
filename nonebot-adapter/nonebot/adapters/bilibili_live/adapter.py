@@ -476,7 +476,7 @@ class Adapter(BaseAdapter):
         if bot is None:
             return
         try:
-            await bot._handle_event(event)
+            await bot._handle_event(event)  # pyright: ignore[reportPrivateUsage]  # nonebot Bot 的私有派发方法（第三方边界），适配器必须经其完成事件处理
         except Exception as e:
             # FR-014：单个处理器异常不得中断该房间后续分发
             log("ERROR", f"房间 {real_id} 事件处理器异常：{type(e).__name__}")

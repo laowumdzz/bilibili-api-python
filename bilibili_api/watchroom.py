@@ -10,6 +10,8 @@ from enum import Enum
 import time
 from typing import Any, cast
 
+from typing_extensions import override
+
 from .utils.network import Api, Credential
 from .utils.utils import get_api
 
@@ -65,6 +67,7 @@ class MessageSegment:
         self.msg: str = msg
         self.msg_type: MessageType = MessageType.EMOJI if is_emoji else MessageType.PLAIN
 
+    @override
     def __repr__(self) -> str:
         if self.msg_type == MessageType.EMOJI:
             return f"[{self.msg}]"
@@ -91,9 +94,11 @@ class Message:
             return Message(*self.msg_list, *msg.msg_list)
         raise TypeError
 
+    @override
     def __str__(self) -> str:
         return "".join(str(msg) for msg in self.msg_list)
 
+    @override
     def __repr__(self) -> str:
         return str(self.msg_list)
 

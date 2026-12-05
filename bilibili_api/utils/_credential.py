@@ -15,6 +15,7 @@ from Cryptodome.Cipher import PKCS1_OAEP
 from Cryptodome.Hash import SHA256
 from Cryptodome.PublicKey import RSA
 from pydantic import BaseModel, ConfigDict
+from typing_extensions import override
 
 from ..exceptions import (
     CookiesRefreshException,
@@ -304,6 +305,7 @@ class Credential(BaseModel):
                 setattr(c, key, value)
         return c
 
+    @override
     def __str__(self):
         return f"SESSDATA: {self.sessdata}; bili_jct: {self.bili_jct}; buvid3: {self.buvid3}; buvid4: {self.buvid4}; DedeUserID: {self.dedeuserid}; ac_time_value: {self.ac_time_value}"
 
