@@ -353,3 +353,26 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | cast | bilibili_api/game.py:213 | object | narrow | 不重叠联合（request() 诚实联合类型）的 object 中转收窄，contracts/annotation-conventions.md 第 3 节写法（B1 随 reportInvalidCast 清零加入） | added |
 | cast | bilibili_api/session.py:573 | dict[Any, Event] | narrow | 撤回事件的 content 携带被撤回消息 msg_key（int / str 不定），与 str 键字典的既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变） | added |
+| suppress | bilibili_api/_video_appeal.py:141 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:137 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:133 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:129 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:125 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:121 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:117 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:113 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:109 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:105 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:101 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:97 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:93 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:89 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:85 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:81 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:77 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:73 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:69 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:65 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:61 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:57 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | bilibili_api/_video_appeal.py:53 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
