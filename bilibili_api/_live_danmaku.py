@@ -578,7 +578,7 @@ class LiveDanmaku(AsyncEvent):
 
         # 取消所有任务
         while len(self.__tasks) > 0:
-            self.__tasks.pop().cancel()
+            _ = self.__tasks.pop().cancel()
 
         self.__status = self.STATUS_CLOSED
         await self.__client.ws_close(self.__ws)  # type: ignore
@@ -645,7 +645,7 @@ class LiveDanmaku(AsyncEvent):
                 async def on_verification_successful(data: Any):  # pyright: ignore[reportUnusedParameter]  同上：事件分发协议占位参数
                     # 新建心跳任务
                     while len(self.__tasks) > 0:
-                        self.__tasks.pop().cancel()
+                        _ = self.__tasks.pop().cancel()
                     self.__tasks.append(asyncio.create_task(self.__heartbeat()))
                     self.__tasks.append(asyncio.create_task(self.__heartbeat_web()))
 

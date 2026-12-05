@@ -204,20 +204,20 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         connection = await self._open_database()
         key = await self._load_key(connection, generate_if_missing=True)
         try:
-            await connection.execute("DELETE FROM credential")
+            _ = await connection.execute("DELETE FROM credential")
             order_seq = 0
             for uid, credential in credentials.items():
                 order_seq += 1
                 data_enc = await self._encode_record(credential, key)
-                await connection.execute(
+                _ = await connection.execute(
                     "INSERT INTO credential(uid, order_seq, data_enc) VALUES(?, ?, ?)",
                     (uid, order_seq, data_enc),
                 )
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR REPLACE INTO meta(key, value) VALUES('store_format', ?)",
                 (_STORE_FORMAT,),
             )
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR REPLACE INTO meta(key, value) VALUES('schema_version', ?)",
                 (_SCHEMA_VERSION,),
             )
@@ -267,7 +267,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
                     if had_old and old is not None:
                         self._credentials[uid] = old
                     else:
-                        self._credentials.pop(uid, None)
+                        _ = self._credentials.pop(uid, None)
                 raise
         logger.info("凭据存储已%s uid=%d（%s）", "覆盖" if not is_new else "添加", uid, self.db_path)
         return is_new
@@ -377,8 +377,8 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         Args:
             connection (aiosqlite.Connection): 数据库连接。
         """
-        await connection.execute("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        await connection.execute(
+        _ = await connection.execute("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        _ = await connection.execute(
             "CREATE TABLE IF NOT EXISTS credential("
             + "uid INTEGER PRIMARY KEY, "
             + "order_seq INTEGER NOT NULL UNIQUE, "
@@ -388,11 +388,11 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         row = await cursor.fetchone()
         await cursor.close()
         if row is None:
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR IGNORE INTO meta(key, value) VALUES('store_format', ?)",
                 (_STORE_FORMAT,),
             )
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR IGNORE INTO meta(key, value) VALUES('schema_version', ?)",
                 (_SCHEMA_VERSION,),
             )
@@ -511,7 +511,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         parent = key_path.parent
         if not parent.is_dir():
             parent.mkdir(parents=True, exist_ok=True)
-        key_path.write_bytes(key.export_key(format="PEM"))
+        _ = key_path.write_bytes(key.export_key(format="PEM"))
         _restrict_key_permissions(key_path)
         logger.info("已生成凭据存储密钥文件（%s）", key_path)
         return key

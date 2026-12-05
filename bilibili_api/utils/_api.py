@@ -539,13 +539,13 @@ async def bili_simple_download(url: str, out: str, intro: str):  # pyright: igno
                 if len(buffer) >= flush_size:
                     # 大块落盘经线程池执行，避免同步阻塞 IO 占用事件循环；
                     # 转为不可变 bytes 再交给线程，规避 bytearray 跨线程共享风险
-                    await asyncio.to_thread(file.write, bytes(buffer))
+                    _ = await asyncio.to_thread(file.write, bytes(buffer))
                     buffer.clear()
                 if tot and bts >= tot:
                     break
             if buffer:
                 # 尾块不足一个缓冲阈值，体量小，直接同步写入，避免额外线程调度开销
-                file.write(buffer)
+                _ = file.write(buffer)
     finally:
         # 任何异常路径（含 download_chunk 抛出非 StopAsyncIteration 异常）都需关闭下载句柄，防止泄漏；
         # 清理自身若抛异常会顶替下载主流程的原始异常、掩盖真正故障原因，故此处吞掉清理异常。

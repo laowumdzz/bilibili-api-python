@@ -51,7 +51,7 @@ class Opus:
             bool: 是否同时为专栏
         """
         if cache_pool.dynamic_is_article.get(self.__id) is None:
-            await self.get_info()
+            _ = await self.get_info()
         return cache_pool.dynamic_is_article.get(self.__id)
 
     async def turn_to_article(self) -> "article.Article":
@@ -65,7 +65,7 @@ class Opus:
         """
         # 此处建议先阅读 dynamic.turn_to_article 注释再尝试理解
         if cache_pool.dynamic2article.get(self.__id) is None:
-            await self.get_info()
+            _ = await self.get_info()
             if not await self.is_article():
                 raise ArgsException("提供的动态无对应专栏")
         cvid = cache_pool.dynamic2article.get(self.__id)

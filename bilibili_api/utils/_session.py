@@ -405,14 +405,14 @@ def unregister_client(name: str) -> None:
     """
     global sessions, session_pool, lazy_settings, client_settings
     try:
-        sessions.pop(name)
-        session_pool.pop(name)
+        _ = sessions.pop(name)
+        _ = session_pool.pop(name)
     except KeyError as e:
         raise ArgsException("未找到指定请求客户端。") from e
     # 同步清理客户端设置与惰性设置条目，避免注销后残留泄漏；
     # 历史版本仅弹出 sessions / session_pool，遗留了这两处条目。
-    client_settings.pop(name, None)
-    lazy_settings.pop(name, None)
+    _ = client_settings.pop(name, None)
+    _ = lazy_settings.pop(name, None)
 
 
 def select_client(name: str) -> None:

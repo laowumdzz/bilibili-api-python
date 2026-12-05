@@ -310,9 +310,9 @@ async def request_subtitle(
     subtitle_data_obj = await request_subtitle_languages(obj=obj, page_index=page_index, cid=cid, credential=credential)
 
     try:
-        await subtitle_data_obj.request_ass_data_json(lan_set=lan_code)
+        _ = await subtitle_data_obj.request_ass_data_json(lan_set=lan_code)
     except Exception:
-        await subtitle_data_obj.request_ass_data_json(lan_set=lan_name)
+        _ = await subtitle_data_obj.request_ass_data_json(lan_set=lan_name)
 
     return subtitle_data_obj
 
@@ -359,7 +359,7 @@ async def make_ass_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 async def make_srt_file_subtitle(
@@ -400,7 +400,7 @@ async def make_srt_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 async def make_lrc_file_subtitle(
@@ -441,7 +441,7 @@ async def make_lrc_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 async def make_simple_json_file_subtitle(
@@ -482,7 +482,7 @@ async def make_simple_json_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 # 下面是弹幕处理
@@ -592,10 +592,10 @@ async def make_ass_file_danmakus_protobuf(
     fd, temp_xml_path = mkstemp(suffix=".xml", prefix="danmaku_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as file:
-            file.write("<i>")
+            _ = file.write("<i>")
             for d in danmakus:
-                file.write(d.to_xml())
-            file.write("</i>")
+                _ = file.write(d.to_xml())
+            _ = file.write("</i>")
         _export_ass_from_xml(
             temp_xml_path,
             out,
@@ -671,7 +671,7 @@ async def make_ass_file_danmakus_xml(
     fd, temp_xml_path = mkstemp(suffix=".xml", prefix="danmaku_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as file:
-            file.write(xml_content)
+            _ = file.write(xml_content)
         _export_ass_from_xml(
             temp_xml_path,
             out,

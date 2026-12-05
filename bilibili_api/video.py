@@ -736,15 +736,15 @@ class Video:
                         elif type__ == 3:
                             spec_dm.mode = reader_.varint()
                         elif type__ == 4:
-                            reader_.varint()
+                            _ = reader_.varint()
                         elif type__ == 5:
-                            reader_.varint()
+                            _ = reader_.varint()
                         elif type__ == 6:
-                            reader_.string()
+                            _ = reader_.string()
                         elif type__ == 7:
                             spec_dm.content = reader_.string()
                         elif type__ == 8:
-                            reader_.varint()
+                            _ = reader_.varint()
                         elif type__ == 11:
                             spec_dm.pool = reader_.varint()
                         elif type__ == 12:

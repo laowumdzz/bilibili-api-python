@@ -370,14 +370,14 @@ class MPlayer:
         self.pushButton.setEnabled(False)
         self.retranslateUi(Form)
         self.win.closeEvent = self.on_close_check
-        self.pushButton_2.clicked.connect(self.open_ivi)
-        self.pushButton_3.clicked.connect(self.close_ivi)
-        self.pushButton_4.clicked.connect(self.sound_on_off_event)
-        self.pp.clicked.connect(self.pp_button)
-        self.horizontalSlider.valueChanged.connect(self.volume_change_event)
-        self.slider.sliderReleased.connect(self.position_change_event)
-        self.slider.sliderPressed.connect(self.position_start_change_event)
-        self.pushButton.clicked.connect(self.back_to_previous)
+        _ = self.pushButton_2.clicked.connect(self.open_ivi)
+        _ = self.pushButton_3.clicked.connect(self.close_ivi)
+        _ = self.pushButton_4.clicked.connect(self.sound_on_off_event)
+        _ = self.pp.clicked.connect(self.pp_button)
+        _ = self.horizontalSlider.valueChanged.connect(self.volume_change_event)
+        _ = self.slider.sliderReleased.connect(self.position_change_event)
+        _ = self.slider.sliderPressed.connect(self.position_start_change_event)
+        _ = self.pushButton.clicked.connect(self.back_to_previous)
 
         # InteractiveVariables
         self.current_node: int | str = 0  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
@@ -391,7 +391,7 @@ class MPlayer:
         self.temp_dir: str = ""  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.is_draging_slider: bool = False  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.is_stoping: bool = False  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
-        self.win.startTimer(100)
+        _ = self.win.startTimer(100)
         self.has_end: bool = False  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.final_position: int = -1  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
@@ -465,7 +465,7 @@ class MPlayer:
                                             continue
                                     cnt += 1
                                     lbl = ButtonLabel(self.win)
-                                    lbl.prep_text(child["text"], pos_x, pos_y)
+                                    _ = lbl.prep_text(child["text"], pos_x, pos_y)
                                     lbl.show()
                                     self.choice_labels.append(lbl)
                                     continue
@@ -485,14 +485,14 @@ class MPlayer:
                                         # 生成 label
                                         cnt += 1
                                         lbl = ButtonLabel(self.win)
-                                        lbl.prep_text(child["text"], pos_x, pos_y)
+                                        _ = lbl.prep_text(child["text"], pos_x, pos_y)
                                         lbl.show()
                                         self.choice_labels.append(lbl)
                                 else:
                                     # 生成 label
                                     cnt += 1
                                     lbl = ButtonLabel(self.win)
-                                    lbl.prep_text(child["text"], pos_x, pos_y)
+                                    _ = lbl.prep_text(child["text"], pos_x, pos_y)
                                     lbl.show()
                                     self.choice_labels.append(lbl)
                                     pass
@@ -757,7 +757,7 @@ class MPlayer:
             self.pushButton.setEnabled(True)
         except Exception as e:
             warning = QtWidgets.QMessageBox()
-            warning.warning(self.win, "Oops...", str(e))
+            _ = warning.warning(self.win, "Oops...", str(e))
 
     def volume_change_event(self):
         if self.horizontalSlider.value() == 0:
@@ -851,7 +851,7 @@ class MPlayer:
 
     def back_to_previous(self):
         if len(self.state_log) < 2:
-            QtWidgets.QMessageBox.warning(
+            _ = QtWidgets.QMessageBox.warning(
                 self.win,
                 "WTF???",
                 "MPlayer can't find the previous node. \nMaybe there's not any node or only one node?",
@@ -859,14 +859,14 @@ class MPlayer:
             return
         new_cid = copy.deepcopy(self.state_log[-2]["cid"])
         new_vars = copy.deepcopy(self.state_log[-2]["vars"])
-        self.state_log.pop()
+        _ = self.state_log.pop()
         for key in self.graph.keys():
             if self.graph[key]["cid"] == new_cid:
                 new_node_id = int(key)
                 self.current_node = new_node_id
                 self.variables = new_vars
                 self.set_source(new_cid)
-                self.state_log.pop()
+                _ = self.state_log.pop()
                 title = self.graph[str(new_node_id)]["title"]
                 self.node.setText(f"(当前节点: {title})")
                 self.volume_change_event()

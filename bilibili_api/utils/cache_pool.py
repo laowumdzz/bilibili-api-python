@@ -62,7 +62,7 @@ class TTLCache:
         self.__data[key] = (expires, value)
         self.__data.move_to_end(key)
         while len(self.__data) > self.__maxsize:
-            self.__data.popitem(last=False)
+            _ = self.__data.popitem(last=False)
 
     def invalidate(self, key: Any) -> None:
         """
@@ -71,7 +71,7 @@ class TTLCache:
         Args:
             key (Any): 缓存键
         """
-        self.__data.pop(key, None)
+        _ = self.__data.pop(key, None)
 
     def clear(self) -> None:
         """清空全部缓存。"""
@@ -189,14 +189,14 @@ def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable[..., Any]:
                     # （如 "Task got Future attached to a different loop"）。
                     # 清除该残留条目后继续走下方新建任务分支，现场重跑一次自愈；
                     # 因条目已移除，不会无限递归。
-                    in_flight.pop(key, None)
+                    _ = in_flight.pop(key, None)
             task = asyncio.get_running_loop().create_task(func(*args, **kwargs))
             in_flight[key] = task
             try:
                 result = await task
             finally:
                 # 无论成功还是失败，均从 in-flight 表移除（失败不缓存，下次重新执行）
-                in_flight.pop(key, None)
+                _ = in_flight.pop(key, None)
             if result is not None:
                 cache.set(key, result)
             return result

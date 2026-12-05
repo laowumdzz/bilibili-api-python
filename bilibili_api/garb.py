@@ -134,7 +134,7 @@ class DLC:
             int: lottery_id
         """
         if not self.__lottery_id:
-            await self.get_info()
+            _ = await self.get_info()
         # get_info() 保证 __lottery_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点
         return cast(int, self.__lottery_id)
 

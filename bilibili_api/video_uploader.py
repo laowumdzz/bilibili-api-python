@@ -85,7 +85,7 @@ async def _probe() -> dict[str, Any]:
         data = bytes(int(1024 * 0.1 * 1024))  # post 0.1MB
         client = get_client()
         try:
-            await client.request(
+            _ = await client.request(
                 method="POST",
                 url=f"https:{line['probe_url']}",
                 data=data,
@@ -586,7 +586,7 @@ class VideoMeta:
         检查封面是否合法
         """
         try:
-            await upload_cover(self.cover, self.__credential)
+            _ = await upload_cover(self.cover, self.__credential)
             return True
         except (NetworkException, ResponseCodeException):
             return False
@@ -1078,7 +1078,7 @@ class VideoUploader(AsyncEvent):
         session = get_client()
 
         stream = open(page.path, "rb")
-        stream.seek(offset)
+        _ = stream.seek(offset)
         chunk = stream.read(preupload["chunk_size"])
         stream.close()
 
@@ -1261,7 +1261,7 @@ class VideoUploader(AsyncEvent):
         中断上传
         """
         if self.__task:
-            self.__task.cancel("用户手动取消")
+            _ = self.__task.cancel("用户手动取消")
 
         self.dispatch(VideoUploaderEvents.ABORTED.value, None)
 
@@ -1488,6 +1488,6 @@ class VideoEditor(AsyncEvent):
         中断更改
         """
         if self.__task:
-            self.__task.cancel("用户手动取消")
+            _ = self.__task.cancel("用户手动取消")
 
         self.dispatch(VideoEditorEvents.ABORTED.value, None)

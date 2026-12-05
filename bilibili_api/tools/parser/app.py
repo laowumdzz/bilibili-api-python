@@ -84,7 +84,7 @@ async def bilibili_api_web(
             "error": f"指令未知错误: {format_error(e)}",
         }
     try:
-        json.dumps(obj)  # 尝试序列化
+        _ = json.dumps(obj)  # 尝试序列化
         return {
             "code": 0,
             "data": obj,

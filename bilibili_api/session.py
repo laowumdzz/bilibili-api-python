@@ -406,7 +406,7 @@ async def send_msg(
         # raise_for_statement 校验后 content 必为 Picture，该事实无法向类型层传导，此处为唯一收窄点
         content = cast(Picture, content)
         if content.url.startswith("file://") or content.url.startswith("bytes://"):
-            await content.upload(credential=credential)
+            _ = await content.upload(credential=credential)
         real_content = json.dumps(
             {
                 "url": content.url,

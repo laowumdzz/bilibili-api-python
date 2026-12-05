@@ -86,7 +86,7 @@ class RequestLog(AsyncEvent):
         if status and not self.__on:
             self.add_event_listener("__ALL__", self.__handle_events)
         elif not status and self.__on:
-            self.remove_event_listener("__ALL__", self.__handle_events)
+            _ = self.remove_event_listener("__ALL__", self.__handle_events)
         self.__on = status
 
     def __handle_events(self, data: dict[str, Any]) -> None:

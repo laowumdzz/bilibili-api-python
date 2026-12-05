@@ -98,7 +98,7 @@ class AsyncEvent:
         2、如果任务抛出异常，分发特殊异常事件，避免Task exception was never retrieved
         """
         self.__tasks.discard(task)
-        self.__task_event_names.pop(task, None)
+        _ = self.__task_event_names.pop(task, None)
 
         if task.cancelled():
             return

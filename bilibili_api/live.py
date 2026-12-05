@@ -216,7 +216,7 @@ class LiveRoom:
             int: 直播间 id
         """
         if self.__real_id is None:
-            await self.get_room_play_info()
+            _ = await self.get_room_play_info()
 
         # get_room_play_info() 已确保 __real_id 赋值为 resp["room_id"]；await 之后
         # 属性收窄失效，此处为唯一收窄点
@@ -227,7 +227,7 @@ class LiveRoom:
         获取直播的 up 的 uid (ruid)，若有缓存则使用缓存
         """
         if self.__ruid is None:
-            await self.get_room_play_info()
+            _ = await self.get_room_play_info()
 
         return self.__ruid  # type: ignore
 

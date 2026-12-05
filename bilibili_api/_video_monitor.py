@@ -261,7 +261,7 @@ class VideoOnlineMonitor(AsyncEvent):
         取消所有 Task。
         """
         for task in self.__tasks:
-            task.cancel()
+            _ = task.cancel()
 
     @staticmethod
     def __pack(data_type: Datapack, number: int, data: bytes):

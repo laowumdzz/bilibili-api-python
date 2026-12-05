@@ -136,11 +136,11 @@ def parse_danmaku_view(resp_data: bytes) -> dict[str, Any]:
             elif t == 20:
                 data["draw_type"] = reader_.string()
             elif t == 22 or t == 24 or t == 26:
-                reader_.bool()
+                _ = reader_.bool()
             elif t == 25:
-                reader_.varint()
+                _ = reader_.varint()
             elif t == 23:
-                reader_.bytes_string()
+                _ = reader_.bytes_string()
             else:
                 continue
         return data
@@ -205,7 +205,7 @@ def parse_danmaku_view(resp_data: bytes) -> dict[str, Any]:
         # 会在 read_image_danmakus 中抛出“解析响应数据错误”。
         # 经二进制排查发现 14 是一段字符串，消费掉即可。
         elif type_ == 14:
-            reader.bytes_string()
+            _ = reader.bytes_string()
         else:
             continue
     return json_data
@@ -231,14 +231,14 @@ def parse_danmaku_segment(data: bytes) -> list[Danmaku]:
         type_ = reader.varint() >> 3
         if type_ != 1:
             if type_ == 4:
-                reader.bytes_string()
+                _ = reader.bytes_string()
                 # 什么鬼？我用 protoc 解析出乱码！
             elif type_ == 5:
                 # 大会员专属颜色
-                reader.varint()
-                reader.varint()
-                reader.varint()
-                reader.bytes_string()
+                _ = reader.varint()
+                _ = reader.varint()
+                _ = reader.varint()
+                _ = reader.bytes_string()
             elif type_ == 13:
                 # ???
                 continue
@@ -286,17 +286,17 @@ def parse_danmaku_segment(data: bytes) -> list[Danmaku]:
             elif data_type == 14:
                 dm.uid = dm_reader.varint()
             elif data_type == 15:
-                dm_reader.varint()
+                _ = dm_reader.varint()
             elif data_type == 20:
-                dm_reader.bytes_string()
+                _ = dm_reader.bytes_string()
             elif data_type == 21:
-                dm_reader.bytes_string()
+                _ = dm_reader.bytes_string()
             elif data_type == 22:
-                dm_reader.bytes_string()
+                _ = dm_reader.bytes_string()
             elif data_type == 25:
-                dm_reader.varint()
+                _ = dm_reader.varint()
             elif data_type == 26:
-                dm_reader.varint()
+                _ = dm_reader.varint()
             else:
                 break
         danmakus.append(dm)

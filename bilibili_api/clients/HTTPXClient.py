@@ -115,7 +115,7 @@ class HTTPXClient(BiliAPIClient):
         old_session = self.__session
         self.__session = self.__create_session()
         try:
-            asyncio.get_running_loop().create_task(old_session.aclose())
+            _ = asyncio.get_running_loop().create_task(old_session.aclose())
         except RuntimeError:
             # 当前无运行中的事件循环时无法异步关闭，交由 GC 处理
             pass
@@ -133,7 +133,7 @@ class HTTPXClient(BiliAPIClient):
         self.__proxy_sessions.clear()
         try:
             for session in old_sessions:
-                asyncio.get_running_loop().create_task(session.aclose())
+                _ = asyncio.get_running_loop().create_task(session.aclose())
         except RuntimeError:
             # 当前无运行中的事件循环时无法异步关闭，交由 GC 处理（与 __recreate_session 一致）
             pass

@@ -127,7 +127,7 @@ class Credential(BaseModel):
                 cookies[key] = value
         if cookies.get("proxy"):
             # 从 cookies 中剔除 proxy 字段，否则在发出请求时 cookie 会带上 proxy ，如果 proxy 不为空。
-            cookies.pop("proxy")
+            _ = cookies.pop("proxy")
         return cookies
 
     async def get_buvid_cookies(self) -> dict[str, Any]:

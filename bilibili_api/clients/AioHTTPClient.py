@@ -454,7 +454,7 @@ class AioHTTPClient(BiliAPIClient):
             # 条目不存在说明已关闭并清理过，静默跳过，避免反复重连场景下单调累积泄漏条目。
             # 关闭后 `ws_recv` 对不存在的条目返回 CLOSED，既有语义不受影响。
             return
-        await ws.close()
+        _ = await ws.close()
 
     @override
     async def close(self):

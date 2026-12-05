@@ -70,7 +70,7 @@ def sync(coroutine: Coroutine[Any, Any, T] | AsyncioFuture[Any] | ConcurrentFutu
         Any: 该异步函数的返回值
     """
     try:
-        asyncio.get_running_loop()
+        _ = asyncio.get_running_loop()
     except RuntimeError:
         return __run_until_complete(coroutine)
     else:

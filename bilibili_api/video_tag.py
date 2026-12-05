@@ -48,7 +48,7 @@ class Tag:
             int: 标签 id
         """
         if not self.__tag_id:
-            await self.get_tag_info()
+            _ = await self.get_tag_info()
         # get_tag_info() 保证 __tag_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点
         return cast(int, self.__tag_id)
 
@@ -60,7 +60,7 @@ class Tag:
             str: 标签名
         """
         if not self.__tag_name:
-            await self.get_tag_info()
+            _ = await self.get_tag_info()
         # get_tag_info() 保证 __tag_name 已赋值；await 之后属性收窄失效，此处为唯一收窄点
         return cast(str, self.__tag_name)
 

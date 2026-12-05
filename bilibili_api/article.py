@@ -172,7 +172,7 @@ class Article:
             Dynamic: 动态实例
         """
         if cache_pool.article2dynamic.get(self.get_cvid()) is None:
-            await self.get_all()
+            _ = await self.get_all()
         return dynamic.Dynamic(
             dynamic_id=cache_pool.article2dynamic.get(self.get_cvid()),
             credential=self.credential,
@@ -190,7 +190,7 @@ class Article:
             Opus: 动态实例
         """
         if cache_pool.article2dynamic.get(self.get_cvid()) is None:
-            await self.get_all()
+            _ = await self.get_all()
         return opus.Opus(
             opus_id=cache_pool.article2dynamic.get(self.get_cvid()),
             credential=self.credential,
@@ -204,7 +204,7 @@ class Article:
             bool: 是否为笔记
         """
         if cache_pool.article_is_note.get(self.get_cvid()) is None:
-            await self.get_all()
+            _ = await self.get_all()
         return cache_pool.article_is_note.get(self.get_cvid())
 
     def turn_to_note(self) -> "Note":

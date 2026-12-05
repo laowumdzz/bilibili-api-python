@@ -600,7 +600,7 @@ class AudioUploader(AsyncEvent):
 
     async def _main(self):
         preupload = await self._preupload()
-        await UposFileUploader(file=self.__upos_file, preupload=preupload).upload()
+        _ = await UposFileUploader(file=self.__upos_file, preupload=preupload).upload()
         if self.meta.lrc:
             lrc_url = await upload_lrc(song_id=self.__song_id, lrc=self.meta.lrc, credential=self.credential)
         else:
@@ -743,7 +743,7 @@ class AudioUploader(AsyncEvent):
         中断更改
         """
         if self.__task:
-            self.__task.cancel("用户手动取消")
+            _ = self.__task.cancel("用户手动取消")
 
         self.dispatch(AudioUploaderEvents.ABORTED.value, None)
 

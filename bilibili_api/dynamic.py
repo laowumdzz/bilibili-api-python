@@ -260,17 +260,17 @@ class BuildDynamic:
             send_time       (datetime | None, optional): 发送时间. Defaults to None.
         """
         dyn = BuildDynamic()
-        dyn.add_text(text)
-        dyn.add_image([] if pics is None else pics)
+        _ = dyn.add_text(text)
+        _ = dyn.add_image([] if pics is None else pics)
         if topic_id != -1:
-            dyn.set_topic(topic_id)
+            _ = dyn.set_topic(topic_id)
         if vote_id != -1:
             # add_vote 需要的是投票 id（int），原实现误传 Vote 对象导致 JSON 序列化失败
-            dyn.add_vote(vote_id)
+            _ = dyn.add_vote(vote_id)
         if live_reserve_id != -1:
-            dyn.set_attach_card(live_reserve_id)
+            _ = dyn.set_attach_card(live_reserve_id)
         if send_time is not None:
-            dyn.set_send_time(send_time)
+            _ = dyn.set_send_time(send_time)
         return dyn
 
     def add_plain_text(self, text: str) -> "BuildDynamic":
@@ -429,7 +429,7 @@ class BuildDynamic:
         all_pieces = split_text_to_plain_at_and_emoji(text, all_at_and_emoji)
         for piece in all_pieces:
             if isinstance(piece, str):
-                self.add_plain_text(piece)
+                _ = self.add_plain_text(piece)
             elif piece["type"] == "at":
                 self.contents.append(
                     {
@@ -602,7 +602,7 @@ async def send_dynamic(info: BuildDynamic, credential: Credential):
     credential.raise_for_no_bili_jct()
     pic_data: list[dict[str, Any]] = []
     for image in info.pics:
-        await image.upload(credential)
+        _ = await image.upload(credential)
         pic_data.append({"img_src": image.url, "img_width": image.width, "img_height": image.height})
 
     api = API["send"]["instant"]
@@ -766,7 +766,7 @@ class Dynamic:
             bool: 是否为专栏
         """
         if cache_pool.dynamic_is_article.get(self.get_dynamic_id()) is None:
-            await self.get_info()
+            _ = await self.get_info()
         return cache_pool.dynamic_is_article.get(self.get_dynamic_id())
 
     async def turn_to_article(self) -> "Article":
@@ -781,7 +781,7 @@ class Dynamic:
             Article: 专栏实例
         """
         if cache_pool.dynamic2article.get(self.get_dynamic_id()) is None:
-            await self.get_info()
+            _ = await self.get_info()
             if not await self.is_article():
                 raise ArgsException("提供的动态无对应专栏")
         cvid = cache_pool.dynamic2article.get(self.get_dynamic_id())
@@ -807,7 +807,7 @@ class Dynamic:
             bool: 是否为图文
         """
         if cache_pool.dynamic_is_opus.get(self.__dynamic_id) is None:
-            await self.get_info()
+            _ = await self.get_info()
         return cache_pool.dynamic_is_opus.get(self.__dynamic_id)
 
     def turn_to_opus(self) -> "Opus":

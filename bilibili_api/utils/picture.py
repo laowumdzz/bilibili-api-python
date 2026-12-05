@@ -77,7 +77,7 @@ class Picture:
         # 后缀已 _sanitize_image_type 白名单过滤
         # mimosa-ignore
         with open(img_path, "wb+") as file:
-            file.write(self.content)
+            _ = file.write(self.content)
         img = Image.open(img_path)
         self.size = int(round(os.path.getsize(img_path) / 1024, 0))
         self.height = img.height
@@ -155,7 +155,7 @@ class Picture:
         # 后缀已 _sanitize_image_type 白名单过滤
         # mimosa-ignore
         with open(img_path, "wb") as file:
-            file.write(self.content)
+            _ = file.write(self.content)
         img = Image.open(img_path)
         mime_type = img.get_format_mimetype()
         return BiliAPIFile(path=img_path, mime_type=mime_type)
@@ -216,7 +216,7 @@ class Picture:
         """
         tmp_dir = tempfile.gettempdir()
         img_path = os.path.join(tmp_dir, "test." + _sanitize_image_type(self.imageType))
-        Path(img_path).write_bytes(self.content)
+        _ = Path(img_path).write_bytes(self.content)
         img = Image.open(img_path)
         new_img_path = os.path.join(tmp_dir, "test." + _sanitize_image_type(new_format))
         img.save(new_img_path)
@@ -238,7 +238,7 @@ class Picture:
         """
         tmp_dir = tempfile.gettempdir()
         img_path = os.path.join(tmp_dir, "test." + _sanitize_image_type(self.imageType))
-        Path(img_path).write_bytes(self.content)
+        _ = Path(img_path).write_bytes(self.content)
         img = Image.open(img_path)
         # cast 依据（约定第 6 节第三方单点收窄）：当前 Pillow 存根的 resize 形参含
         # 依赖 numpy 的联合成员（本环境不可解析），运行时契约即接受 (width, height) 元组
@@ -263,7 +263,7 @@ class Picture:
         """
         tmp_dir = tempfile.gettempdir()
         img_path = os.path.join(tmp_dir, "test." + _sanitize_image_type(self.imageType))
-        Path(img_path).write_bytes(self.content)
+        _ = Path(img_path).write_bytes(self.content)
         img = Image.open(img_path)
         img.save(path, save_all=(True if self.imageType in ["webp", "gif"] else False))
         self.url = "file://" + path

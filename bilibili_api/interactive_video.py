@@ -1278,7 +1278,7 @@ class InteractiveVideoDownloader(AsyncEvent):
         # self.__out 为调用方指定的 dot 图输出路径
         # mimosa-ignore
         with open(self.__out, "w+", encoding="utf-8") as dot_file:
-            dot_file.write(graph_content)
+            _ = dot_file.write(graph_content)
         self.dispatch("SUCCESS")
 
     async def __no_packaging_main(self) -> None:
@@ -1452,7 +1452,7 @@ class InteractiveVideoDownloader(AsyncEvent):
         中断下载
         """
         if self.__task:
-            self.__task.cancel("用户手动取消")
+            _ = self.__task.cancel("用户手动取消")
 
         self.dispatch("ABORTED", None)
 

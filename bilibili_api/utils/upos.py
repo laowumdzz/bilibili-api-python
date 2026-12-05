@@ -189,7 +189,7 @@ class UposFileUploader:
         }
 
         stream = open(self.file.path, "rb")
-        stream.seek(offset)
+        _ = stream.seek(offset)
         chunk = stream.read(self.preupload["chunk_size"])
         stream.close()
 

@@ -109,7 +109,7 @@ class WbiManager:
         Returns:
             str: 32 位 mixin key
         """
-        await cls._get_wbi_keys(credential)
+        _ = await cls._get_wbi_keys(credential)
         return cls._mixin_key
 
     @classmethod
@@ -192,7 +192,7 @@ class WbiManager:
             mixin_key = cls._mixin_key
         else:
             mixin_key = cls._get_mixin_key(img_key + sub_key)
-        params.pop("w_rid", None)  # -403 重试时先把原有 w_rid 去除
+        _ = params.pop("w_rid", None)  # -403 重试时先把原有 w_rid 去除
         params["wts"] = round(time.time())  # 添加 wts 字段
         params = dict(sorted(params.items()))  # 按照 key 重排参数
         # 过滤 value 中的 "!'()*" 字符（translate 表删除，替代逐字符 filter）
