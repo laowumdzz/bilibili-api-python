@@ -124,4 +124,28 @@
 - 拦截验证：守卫探针对两条新退役规则在 base / adapter 两单元均报出标记行
   （`pytest tests/test_offline_type_gate.py` 7 passed）。
 
+### B0 验收记录与基线快照（T009，2026-12-05）
+
+- 门禁：条目移除后 `uv run python scripts/lint.py` 全绿（exit 0）。
+- 负向抽测（quickstart 场景 4，落在基础包检查单元）：向 `bilibili_api/ass.py`
+  注入函数对象挂成员 `_neg_probe.x = 1` → `uv run python scripts/lint.py`
+  非零退出（exit 1），精确报出 `bilibili_api/ass.py:686:12 - error:
+  无法为 "FunctionType" 类的 "x" 属性赋值（reportFunctionMemberAccess）`；
+  还原后恢复全绿。首次注入因行尾格式未过 ruff format 拦截（门禁链条更早
+  失败），修正格式后复测命中目标规则。
+- 离线测试：`uv run pytest -m "not integration"` 全绿（基线 531 通过 / 1 跳过
+  + 守卫用例 7 项）。
+- 门禁耗时（记录性指标）：`time uv run python scripts/lint.py` 总耗时
+  **36.1s**（B0，含 ruff check / format、阻断检查、两单元 basedpyright、
+  docs 漂移校验与打包边界校验）。
+- 对外签名基线快照：1041 个公开可调用签名 + 10 个 dataclass 字段集合，
+  导出至仓库外临时文件（`type_gate_signatures_b0.json`，不入库；可从启动
+  提交经 `git worktree` 重新导出）。后续批次做差集核对。
+- 缺陷（B0 随 T004 暴露）：`pytest -m "not integration"` 首次运行曾失败 1 项
+  （test_player_condition_and_command，此前因缺 PyQt6 恒被跳过）：player.py
+  变量赋值命令变量名未 rstrip 导致赋值静默失效，独立行为修复提交 fb8454e，
+  回归用例随附；处置见 ledgers/dispositions.md。修复后离线测试全绿
+  （539 passed, 1 skipped——基线 531 + 新增守卫 7 + 修复后转通过的 PyQt6 用例 1）。
+
+
 
