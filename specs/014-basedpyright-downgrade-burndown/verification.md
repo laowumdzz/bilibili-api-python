@@ -266,3 +266,34 @@
   (reportMissingTypeStubs)`；还原后门禁恢复全绿（exit 0）、离线测试 542 passed。
 - 备注：首次两次注入因行尾格式被 ruff format 拦截（门禁链条更早失败），
   预格式化后复测命中目标规则。
+
+## T069 宪章修订文案建议（实现代理起草，由维护者直接提交在 `dev`）
+
+现文（原则 III 第 2 段）：
+
+> 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
+> basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
+> 版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
+> `recommended` 档（默认全量启用），`enableTypeIgnoreComments = true`
+> 承接存量裸 `# type: ignore` 的行级抑制语义。
+
+建议改为（措辞同步，零容忍语义不变）：
+
+> 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
+> basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
+> 版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
+> `recommended` 档（默认全量启用）；行级忽略注记已于 2026-12 特性 014
+> （specs/014-basedpyright-downgrade-burndown）全部收编为规则级
+> `# pyright: ignore[规则]` 并附理由，`enableTypeIgnoreComments = false`。
+
+同段之下的降档表表述建议同步为：
+
+> 类型零容忍由「recommended 档全量启用 + 规则降档表封闭枚举」承接：
+> 降档表仅余 3 条明示例外（`reportAny` / `reportExplicitAny` /
+> `reportImportCycles`），只减不增——移除条目（重新启用规则）为收紧可
+> 随时进行；新增或放宽条目 MUST 在 PR 中附实测计数与理由并复核零容忍
+> 基线，MUST NOT 无留痕放宽。
+
+版本定级建议：**PATCH**（v1.5.0 → v1.5.1，措辞同步与澄清，无原则增删）。
+提交信息形如 `docs: amend constitution to v1.5.1 行级忽略注记收编后的原则 III 措辞同步`；
+评审期 Sync Impact Report 须在提交前移除；时点不晚于 B7 合入 `dev`。
