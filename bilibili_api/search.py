@@ -232,10 +232,10 @@ async def search_by_type(
     if video_zone_type:
         if isinstance(video_zone_type, int):
             params["tids"] = video_zone_type
-        elif isinstance(video_zone_type, VideoZoneTypes):
+        elif isinstance(video_zone_type, VideoZoneTypes):  # pyright: ignore[reportUnnecessaryIsInstance]  # 联合收窄后看似恒真；else 路径保留对运行时 str 形态的透传，检查不可删
             params["tids"] = video_zone_type.value
         else:
-            params["tids"] = video_zone_type
+            params["tids"] = video_zone_type  # pyright: ignore[reportUnreachable]  # 联合穷尽后按注解不可达；保留对运行时 str 形态的透传回退
     # order_type
     if order_type:
         params["order"] = order_type.value

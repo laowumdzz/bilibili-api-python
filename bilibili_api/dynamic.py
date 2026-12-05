@@ -1210,9 +1210,9 @@ async def get_dynamic_page_info(
     elif host_mid:  # 指定 UP 主动态
         params["host_mid"] = host_mid
     elif not _type:
+        # 作用域说明：预设 params 在 update_params 时被整体替换，此处 pop 无运行时效果；
+        # 历史上曾有的第 4 分支（pop host_mid）不可达，已按 B6 T058 移除
         api["params"].pop("type")
-    elif not host_mid:
-        api["params"].pop("host_mid")
 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
@@ -1261,9 +1261,9 @@ async def get_dynamic_page_list(
     elif host_mid:  # 指定 UP 主动态
         params["host_mid"] = host_mid
     elif not _type:
+        # 作用域说明：预设 params 在 update_params 时被整体替换，此处 pop 无运行时效果；
+        # 历史上曾有的第 4 分支（pop host_mid）不可达，已按 B6 T058 移除
         api["params"].pop("type")
-    elif not host_mid:
-        api["params"].pop("host_mid")
 
     dynmaic_data = await Api(**api, credential=credential).update_params(**params).result_dict()
     return [Dynamic(dynamic_id=int(dynamic["id_str"]), credential=credential) for dynamic in dynmaic_data["items"]]

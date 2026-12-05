@@ -312,7 +312,7 @@ async def parse_link(
         if not garb == -1:
             obj = (garb, ResourceType.DLC)
 
-        if obj is None or obj[0] is None:
+        if obj is None or obj[0] is None:  # pyright: ignore[reportUnnecessaryComparison]  # 解析产物元组元素的可空防御（各解析器返回形态不一），保留
             return (-1, ResourceType.FAILED)
         else:
             obj[0].credential = credential  # type: ignore
@@ -598,7 +598,7 @@ async def parse_space_favorite_list(
                     params = {"up_mid": uid, "type": 2}
                     favorite_lists = await Api(**api, credential=credential).update_params(**params).result_dict()
 
-                    if favorite_lists is None:
+                    if favorite_lists is None:  # pyright: ignore[reportUnnecessaryComparison]  # API 可能返回 null data 的防御检查（result_dict 声明非可选），保留
                         return -1
                     else:
                         default_favorite_id = int(favorite_lists["list"][0]["id"])

@@ -701,7 +701,7 @@ class InteractiveVideo(Video):
             dict: 调用 API 返回的结果
         """
         aid = self.get_aid()
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["edge_info"]
         params = {

@@ -583,11 +583,11 @@ async def make_ass_file_danmakus_protobuf(
             danmakus = await obj.get_danmakus()
         else:
             danmakus = await obj.get_danmakus(cid=cid, date=date)
-    elif isinstance(obj, CheeseVideo):
+    elif isinstance(obj, CheeseVideo):  # pyright: ignore[reportUnnecessaryIsInstance]  # 联合类型经前分支收窄后看似恒真；else 路径保留对超出注解联合的运行时输入的 ArgsException 显式拒绝，检查不可删
         stage_size = (1440, 1080)
         danmakus = await obj.get_danmakus()
     else:
-        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")
+        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")  # pyright: ignore[reportUnreachable]  # 联合穷尽后按注解不可达；保留对超出注解联合的运行时输入的显式拒绝
     # 临时文件用 mkstemp 随机命名：共享 tmpdir 下固定名可被预置符号链接劫持，且并发导出会互相覆盖
     fd, temp_xml_path = mkstemp(suffix=".xml", prefix="danmaku_")
     try:
@@ -663,11 +663,11 @@ async def make_ass_file_danmakus_xml(
             xml_content = await v.get_danmaku_xml()
         else:
             xml_content = await v.get_danmaku_xml(cid=cid)  # type: ignore
-    elif isinstance(obj, CheeseVideo):
+    elif isinstance(obj, CheeseVideo):  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：保留对注解外输入的显式拒绝路径
         stage_size = (1440, 1080)
         xml_content = await obj.get_danmaku_xml()
     else:
-        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")
+        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")  # pyright: ignore[reportUnreachable]  # 同上：保留对注解外输入的显式拒绝
     fd, temp_xml_path = mkstemp(suffix=".xml", prefix="danmaku_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as file:

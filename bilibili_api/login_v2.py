@@ -193,10 +193,10 @@ def have_code(code: str | int) -> bool:
             int_code = int(code)
         except ValueError as e:
             raise ValueError("地区代码参数错误") from e
-    elif isinstance(code, int):
+    elif isinstance(code, int):  # pyright: ignore[reportUnnecessaryIsInstance]  # str / int 联合收窄后看似恒真；末尾 return False 保留对注解外输入的拒绝路径
         int_code = code
     else:
-        return False
+        return False  # pyright: ignore[reportUnreachable]  # str / int 联合穷尽后按注解不可达；保留对注解外输入的拒绝返回
     for country in list_:
         if country["code"] == int_code:
             return True

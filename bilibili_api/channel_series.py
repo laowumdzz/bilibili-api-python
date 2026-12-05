@@ -76,7 +76,7 @@ class ChannelSeries:
         """
         global channel_meta_cache
         raise_for_statement(id_ != -1)
-        raise_for_statement(type_ is not None)
+        raise_for_statement(type_ is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 运行时可选值的防呆校验（声明为非可选的既有形态），保留
         from .user import User
 
         self.__uid = uid

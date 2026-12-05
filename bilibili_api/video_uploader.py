@@ -29,7 +29,7 @@ from .video import Video
 _API = get_api("video_uploader")
 
 
-async def upload_cover(cover: Picture, credential: Credential) -> str:
+async def upload_cover(cover: Picture | str, credential: Credential) -> str:
     """
     上传封面
 
@@ -442,45 +442,45 @@ class VideoMeta:
 
             watermark (Optional[bool]): 是否添加水印，可选，默认为没有水印
         """
-        if isinstance(tid, int):
+        if isinstance(tid, int):  # pyright: ignore[reportUnnecessaryIsInstance]  # 上传参数运行时防呆：按声明外形态调用时跳过赋值并交给后续校验，isinstance 路由必须保留
             self.tid = tid
-        if isinstance(title, str) and len(title) <= 80:
+        if isinstance(title, str) and len(title) <= 80:  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：上传参数运行时防呆校验
             self.title = title
         else:
             raise ValueError("title 不合法或者大于 80 字")
 
-        if tags is None:
-            raise ValueError("tags 不能为空")
+        if tags is None:  # pyright: ignore[reportUnnecessaryComparison]  # 入参防呆：None 明确拒绝并给出 ValueError（None 非合法入参，注解不放宽）
+            raise ValueError("tags 不能为空")  # pyright: ignore[reportUnreachable]  # tags 声明为非可选后按注解不可达；保留对运行时 None 形态的显式拒绝
         elif isinstance(tags, str):
             if "," in tags:
                 self.tags = tags.split(",")
             else:
                 self.tags = [tags]
-        elif isinstance(tags, list) and len(tags) <= 10:
+        elif isinstance(tags, list) and len(tags) <= 10:  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：上传参数运行时防呆校验
             self.tags = tags
         else:
             raise ValueError("tags 不合法或者多于 10 个")
 
         if isinstance(cover, str):
             self.cover = Picture().from_file(cover)
-        elif isinstance(cover, Picture):
+        elif isinstance(cover, Picture):  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：上传参数运行时防呆校验
             self.cover = cover
         if topic is not None:
             self.mission_id = mission_id
             if isinstance(topic, int):
                 self.topic_id = topic
-            elif isinstance(topic, Topic):
+            elif isinstance(topic, Topic):  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：上传参数运行时防呆校验
                 self.topic_id = topic.get_topic_id()
 
-        if isinstance(desc, str) and len(desc) <= 2000:
+        if isinstance(desc, str) and len(desc) <= 2000:  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：上传参数运行时防呆校验
             self.desc = desc
         else:
             raise ValueError("desc 不合法或者大于 2000 字")
 
-        self.original = original if isinstance(original, bool) else True
+        self.original = original if isinstance(original, bool) else True  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：上传参数运行时防呆校验（注解外形态回退默认值）
         if not self.original:
             if source is not None:
-                if isinstance(source, str) and len(source) <= 200:
+                if isinstance(source, str) and len(source) <= 200:  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：上传参数运行时防呆校验
                     self.source = source
                 else:
                     raise ValueError("source 不合法或者大于 200 字")
@@ -641,7 +641,7 @@ class VideoMeta:
             raise ValueError(f"tid {self.tid} 不合法")
 
         topic_to_mission = await self._check_topic_to_mission()
-        if isinstance(topic_to_mission, int):
+        if isinstance(topic_to_mission, int):  # pyright: ignore[reportUnnecessaryIsInstance]  # 运行时防御：_check_topic_to_mission 返回形态以实际为准（int / bool），isinstance 路由必须保留
             self.mission_id = topic_to_mission
         elif not topic_to_mission:
             raise ValueError(f"topic -> mission 不存在: {self.topic_id} -> {self.mission_id}")

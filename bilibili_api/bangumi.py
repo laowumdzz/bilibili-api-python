@@ -1150,7 +1150,7 @@ class Bangumi:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["meta"]
         params = {"media_id": await self.get_media_id()}
@@ -1172,7 +1172,7 @@ class Bangumi:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["short_comment"]
         # media_id / ps 为 int、sort / cursor 为 str，显式声明避免字面量按 key 推导与新键写入冲突
@@ -1198,7 +1198,7 @@ class Bangumi:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["long_comment"]
         # media_id / ps 为 int、sort / cursor 为 str，显式声明避免字面量按 key 推导与新键写入冲突
@@ -1237,7 +1237,7 @@ class Bangumi:
                 fix_ep_list.append(item)
             return {"main_section": {"episodes": fix_ep_list}}
         else:
-            credential = self.credential if self.credential is not None else Credential()
+            credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
             api = API["info"]["episodes_list"]
             params = {"season_id": await self.get_season_id()}
             return await Api(**api, credential=credential).update_params(**params).result_dict()
@@ -1267,7 +1267,7 @@ class Bangumi:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["season_status"]
         params = {"season_id": await self.get_season_id()}
@@ -1280,7 +1280,7 @@ class Bangumi:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
         if self.oversea:
             api = API["info"]["collective_info_oversea"]
         else:

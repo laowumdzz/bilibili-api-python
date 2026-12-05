@@ -91,7 +91,7 @@ class Note:
                 raise ArgsException("公开笔记需要 cvid")
             self.__cvid = cvid
         else:
-            raise ArgsException("type_ 只能是 public 或 private")
+            raise ArgsException("type_ 只能是 public 或 private")  # pyright: ignore[reportUnreachable]  # NoteType 两成员分支穷尽后按注解不可达；保留对运行时非法取值的显式拒绝
 
         self.__type = note_type
 

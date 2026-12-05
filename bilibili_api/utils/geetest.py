@@ -90,7 +90,7 @@ class DocServer(http.server.HTTPServer):
     @override
     def server_activate(self):
         self.base.server_activate(self)  # type: ignore
-        if self.callback:
+        if self.callback:  # pyright: ignore[reportUnnecessaryComparison]  # callback 为延迟赋值的回调钩子，运行时允许未就绪形态（声明为非可选的既有形态），保留
             self.callback(self)
 
 
@@ -191,7 +191,7 @@ class Geetest:
         Returns:
             bool: 是否有创建的测试
         """
-        return self.key is not None
+        return self.key is not None  # pyright: ignore[reportUnnecessaryComparison]  # key 运行时可能未就绪，is not None 为对外可验证的状态检查（声明为非可选），保留
 
     def get_info(self) -> GeetestMeta:
         """

@@ -90,9 +90,9 @@ class Message:
     def __add__(self, msg: "MessageSegment | Message"):
         if isinstance(msg, MessageSegment):
             return Message(*self.msg_list, msg)
-        elif isinstance(msg, Message):
+        elif isinstance(msg, Message):  # pyright: ignore[reportUnnecessaryIsInstance]  # 联合收窄后看似恒真；末尾 raise TypeError 保留对注解外输入的显式拒绝，检查不可删
             return Message(*self.msg_list, *msg.msg_list)
-        raise TypeError
+        raise TypeError  # pyright: ignore[reportUnreachable]  # 联合穷尽后按注解不可达；保留对注解外输入的显式拒绝
 
     @override
     def __str__(self) -> str:

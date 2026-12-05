@@ -131,7 +131,7 @@ class ArticleList:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["list"]
         params = {"id": self.__rlid}
@@ -299,7 +299,7 @@ class Article:
             node_list: list[Node] = []
 
             for e in el.contents:  # type: ignore
-                if type(e) is element.NavigableString:
+                if type(e) is element.NavigableString:  # pyright: ignore[reportUnnecessaryComparison]  # 精确类型判定（排除 Comment 等 NavigableString 子类被当作文本节点），bs4 无类型信息下的有意形态
                     # 文本节点
                     node = TextNode(e)  # type: ignore
                     node_list.append(node)

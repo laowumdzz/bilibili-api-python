@@ -475,12 +475,12 @@ class AudioUploader(AsyncEvent):
     __upos_file: UposFile
 
     def _check_meta(self):
-        raise_for_statement(self.meta.content_type is not None)
-        raise_for_statement(self.meta.song_type is not None)
-        raise_for_statement(self.meta.cover is not None and isinstance(self.meta.cover, Picture))
+        raise_for_statement(self.meta.content_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，None 校验必须保留
+        raise_for_statement(self.meta.song_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
+        raise_for_statement(self.meta.cover is not None and isinstance(self.meta.cover, Picture))  # pyright: ignore[reportUnnecessaryIsInstance]  # SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，类型校验必须保留
         if self.meta.content_type == SongCategories.ContentType.MUSIC:
-            raise_for_statement(self.meta.creation_type is not None)
-            raise_for_statement(self.meta.song_type is not None)
+            raise_for_statement(self.meta.creation_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
+            raise_for_statement(self.meta.song_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
             raise_for_statement(self.meta.language is not None)
 
             if self.meta.song_type == SongCategories.SongType.HUMAN_SINGING:
@@ -502,9 +502,9 @@ class AudioUploader(AsyncEvent):
             self.meta.tags = self.meta.tags.split(",")
         raise_for_statement(len(self.meta.tags) != 0)
 
-        raise_for_statement(self.meta.title is not None)
+        raise_for_statement(self.meta.title is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
         raise_for_statement(self.meta.cover is not None)
-        raise_for_statement(self.meta.desc is not None)
+        raise_for_statement(self.meta.desc is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
 
     def __init__(self, path: str, meta: SongMeta, credential: Credential):
         """

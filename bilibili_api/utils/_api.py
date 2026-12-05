@@ -259,7 +259,7 @@ class Api:
         if self.wbi:
             self.params = await WbiManager.get_end_result(self.params, self.credential)
         # 自动添加 csrf
-        if (not self.no_csrf and self.verify and self.method in ["POST", "DELETE", "PATCH"]) and isinstance(
+        if (not self.no_csrf and self.verify and self.method in ["POST", "DELETE", "PATCH"]) and isinstance(  # pyright: ignore[reportUnnecessaryIsInstance]  # data 声明为 dict 但运行时允许多形态请求体（str / bytes / list），isinstance 为实际生效的运行时防御
             self.data, dict
         ):
             self.data["csrf"] = self.credential.bili_jct

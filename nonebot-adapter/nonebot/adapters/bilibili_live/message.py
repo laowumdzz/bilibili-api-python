@@ -44,7 +44,7 @@ class MessageSegment(BaseMessageSegment["Message"]):
     @staticmethod
     def at(user_id: int | str, name: str | None = None) -> "AtSegment":
         """构造 @ 消息段。"""
-        is_uid = isinstance(user_id, int) or (isinstance(user_id, str) and user_id.isdigit())
+        is_uid = isinstance(user_id, int) or user_id.isdigit()  # 前一分支已排除 int，此处 user_id 必为 str
         return AtSegment(
             type="at",
             data={

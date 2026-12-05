@@ -657,7 +657,7 @@ class NoneBotClient(BiliAPIClient):
                     continue
                 if isinstance(message, str):
                     return message.encode("utf-8"), BiliWsMsgType.TEXT
-                if isinstance(message, bytes):
+                if isinstance(message, bytes):  # pyright: ignore[reportUnnecessaryIsInstance]  # aiohttp 运行时可回传 bytes 帧（存根注解未覆盖），bytes 分支为实际生效路径
                     return message, BiliWsMsgType.BINARY
                 return b"", BiliWsMsgType.BINARY
 

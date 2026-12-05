@@ -351,7 +351,7 @@ class AccountPool:
             raise ArgsException(f"账号 {redact_credential(uid)} 已不可用")
         lock = self._refresh_locks.setdefault(uid, asyncio.Lock())
         async with lock:
-            if slot.state == AccountState.DEAD:
+            if slot.state == AccountState.DEAD:  # pyright: ignore[reportUnnecessaryComparison]  # 锁内复查：等待锁期间其他协程可能已将账号标记 DEAD，枚举字面量收窄跨 await / 锁边界不成立
                 raise ArgsException(f"账号 {redact_credential(uid)} 已不可用")
             try:
                 if await slot.credential.check_valid():
