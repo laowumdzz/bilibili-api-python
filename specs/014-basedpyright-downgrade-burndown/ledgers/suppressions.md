@@ -376,3 +376,6 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/_video_appeal.py:61 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
 | suppress | bilibili_api/_video_appeal.py:57 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
 | suppress | bilibili_api/_video_appeal.py:53 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:57 | reportUnsafeMultipleInheritance | design | nonebot 适配器异常层次的多继承为既有设计（与 nonebot 内置适配器一致），补 ABC 改变 MRO 属破坏性变更 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:61 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:80 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |

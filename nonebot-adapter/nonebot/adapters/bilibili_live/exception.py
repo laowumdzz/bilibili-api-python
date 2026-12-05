@@ -54,11 +54,11 @@ class BilibiliLiveAdapterException(AdapterException):
         super().__init__("bilibili Live")
 
 
-class ApiNotAvailable(BaseApiNotAvailable, BilibiliLiveAdapterException):
+class ApiNotAvailable(BaseApiNotAvailable, BilibiliLiveAdapterException):  # pyright: ignore[reportUnsafeMultipleInheritance]  # nonebot 适配器异常层次的多继承为既有设计（与 nonebot 内置适配器一致）
     """调用了适配器不提供（或私有）的 API。"""
 
 
-class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):
+class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):  # pyright: ignore[reportUnsafeMultipleInheritance]  # 同上：适配器异常层次既有设计
     """远端接口返回业务错误码。"""
 
     code: int
@@ -77,5 +77,5 @@ class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):
         return f"ActionFailed(code={self.code!r}, message={self.message!r})"
 
 
-class NetworkError(BilibiliLiveAdapterException, BaseNetworkError):
+class NetworkError(BilibiliLiveAdapterException, BaseNetworkError):  # pyright: ignore[reportUnsafeMultipleInheritance]  # 同上：适配器异常层次既有设计
     """适配器视角的网络错误（库已统一包装为 `NetworkException`，此处保留类型）。"""
