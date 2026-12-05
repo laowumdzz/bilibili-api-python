@@ -490,10 +490,10 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/tools/ivitools/player.py:396 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/utils/_api.py:19 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/utils/_api.py:19 | reportPrivateLocalImportUsage, reportPrivateUsage | design | 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报） | added |
 
 
-| suppress | bilibili_api/utils/_api.py:20 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/utils/_api.py:20 | reportPrivateLocalImportUsage, reportPrivateUsage | design | 同上：反爬层内部私有符号使用为设计边界 | added |
 
 
 | suppress | bilibili_api/utils/geetest.py:76 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -631,9 +631,9 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | suppress | bilibili_api/_video_download.py:399 | reportPrivateUsage | design | VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏） | added |
 
-| suppress | bilibili_api/utils/_api.py:176 | reportPrivateLocalImportUsage | design | 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报） | added |
+| suppress | bilibili_api/utils/_api.py:176 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
-| suppress | bilibili_api/utils/_api.py:177 | reportPrivateLocalImportUsage | design | 同上：反爬层内部私有符号使用为设计边界 | added |
+| suppress | bilibili_api/utils/_api.py:177 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:340 | reportImplicitAbstractClass | design | 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类，补 ABC 改变 MRO 属破坏性变更 | added |
 
