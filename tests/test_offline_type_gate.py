@@ -65,6 +65,14 @@ RETIRED_RULES: frozenset[str] = frozenset(
         "reportImplicitStringConcatenation",
         "reportInvalidCast",
         "reportCallInDefaultInitializer",
+        # B5
+        "reportImplicitOverride",  # B5 全量补 @override 与 super().__init__() 后两单元实测归零
+        "reportMissingSuperCall",  # B5 补调 super().__init__()（限无运行时语义风险的既有覆写）
+        "reportSelfClsParameterName",  # B5 全量归一 self 首参命名后两单元实测归零
+        "reportPrivateUsage",  # B5 私有符号跨模块使用点逐一给出设计依据或改名后实测归零
+        "reportPrivateLocalImportUsage",  # B5 反爬层内私有导入给出「反爬集中管理」依据后实测归零
+        "reportUnsafeMultipleInheritance",  # B5 适配器异常层次 MRO 复核后实测归零（既有设计）
+        "reportImplicitAbstractClass",  # B5 适配器抽象基类补 ABC 声明后实测归零
     }
 )
 ACTIVE_RULES: frozenset[str] = (frozenset(RETAINED_RULES) | frozenset(TARGET_RULES)) - RETIRED_RULES
