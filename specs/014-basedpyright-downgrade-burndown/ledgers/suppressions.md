@@ -10,116 +10,346 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | kind | location | rules / 目标类型 | category | basis | origin |
 |---|---|---|---|---|---|
-| suppress | bilibili_api/bangumi.py:1371 | reportAttributeAccessIssue | design | Episode.set_aid 与父类属性赋值形态不一致：私有双实现经属性别名暴露，签名无法无损对齐 | legacy |
+| suppress | bilibili_api/bangumi.py:1067 | reportAttributeAccessIssue | design | Episode.set_aid 与父类属性赋值形态不一致：私有双实现经属性别名暴露，签名无法无损对齐 | legacy |
+
 | suppress | bilibili_api/bangumi.py:1372 | reportAttributeAccessIssue | design | Episode.set_bvid 同上（属性别名暴露私有双实现） | legacy |
-| suppress | bilibili_api/bangumi.py:1393 | reportIncompatibleMethodOverride | design | Episode 与 Video 的同步 / 异步签名无法无损对齐（父类同步、子类异步为历史设计） | legacy |
-| suppress | bilibili_api/bangumi.py:1406 | reportIncompatibleMethodOverride | design | 同上：get_aid 父类同步、子类异步 | legacy |
-| suppress | bilibili_api/bangumi.py:1593 | reportIncompatibleMethodOverride | design | 同上：get_danmakus 参数与返回形态差异 | legacy |
-| suppress | bilibili_api/bangumi.py:1615 | reportIncompatibleMethodOverride | design | 同上：get_history_danmaku_index 返回形态差异 | legacy |
-| suppress | bilibili_api/bangumi.py:1628 | reportIncompatibleMethodOverride | design | 同上：send_danmaku 返回形态差异 | legacy |
-| suppress | bilibili_api/bangumi.py:1641 | reportIncompatibleMethodOverride | design | 同上：recall_danmaku 返回形态差异 | legacy |
-| suppress | bilibili_api/bangumi.py:1746 | reportIncompatibleMethodOverride | design | 同上：get_ai_conclusion 参数形态差异 | legacy |
-| suppress | bilibili_api/login_v2.py:488 | reportArgumentType | design | PIL Image.save 对路径类型存根比运行时更严格（路径含中文时的既有运行形态） | legacy |
-| suppress | bilibili_api/_live_danmaku.py:795 | reportAttributeAccessIssue | design | Credential.dedeuserid 为可选属性，断线清理时对未登录凭据置 0 属既有容错形态 | legacy |
-| suppress | bilibili_api/_live_danmaku.py:815 | reportAttributeAccessIssue | design | 同上（重连路径的 dedeuserid 置 0） | legacy |
-| suppress | bilibili_api/_live_danmaku.py:894 | reportArgumentType | design | ws_send 的 data 形参存根为 bytes，心跳常量与文本消息的既有传参形态一致 | legacy |
-| suppress | bilibili_api/_live_danmaku.py:914 | reportArgumentType | design | 同上（弹幕发送路径） | legacy |
-| suppress | bilibili_api/tools/ivitools/player.py:586 | reportAttributeAccessIssue | design | 类外写入 InteractiveVariable 名称重整私有值槽，工具存根不可见（mimosa-ignore） | legacy |
+
+| suppress | bilibili_api/bangumi.py:1373 | reportIncompatibleMethodOverride | design | Episode 与 Video 的同步 / 异步签名无法无损对齐（父类同步、子类异步为历史设计） | legacy |
+
+| suppress | bilibili_api/bangumi.py:1394 | reportIncompatibleMethodOverride | design | 同上：get_aid 父类同步、子类异步 | legacy |
+
+| suppress | bilibili_api/bangumi.py:1407 | reportIncompatibleMethodOverride | design | 同上：get_danmakus 参数与返回形态差异 | legacy |
+
+| suppress | bilibili_api/bangumi.py:1594 | reportIncompatibleMethodOverride | design | 同上：get_history_danmaku_index 返回形态差异 | legacy |
+
+| suppress | bilibili_api/bangumi.py:1616 | reportIncompatibleMethodOverride | design | 同上：send_danmaku 返回形态差异 | legacy |
+
+| suppress | bilibili_api/bangumi.py:1629 | reportIncompatibleMethodOverride | design | 同上：recall_danmaku 返回形态差异 | legacy |
+
+| suppress | bilibili_api/bangumi.py:1642 | reportIncompatibleMethodOverride | design | 同上：get_ai_conclusion 参数形态差异 | legacy |
+
+| suppress | bilibili_api/login_v2.py:20 | reportArgumentType | design | PIL Image.save 对路径类型存根比运行时更严格（路径含中文时的既有运行形态） | legacy |
+
+| suppress | bilibili_api/_live_danmaku.py:612 | reportAttributeAccessIssue | design | Credential.dedeuserid 为可选属性，断线清理时对未登录凭据置 0 属既有容错形态 | legacy |
+
+| suppress | bilibili_api/_live_danmaku.py:794 | reportAttributeAccessIssue | design | 同上（重连路径的 dedeuserid 置 0） | legacy |
+
+| suppress | bilibili_api/_live_danmaku.py:814 | reportArgumentType | design | ws_send 的 data 形参存根为 bytes，心跳常量与文本消息的既有传参形态一致 | legacy |
+
+| suppress | bilibili_api/_live_danmaku.py:893 | reportArgumentType | design | 同上（弹幕发送路径） | legacy |
+
+| suppress | bilibili_api/tools/ivitools/player.py:288 | reportAttributeAccessIssue | design | 类外写入 InteractiveVariable 名称重整私有值槽，工具存根不可见（mimosa-ignore） | legacy |
+
 | suppress | bilibili_api/tools/ivitools/__main__.py:35 | reportUnusedImport | design | PyQt6 可用性探测导入（仅 try/except 判存在，不引用）；真修为 importlib 探测会改变运行时形态，属有意设计 | added |
+
 | suppress | bilibili_api/_pyinstaller/hook-bilibili_api.py:2 | reportMissingModuleSource | third-party | PyInstaller 为可选依赖且不引入开发环境，导入缺失为预期形态 | legacy |
+
 
 ## cast 收窄点（kind = cast）
 
 | kind | location | rules / 目标类型 | category | basis | origin |
 |---|---|---|---|---|---|
 | cast | bilibili_api/article.py:567 | Tag | narrow | 构造时内容包于 `<div>` 中，root 必存在 | legacy |
-| cast | bilibili_api/audio_uploader.py:561 | dict | narrow | 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/audio_uploader.py:590 | dict | narrow | JSON 对象收窄（同上） | legacy |
-| cast | bilibili_api/audio_uploader.py:718 | int | narrow | 端点 data 恒为歌曲 id（int），此处为唯一收窄点 | legacy |
-| cast | bilibili_api/audio_uploader.py:765 | str | narrow | 端点 data 恒为歌词上传后的回显 URL（str），此处为唯一收窄点 | legacy |
-| cast | bilibili_api/audio_uploader.py:800 | str | narrow | 端点 data 恒为封面 URL（str），此处为唯一收窄点 | legacy |
-| cast | bilibili_api/bangumi.py:1109 | dict | narrow | __fetch_raw() 保证 __up_info 为 dict；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/bangumi.py:1403 | str | narrow | __fetch_bangumi() 保证 __ep_bvid 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/bangumi.py:1416 | int | narrow | __fetch_bangumi() 保证 __ep_aid 已赋值（JSON int）；await 之后收窄失效，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/bangumi.py:1491 | Bangumi | narrow | __fetch_bangumi() 保证 self.bangumi 已构造；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/bangumi.py:1576 | bytes | narrow | byte=True 时 request() 按契约返回原始字节流，联合返回类型无法表达该模式约束，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/bangumi.py:1679 | dict | narrow | 声明与父类保持一致；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/audio_uploader.py:559 | dict | narrow | 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/audio_uploader.py:588 | dict | narrow | JSON 对象收窄（同上） | legacy |
+
+| cast | bilibili_api/audio_uploader.py:716 | int | narrow | 端点 data 恒为歌曲 id（int），此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/audio_uploader.py:763 | str | narrow | 端点 data 恒为歌词上传后的回显 URL（str），此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/audio_uploader.py:798 | str | narrow | 端点 data 恒为封面 URL（str），此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/bangumi.py:1110 | dict | narrow | __fetch_raw() 保证 __up_info 为 dict；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/bangumi.py:1404 | str | narrow | __fetch_bangumi() 保证 __ep_bvid 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/bangumi.py:1417 | int | narrow | __fetch_bangumi() 保证 __ep_aid 已赋值（JSON int）；await 之后收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/bangumi.py:1492 | Bangumi | narrow | __fetch_bangumi() 保证 self.bangumi 已构造；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/bangumi.py:1577 | bytes | narrow | byte=True 时 request() 按契约返回原始字节流，联合返回类型无法表达该模式约束，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/bangumi.py:1680 | dict | narrow | 声明与父类保持一致；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/cheese.py:193 | int | narrow | __fetch_meta() 保证 __aid 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/cheese.py:205 | int | narrow | __fetch_meta() 保证 __cid 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/cheese.py:217 | dict | narrow | __fetch_meta() 保证 __meta 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/cheese.py:229 | CheeseList | narrow | __fetch_meta() 保证 cheese 已构造；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/cheese.py:303 | bytes | narrow | byte=True 时 request() 按契约返回原始字节流，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/cheese.py:357 | int | narrow | to_seg 缺省时已由 meta 的 duration 整除赋值（int），None 分支上方已被兜底，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/cheese.py:371 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+
 | cast | bilibili_api/cheese.py:385 | dict | narrow | raw=True 时 request() 按契约返回完整 JSON 响应体（本端点恒为 JSON 对象），此处为唯一收窄点 | legacy |
-| cast | bilibili_api/cheese.py:544 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+
+| cast | bilibili_api/cheese.py:546 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+
 | cast | bilibili_api/clients/AioHTTPClient.py:211 | dict | narrow | files 场景下 data 契约上为表单字段字典（唯一收窄点） | legacy |
+
 | cast | bilibili_api/clients/HTTPXClient.py:284 | dict \| None | narrow | ABC 契约的 data 为 dict \| str \| bytes（httpx 运行时均支持，存根仅声明 Mapping），两处均为唯一收窄点 | legacy |
+
 | cast | bilibili_api/clients/HTTPXClient.py:285 | dict | narrow | files 已由 _open_request_files 转换为 requests 风格元组字典（同上） | legacy |
+
 | cast | bilibili_api/dynamic.py:84 | dict | narrow | name2uid 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict | legacy |
+
 | cast | bilibili_api/favorite_list.py:154 | int | narrow | 校验后 __media_id 必非 None，该事实无法经 raise_for_statement 向类型层传导 | legacy |
+
 | cast | bilibili_api/favorite_list.py:183 | int | narrow | 校验后 __media_id 必非 None，该事实无法经 raise_for_statement 向类型层传导 | legacy |
+
 | cast | bilibili_api/game.py:211 | list | narrow | opensearch 端点返回 JSON 数组，raw=True 契约收窄（唯一收窄点） | legacy |
-| cast | bilibili_api/game.py:226 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
-| cast | bilibili_api/garb.py:137 | int | narrow | get_info() 保证 __lottery_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/game.py:229 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+
+| cast | bilibili_api/garb.py:139 | int | narrow | get_info() 保证 __lottery_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/interactive_video.py:334 | int | narrow | 受限求值仅允许常量与算术/比较运算，互动变量赋值场景的结果恒为数值，此处为唯一收窄点（float 常量理论上可达，待复核） | legacy |
+
 | cast | bilibili_api/interactive_video.py:397 | dict | narrow | get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict | legacy |
+
 | cast | bilibili_api/interactive_video.py:581 | dict | narrow | get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict | legacy |
+
 | cast | bilibili_api/interactive_video.py:747 | dict | narrow | get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict | legacy |
+
 | cast | bilibili_api/interactive_video.py:1176 | node_info | narrow | 既有实现假定比较对象必为 node_info；保持该行为，仅收窄类型 | legacy |
-| cast | bilibili_api/live.py:226 | int | narrow | 属性收窄失效，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/login_v2.py:50 | dict | narrow | 统一的形状收窄点（spec 005 FR-004 的中心收窄，替代散落 cast；见所在函数 docstring） | legacy |
-| cast | bilibili_api/login_v2.py:447 | Credential | narrow | raise_for_statement 向类型层传导，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/login_v2.py:523 | dict | narrow | poll 的 data 字段恒为 JSON 对象（含 code / refresh_token 等），此处统一收窄为 dict | legacy |
-| cast | bilibili_api/login_v2.py:548 | dict | narrow | TV 轮询响应体恒为 JSON 对象（含 code 与 data.cookie_info），此处统一收窄为 dict | legacy |
+
+| cast | bilibili_api/live.py:223 | int | narrow | 属性收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/login_v2.py:52 | dict | narrow | 统一的形状收窄点（spec 005 FR-004 的中心收窄，替代散落 cast；见所在函数 docstring） | legacy |
+
+| cast | bilibili_api/login_v2.py:449 | Credential | narrow | raise_for_statement 向类型层传导，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/login_v2.py:526 | dict | narrow | poll 的 data 字段恒为 JSON 对象（含 code / refresh_token 等），此处统一收窄为 dict | legacy |
+
+| cast | bilibili_api/login_v2.py:551 | dict | narrow | TV 轮询响应体恒为 JSON 对象（含 code 与 data.cookie_info），此处统一收窄为 dict | legacy |
+
 | cast | bilibili_api/search.py:274 | dict | narrow | raw=True 契约收窄：该模式返回完整 JSON 对象而非提取 data 字段（唯一收窄点） | legacy |
-| cast | bilibili_api/session.py:400 | Picture | narrow | raise_for_statement 校验后 content 必为 Picture，该事实无法向类型层传导，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/utils/geetest.py:179 | GeetestType | narrow | test_generated() 为真即 test_type 已赋值，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/utils/geetest.py:306 | str | narrow | 服务启动后 url 必已赋值；thread 属性收窄经布尔判定成立，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/session.py:405 | Picture | narrow | raise_for_statement 校验后 content 必为 Picture，该事实无法向类型层传导，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/utils/geetest.py:180 | GeetestType | narrow | test_generated() 为真即 test_type 已赋值，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/utils/geetest.py:307 | str | narrow | 服务启动后 url 必已赋值；thread 属性收窄经布尔判定成立，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/utils/initial_state.py:87 | bytes | narrow | byte=True 契约收窄：该模式返回原始字节流（唯一收窄点） | legacy |
+
 | cast | bilibili_api/utils/parse_link.py:479 | dict | narrow | get_list_raw 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict | legacy |
+
 | cast | bilibili_api/utils/upos.py:279 | dict | narrow | upos 提交接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/utils/_anti_spider.py:103 | dict | narrow | spi 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/utils/_anti_spider.py:434 | dict | narrow | 激活接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/utils/_anti_spider.py:518 | dict | narrow | bili_ticket 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/utils/_api.py:181 | dict[str, BiliAPIFile] | narrow | 占位清空：仅保留键，真实文件字典经 update_files 恢复 | legacy |
-| cast | bilibili_api/utils/_api.py:470 | dict | narrow | result() 按"声明返回 dict 的端点契约"收窄（research.md R2 备选项 ③ 单独评估的既定结论） | legacy |
-| cast | bilibili_api/utils/_api.py:492 | list | narrow | 按"声明返回 list 的端点契约"收窄，保持零运行时变更 | legacy |
+
+| cast | bilibili_api/utils/_api.py:473 | dict | narrow | result() 按"声明返回 dict 的端点契约"收窄（research.md R2 备选项 ③ 单独评估的既定结论） | legacy |
+
+| cast | bilibili_api/utils/_api.py:495 | list | narrow | 按"声明返回 list 的端点契约"收窄，保持零运行时变更 | legacy |
+
 | cast | bilibili_api/utils/_credential.py:392 | dict | narrow | 刷新接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/utils/_wbi.py:149 | dict | narrow | nav 接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:173 | Awaitable[str] | narrow | 子类（如 Episode）会以 async 覆写同名方法；同步声明下协程分支需显式收窄 | legacy |
+
 | cast | bilibili_api/video.py:180 | Awaitable[int] | narrow | 子类（如 Episode）会以 async 覆写同名方法；同步声明下协程分支需显式收窄 | legacy |
+
 | cast | bilibili_api/video.py:228 | str | narrow | 番剧信息的 redirect_url 恒为跳转链接字符串，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:483 | bool | narrow | 端点 data 恒为 bool（是否已点赞），联合返回类型无法表达端点形状契约，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:614 | bytes | narrow | byte=True 时 request() 按契约返回原始字节流，联合返回类型无法表达该模式约束，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:682 | int | narrow | to_seg 未命中时为 None：cid 取自 __get_cid_by_index，与 pages 中的 cid 必匹配，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:696 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+
 | cast | bilibili_api/video.py:723 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+
 | cast | bilibili_api/video.py:899 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+
 | cast | bilibili_api/video.py:957 | int | narrow | cid 与 page_index 至少提供其一为调用约束；get_cid 需要必填 int，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:1068 | int | narrow | 端点 data 恒为 int（分享后的分享总数），此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:1196 | dict | narrow | 声明 dict；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video.py:1380 | dict | narrow | raw=True 时 request() 按契约返回完整 JSON 响应体（本端点恒为 JSON 对象），此处为唯一收窄点 | legacy |
-| cast | bilibili_api/video.py:1436 | dict | narrow | raw=True 时 request() 按契约返回完整 JSON 响应体（本端点恒为 JSON 对象），此处为唯一收窄点 | legacy |
-| cast | bilibili_api/video.py:1465 | dict | narrow | raw=True 契约收窄（同上） | legacy |
+
+| cast | bilibili_api/video.py:1440 | dict | narrow | raw=True 时 request() 按契约返回完整 JSON 响应体（本端点恒为 JSON 对象），此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/video.py:1469 | dict | narrow | raw=True 契约收窄（同上） | legacy |
+
 | cast | bilibili_api/video_tag.py:53 | int | narrow | get_tag_info() 保证 __tag_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video_tag.py:65 | str | narrow | get_tag_info() 保证 __tag_name 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/video_uploader.py:100 | dict | narrow | 全部线路测速失败时 fastest_line 维持既有 None 返回形态，声明沿用 dict | legacy |
-| cast | bilibili_api/video_uploader.py:657 | int | narrow | __init__ 已将 datetime 归一为 int 时间戳，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/video_uploader.py:741 | str | narrow | cover 参数为 str \| Picture：Picture 分支已由 isinstance 排除，剩余分支恒为 str | legacy |
-| cast | bilibili_api/video_uploader.py:758 | dict | narrow | _preupload 仅在 start() 之后执行，self.line 已被 _choose_line 返回值覆盖为 dict，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/video_uploader.py:788 | dict | narrow | 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/video_uploader.py:820 | dict | narrow | JSON 对象收窄（同上） | legacy |
-| cast | bilibili_api/video_uploader.py:1089 | dict | narrow | 上传目标 URL；self.line 已被 start() 中的 _choose_line 返回值覆盖为 dict（唯一收窄点） | legacy |
-| cast | bilibili_api/video_uploader.py:1180 | dict | narrow | self.line 已被 start() 中的 _choose_line 返回值覆盖为 dict（唯一收窄点） | legacy |
-| cast | bilibili_api/video_uploader.py:1204 | dict | narrow | JSON 对象收窄（同上） | legacy |
-| cast | bilibili_api/watchroom.py:162 | int | narrow | __fetch_meta() 保证 __season_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
-| cast | bilibili_api/watchroom.py:174 | int | narrow | __fetch_meta() 保证 __episode_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/video_uploader.py:652 | int | narrow | __init__ 已将 datetime 归一为 int 时间戳，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/video_uploader.py:736 | str | narrow | cover 参数为 str \| Picture：Picture 分支已由 isinstance 排除，剩余分支恒为 str | legacy |
+
+| cast | bilibili_api/video_uploader.py:753 | dict | narrow | _preupload 仅在 start() 之后执行，self.line 已被 _choose_line 返回值覆盖为 dict，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/video_uploader.py:783 | dict | narrow | 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/video_uploader.py:815 | dict | narrow | JSON 对象收窄（同上） | legacy |
+
+| cast | bilibili_api/video_uploader.py:1084 | dict | narrow | 上传目标 URL；self.line 已被 start() 中的 _choose_line 返回值覆盖为 dict（唯一收窄点） | legacy |
+
+| cast | bilibili_api/video_uploader.py:1177 | dict | narrow | self.line 已被 start() 中的 _choose_line 返回值覆盖为 dict（唯一收窄点） | legacy |
+
+| cast | bilibili_api/video_uploader.py:1201 | dict | narrow | JSON 对象收窄（同上） | legacy |
+
+| cast | bilibili_api/watchroom.py:164 | int | narrow | __fetch_meta() 保证 __season_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
+| cast | bilibili_api/watchroom.py:176 | int | narrow | __fetch_meta() 保证 __episode_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+
 | cast | bilibili_api/_video_download.py:451 | list[VideoQuality] | narrow | detect_all 推断返回不含 None 的窄列表；list 不变，显式对齐本方法声明的宽类型 | legacy |
+
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:307 | Event | narrow | 派发到本适配器的事件恒为自有 Event 子类（adapter 内部构造），reply 逻辑仅在其上可用 | legacy |
+
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1728 | Any | narrow | 待复核：betterproto to_dict 的 casing 形参与本地 Casing 枚举为不同类型对象，值语义兼容，恒等传递；cast(Any) 违反约定，由 T045 复核消除 | legacy |
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:433 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导 | legacy |
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:476 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导 | legacy |
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:480 | Any | narrow | 待复核：getattr 结果按调用形态恒为流式请求工厂；cast(Any) 为存量消音，由 T012 消除 | legacy |
+
+| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:433 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
+| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:476 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:552 | Callable[[], Awaitable[None]] | narrow | handle.chunks 为异步生成器，getattr 取得的 aclose 恒为该形态，此处为唯一收窄点 | legacy |
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:586 | WebSocketClientMixin | narrow | ensure_websocket_support 已运行时校验 __driver 实现 WebSocketClientMixin，该事实无法向类型层传导 | legacy |
+| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:589 | WebSocketClientMixin | narrow | ensure_websocket_support 已运行时校验 __driver 实现 WebSocketClientMixin，该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
+
+
+
+
+| suppress | bilibili_api/utils/_third_party_wrappers.py:9 | reportMissingTypeStubs | third-party | brotli 无 py.typed 且 PyPI 无存根包（research.md R5）；共享最小包装模块统一承接 | added |
+
+| suppress | bilibili_api/login_v2.py:490 | reportMissingTypeStubs | third-party | qrcode_terminal 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点就地最小包装 | added |
+
+| suppress | bilibili_api/session.py:18 | reportMissingTypeStubs | third-party | apscheduler 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点 AsyncIOScheduler 直接注解 | added |
+
+| suppress | bilibili_api/_live_danmaku.py:913 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/_video_monitor.py:148 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/_video_monitor.py:156 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/_video_monitor.py:161 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/_video_monitor.py:162 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/audio_uploader.py:595 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/audio_uploader.py:728 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/bangumi.py:1747 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/interactive_video.py:1169 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/interactive_video.py:1170 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/interactive_video.py:1171 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/interactive_video.py:1172 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:285 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:286 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:287 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:288 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:289 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:290 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:291 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:292 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/session.py:527 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:303 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:304 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:307 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:309 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:310 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:313 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:318 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:321 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:324 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:327 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:336 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:339 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:345 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:348 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:351 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:355 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:358 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:377 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:378 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:379 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:380 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:381 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:382 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:385 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:386 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:387 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:389 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:390 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/utils/_api.py:176 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/utils/_api.py:177 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/utils/geetest.py:110 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/utils/geetest.py:119 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/video.py:135 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/video.py:136 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/video_uploader.py:563 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/video_uploader.py:631 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+
+| suppress | bilibili_api/tools/ivitools/player.py:589 | reportUninitializedInstanceVariable | design | Qt GUI 生命周期：播放进度由进度回调延迟赋值，类层声明仅为类型提示 | added |
+
+| cast | bilibili_api/game.py:213 | object | narrow | 不重叠联合（request() 诚实联合类型）的 object 中转收窄，contracts/annotation-conventions.md 第 3 节写法（B1 随 reportInvalidCast 清零加入） | added |
+| cast | bilibili_api/session.py:573 | dict[Any, Event] | narrow | 撤回事件的 content 携带被撤回消息 msg_key（int / str 不定），与 str 键字典的既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变） | added |

@@ -237,3 +237,20 @@
   还原后恢复全绿。该规则已入守卫探针集（9 + 1 = 10 条已退役规则探针
   base / adapter 双单元报出）。
 - 门禁：`uv run python scripts/lint.py` 全绿（exit 0）；离线测试全绿。
+
+## B3（声明补全，2026-12-05）
+
+### MeasurementRecord（B3 前测 / 后测）
+
+- batch: B3 | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前测：目标规则合计 **1,483**；本批 5 条规则名下 391 条
+  （reportUnannotatedClassAttribute 235、reportUninitializedInstanceVariable 59、
+  reportMissingParameterType 93、reportMissingTypeStubs 4、reportUntypedFunctionDecorator 9——
+  后者经 B2 的 Callable 参数化已提前归零，本批确认后按"就早不就晚"退役）。
+- 后测：目标规则合计 **1,190**；本批 5 条规则两个检查单元均为 **0**；非目标
+  error 级诊断 0。
+- 兼容性（S3）：doc_gen 再生零漂移；签名快照差集为空（参数注解不在快照口径内）。
+- 随批缺陷：VoteChoices.remove_choice 误用 list.remove（见 dispositions.md B3 行），
+  回归用例随附；`uv run pytest -m "not integration"` 542 passed。
+- 台账核对：源码 78 处规则级忽略 / 92 处 cast 与账本逐行一致（含 B1 消除的
+  cast(Any) 行移除与 B2 宽化收窄点补记）。

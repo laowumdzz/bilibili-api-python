@@ -14,3 +14,4 @@
 | reportRedeclaration | live.py:138、utils/_api.py:316、video_uploader.py:306 | redundant | 分支内重复注解改为声明一次；类级裸注解与 __init__ 注解重复者删除（refactor(types) B1 提交）；同名遮蔽均未丢失信息 | 无 | B1 |
 | reportCallInDefaultInitializer | session.py:66、utils/danmaku.py:67 | defect | 行为修复（fix 提交）+ 回归用例 tests/test_offline_default_eval_time.py：默认值改为 None 哨兵并在调用时求值 | 行为修复：缺省调用从"导入时刻的同一时间戳"恢复为按次取当前时间；签名默认值表示 int → None（快照差集已登记） | B1 |
 | reportUnusedImport | tools/ivitools/__main__.py:35 | design | 入账（suppressions.md 对应行）：PyQt6 可用性探测导入属有意设计 | 无 | B1 |
+| n/a（随批暴露） | bilibili_api/vote.py:60 | defect | 行为修复（B3 refactor(types) 同批独立说明；回归用例 tests/test_offline_vote_choices.py）：remove_choice(index) 误用 list.remove(value)，运行时必抛 ValueError，修正为 del choices[index] | 行为修复：按索引移除从"必抛异常"恢复为按 docstring 语义工作 | B3 |
