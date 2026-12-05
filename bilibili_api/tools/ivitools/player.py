@@ -9,8 +9,8 @@ import sys
 import time
 import zipfile
 
-# PyQt6 为可选依赖（仅内置播放器使用），未安装时不影响库本体，故抑制导入缺失检查
-from PyQt6 import (  # pyright: ignore[reportMissingImports]
+# PyQt6 为可选依赖（仅内置播放器使用）；类型信息已随开发依赖就位（特性 014 research.md R4）
+from PyQt6 import (
     QtCore,
     QtGui,
     QtMultimedia,
@@ -255,7 +255,7 @@ class Button:
 
 
 class ButtonLabel(QtWidgets.QLabel):
-    def __init__(self, parent: QtWidgets.QWidget = None):
+    def __init__(self, parent: QtWidgets.QWidget | None = None):
         super().__init__(parent=parent)
         self.setObjectName(str(time.time()))
 
@@ -573,7 +573,10 @@ class MPlayer:
         self.win.timerEvent = timerEvent
 
         # Click & Jump
-        def mouseReleaseEvent(event: QtGui.QMouseEvent):
+        # PyQt6 存根的鼠标事件签名允许 None（Qt 实际不会传入），对齐存根契约并就地收窄
+        def mouseReleaseEvent(event: QtGui.QMouseEvent | None):
+            if event is None:
+                return
             pos = event.position()
             pos = [pos.x(), pos.y()]
             for var in self.variables:

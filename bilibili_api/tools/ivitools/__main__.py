@@ -31,7 +31,7 @@ def run_args(command: str, args: list[str]):
     elif command == "play":
         try:
             # PyQt6 为可选依赖（仅内置播放器使用），缺失时经 ImportError 降级提示
-            import PyQt6  # pyright: ignore[reportMissingImports]
+            import PyQt6
         except ImportError:
             warnings.warn(
                 "IVITools Built-in Player require PyQt6 but IVITools can't find it. \nYou can install it by `pip3 install PyQt6`. ",
