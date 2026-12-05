@@ -86,7 +86,7 @@ def ensure_websocket_support(driver: object) -> None:
     if not isinstance(driver, WebSocketClientMixin):
         raise ArgsException(
             f"当前驱动 {driver_name(driver)} 不支持 WebSocket，弹幕连接无法建立。"
-            "请改用同时实现 HTTP 与 WebSocket 的驱动（如 nonebot2 的 aiohttp 驱动）。"
+            + "请改用同时实现 HTTP 与 WebSocket 的驱动（如 nonebot2 的 aiohttp 驱动）。"
         )
 
 
@@ -430,7 +430,7 @@ class NoneBotClient(BiliAPIClient):
             proxy=proxy if proxy is not None else self.__proxy,
         )
         # 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导
-        http = cast(HTTPClientMixin, self.__driver)
+        http = cast(HTTPClientMixin, cast(object, self.__driver))
         try:
             response: Response = await http.request(request)
         except Exception as e:
@@ -473,11 +473,11 @@ class NoneBotClient(BiliAPIClient):
             proxy=self.__proxy,
         )
         # 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导
-        http = cast(HTTPClientMixin, self.__driver)
+        http = cast(HTTPClientMixin, cast(object, self.__driver))
         stream_factory = getattr(http, "stream_request", None)
         if stream_factory is not None:
-            # getattr 结果按调用形态恒为流式请求工厂；Any 收窄为存量消音，待 T012 消除
-            generator: AsyncGenerator[Response, None] = cast(Any, stream_factory)(request, chunk_size=self.__chunk_size)
+            # getattr 结果按调用形态恒为流式请求工厂（Any），直接调用并以声明类型承接
+            generator: AsyncGenerator[Response, None] = stream_factory(request, chunk_size=self.__chunk_size)
             try:
                 first = await anext(generator)
             except Exception as e:
@@ -583,7 +583,9 @@ class NoneBotClient(BiliAPIClient):
         stack = AsyncExitStack()
         try:
             # ensure_websocket_support 已运行时校验 __driver 实现 WebSocketClientMixin，该事实无法向类型层传导
-            websocket = await stack.enter_async_context(cast(WebSocketClientMixin, self.__driver).websocket(request))
+            websocket = await stack.enter_async_context(
+                cast(WebSocketClientMixin, cast(object, self.__driver)).websocket(request)
+            )
         except BaseException:
             await stack.aclose()
             raise

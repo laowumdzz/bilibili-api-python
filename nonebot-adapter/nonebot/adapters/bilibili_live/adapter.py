@@ -129,7 +129,7 @@ class Adapter(BaseAdapter):
             log(
                 "WARNING",
                 f"配置声明了 {declared_rooms} 个房间，去重后为 "
-                f"{len(self._scheduler.subscriptions)} 个（同一房间被多次声明，已合并）",
+                + f"{len(self._scheduler.subscriptions)} 个（同一房间被多次声明，已合并）",
             )
         await self._normalize_rooms(config)
         await self._scheduler.startup()
@@ -211,7 +211,7 @@ class Adapter(BaseAdapter):
                 log(
                     "WARNING",
                     f"房间 {subscription.room_display_id} 与 {existing.room_display_id} "
-                    f"归一后同为 {real_id}，已去重（保留先声明者）",
+                    + f"归一后同为 {real_id}，已去重（保留先声明者）",
                 )
                 subscription.state = RoomState.CLOSED
                 self._scheduler.subscriptions.pop(subscription.room_display_id, None)

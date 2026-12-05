@@ -58,8 +58,8 @@ async def build_pool_from_store(store: BaseCredentialStoreManager, config: NoneB
     if missing:
         raise ArgsException(
             f"配置引用的 uid 不在凭据存储中：{missing}。"
-            "请先用 SQLiteCredentialStoreManager.add_credential() 写入账号，"
-            "再在 BILIBILI_LIVE_BOTS 中以 uid 引用（见 README 迁移步骤）。"
+            + "请先用 SQLiteCredentialStoreManager.add_credential() 写入账号，"
+            + "再在 BILIBILI_LIVE_BOTS 中以 uid 引用（见 README 迁移步骤）。"
         )
     credentials: dict[int, Credential] = {}
     for uid in all_uids:

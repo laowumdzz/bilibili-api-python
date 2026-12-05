@@ -178,15 +178,15 @@ class NoneBotLiveConfig(BaseModel):
         if self.poll_interval < self.min_poll_interval:
             raise ValueError(
                 f"poll_interval 实际取值 {self.poll_interval}，小于 min_poll_interval "
-                f"实际取值 {self.min_poll_interval}；允许范围：poll_interval ≥ min_poll_interval"
+                + f"实际取值 {self.min_poll_interval}；允许范围：poll_interval ≥ min_poll_interval"
             )
         if self.max_rooms < 1:
             raise ValueError(f"max_rooms 实际取值 {self.max_rooms}；允许范围：max_rooms ≥ 1")
         if self.max_concurrent_connects < 1 or self.max_concurrent_connects > self.max_rooms:
             raise ValueError(
                 f"max_concurrent_connects 实际取值 {self.max_concurrent_connects}，"
-                f"max_rooms 实际取值 {self.max_rooms}；"
-                "允许范围：1 ≤ max_concurrent_connects ≤ max_rooms"
+                + f"max_rooms 实际取值 {self.max_rooms}；"
+                + "允许范围：1 ≤ max_concurrent_connects ≤ max_rooms"
             )
         return self
 
@@ -229,7 +229,7 @@ class NoneBotLiveConfig(BaseModel):
         if room_count > self.max_rooms:
             raise ArgsException(
                 f"房间数量超出上限：实际 {room_count} 个，上限 max_rooms={self.max_rooms}，"
-                f"超出 {room_count - self.max_rooms} 个。请减少 room_ids 或提高 max_rooms。"
+                + f"超出 {room_count - self.max_rooms} 个。请减少 room_ids 或提高 max_rooms。"
             )
 
 

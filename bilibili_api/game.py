@@ -207,13 +207,16 @@ async def game_name2id(game_name: str) -> str:
         str: 游戏编码
     """
     try:
-        # opensearch 端点返回 JSON 数组，raw=True 契约收窄（唯一收窄点）
+        # opensearch 端点返回 JSON 数组，raw=True 契约收窄（唯一收窄点；先转 object 以通过不重叠校验）
         search_result = cast(
             list,
-            await Api(
-                url=f"https://wiki.biligame.com/wiki/api.php?action=opensearch&format=json&formatversion=2&search={game_name}&namespace=0&limit=10",
-                method="GET",
-            ).request(raw=True),
+            cast(
+                object,
+                await Api(
+                    url=f"https://wiki.biligame.com/wiki/api.php?action=opensearch&format=json&formatversion=2&search={game_name}&namespace=0&limit=10",
+                    method="GET",
+                ).request(raw=True),
+            ),
         )
         wiki_page_title = search_result[3][0].removeprefix("https://wiki.biligame.com/wiki/")
     except IndexError as e:

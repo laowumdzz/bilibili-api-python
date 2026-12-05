@@ -303,7 +303,7 @@ class ConnectionScheduler:
         log(
             "WARNING",
             f"房间 {subscription.room_display_id} 失败（{failure.value}，"
-            f"账号 {redact_credential(uid)}）：{type(error).__name__}",
+            + f"账号 {redact_credential(uid)}）：{type(error).__name__}",
         )
         if failure in (FailureClass.CREDENTIAL, FailureClass.UNREFRESHABLE) and uid is not None:
             if failure is FailureClass.UNREFRESHABLE:
@@ -493,7 +493,7 @@ class ConnectionScheduler:
         log(
             "WARNING",
             f"账号 {redact_credential(dead_uid)} 不可用，{len(affected)} 个房间切换到 "
-            f"{redact_credential(next_slot.uid)}",
+            + f"{redact_credential(next_slot.uid)}",
         )
         for subscription in affected:
             await self.disconnect(subscription)

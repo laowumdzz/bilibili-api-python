@@ -113,12 +113,12 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
             if db_path is not None and self._normalize_path(db_path) != self._configured_db_path:
                 raise ArgsException(
                     f"凭据存储管理器为单例，已配置数据库路径 {self._configured_db_path}，"
-                    f"不接受冲突路径 {self._normalize_path(db_path)}"
+                    + f"不接受冲突路径 {self._normalize_path(db_path)}"
                 )
             if key_path is not None and self._normalize_path(key_path) != self._configured_key_path:
                 raise ArgsException(
                     f"凭据存储管理器为单例，已配置密钥路径 {self._configured_key_path}，"
-                    f"不接受冲突路径 {self._normalize_path(key_path)}"
+                    + f"不接受冲突路径 {self._normalize_path(key_path)}"
                 )
 
     @property
@@ -346,7 +346,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         if schema_version != _SCHEMA_VERSION:
             raise CredentialStoreVersionMismatchException(
                 f"凭据存储 schema 版本不匹配（{self.db_path}）：库版本 {schema_version or '缺失'}，"
-                f"当前程序支持版本 {_SCHEMA_VERSION}；请使用匹配版本的程序处理该库文件。"
+                + f"当前程序支持版本 {_SCHEMA_VERSION}；请使用匹配版本的程序处理该库文件。"
             )
 
     def _ensure_same_loop(self) -> None:
@@ -374,9 +374,9 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         await connection.execute("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         await connection.execute(
             "CREATE TABLE IF NOT EXISTS credential("
-            "uid INTEGER PRIMARY KEY, "
-            "order_seq INTEGER NOT NULL UNIQUE, "
-            "data_enc BLOB NOT NULL)"
+            + "uid INTEGER PRIMARY KEY, "
+            + "order_seq INTEGER NOT NULL UNIQUE, "
+            + "data_enc BLOB NOT NULL)"
         )
         cursor = await connection.execute("SELECT value FROM meta WHERE key = 'store_format'")
         row = await cursor.fetchone()

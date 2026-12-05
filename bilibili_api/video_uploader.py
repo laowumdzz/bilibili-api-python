@@ -303,8 +303,6 @@ class VideoPorderMeta:
     brand_name: str | None = None
     show_types: list[VideoPorderShowType] = []
 
-    __info: dict
-
     def __init__(
         self,
         porden_type: VideoPorderType = VideoPorderType.FIREWORK,

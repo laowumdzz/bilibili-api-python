@@ -134,10 +134,7 @@ class LiveRoom:
         """
         self.room_display_id = room_display_id
 
-        if credential is None:
-            self.credential: Credential = Credential()
-        else:
-            self.credential: Credential = credential
+        self.credential: Credential = Credential() if credential is None else credential
 
         self.__ruid = None
         self.__real_id = None

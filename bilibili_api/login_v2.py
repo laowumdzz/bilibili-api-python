@@ -10,7 +10,7 @@ import json
 import os
 import tempfile
 import time
-from typing import Union, cast
+from typing import cast
 
 from Cryptodome.Cipher import PKCS1_v1_5
 from Cryptodome.PublicKey import RSA
@@ -50,7 +50,7 @@ def _json_object(resp: BiliAPIResponse) -> dict:
     return cast(dict, resp.json())
 
 
-async def login_with_password(username: str, password: str, geetest: Geetest) -> Union[Credential, "LoginCheck"]:
+async def login_with_password(username: str, password: str, geetest: Geetest) -> "Credential | LoginCheck":
     """
     密码登录。
 
@@ -308,7 +308,7 @@ async def send_sms(phonenumber: PhoneNumber, geetest: Geetest) -> str:
         raise LoginError(return_data["message"])
 
 
-async def login_with_sms(phonenumber: PhoneNumber, code: str, captcha_id: str) -> Union[Credential, "LoginCheck"]:
+async def login_with_sms(phonenumber: PhoneNumber, code: str, captcha_id: str) -> "Credential | LoginCheck":
     """
     验证码登录
 

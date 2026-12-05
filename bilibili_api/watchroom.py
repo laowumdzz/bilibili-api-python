@@ -8,7 +8,7 @@ bilibili_api.watchroom
 
 from enum import Enum
 import time
-from typing import Union, cast
+from typing import cast
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api
@@ -84,7 +84,7 @@ class Message:
             else:
                 self.msg_list.append(msg)
 
-    def __add__(self, msg: Union[MessageSegment, "Message"]):
+    def __add__(self, msg: "MessageSegment | Message"):
         if isinstance(msg, MessageSegment):
             return Message(*self.msg_list, msg)
         elif isinstance(msg, Message):

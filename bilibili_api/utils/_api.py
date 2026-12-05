@@ -308,15 +308,16 @@ class Api:
         if content_length and int(content_length) == 0:
             return None
         # 提取 json（直接解析原始 bytes，省去先全量解码为 str 的中间串）
+        resp_data: dict
         if "callback" in self.params:
             # JSONP 请求
             jsonp_match = _JSONP_RE.match(resp.raw)
             if jsonp_match is None:
                 raise NetworkException(resp.code, "JSONP 响应解析失败")
-            resp_data: dict = json.loads(jsonp_match.group(1))
+            resp_data = json.loads(jsonp_match.group(1))
         else:
             # JSON
-            resp_data: dict = json.loads(resp.raw)
+            resp_data = json.loads(resp.raw)
         if raw:
             return resp_data
         # 检查状态
@@ -467,7 +468,7 @@ class Api:
         # 透传 None，与既有 request() 行为一致。收窄用 cast 而非 isinstance 抛错，
         # 保持零运行时变更；若未来端点普查证实可升级为显式异常，须按行为变更
         # 单独评估（research.md R2 备选项 ③）。
-        return cast(dict, result)
+        return cast(dict, cast(object, result))
 
     async def result_list(self) -> list:
         """
@@ -489,7 +490,7 @@ class Api:
             return result
         # 中心收窄点（全局唯一批量豁口，research.md R2）：与 result_dict 同理，
         # 按"声明返回 list 的端点契约"收窄，保持零运行时变更
-        return cast(list, result)
+        return cast(list, cast(object, result))
 
     @property
     async def result(self) -> int | str | dict | bytes | None:
