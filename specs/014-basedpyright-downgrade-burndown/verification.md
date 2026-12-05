@@ -517,3 +517,92 @@
   0 notes**（enableTypeIgnoreComments = false）；ruff 全绿；
   `uv run pytest -m "not integration"` 545 passed；docs 无漂移；打包
   边界校验通过。
+
+## B8（终态核对与治理文档，2026-12-06）
+
+### T067 / T068 / T070 治理文档同步
+
+- 保留条目注释刷新：根与适配器配置的 `reportAny`（7,932 = base 7,333 +
+  adapter 599）、`reportExplicitAny`（964 = base 866 + adapter 98）、
+  `reportImportCycles`（15）三行行尾注释载明终态实测计数与理由；两处
+  配置节分组注释改述为终态（34 条目标规则退役史 + 封闭枚举只减不增 +
+  检查器升级复核要求）。
+- AGENTS.md：常驻命令登记 `scripts/type_gate_audit.py`（含检查器升级
+  重跑要求）；「编码规范」类型检查条目改述终态（仅余 3 条明示例外、
+  行级忽略总开关已关闭、注记唯一形态 `# pyright: ignore[规则, …]` +
+  理由并入账）；零容忍语义不变。
+- CHANGELOGS/UNRELEASED.md：新增特性 014 条目（降档表 37 → 3、34 条
+  规则恢复默认、13,240 条被压制诊断清零、配套脚本与守卫用例、账本
+  终态、忽略注记收编与总开关关闭、批内行为修复清单引用独立提交、
+  运行时行为与 BILIBILI_API_VERSION 不变）。
+- T069（维护者任务）：修订文案与版本定级建议（PATCH）已留档本文件
+  「T069 宪章修订文案建议」节；按宪章开发工作流由维护者直接提交 `dev`，
+  不在本功能分支序列内。
+
+### T071 终态核对表
+
+配置不变式（contracts/type-gate-config.md）：
+
+- [x] 两处 `[tool.basedpyright]` 降档条目逐条一致，恰为 3 条保留例外
+  （reportAny / reportExplicitAny / reportImportCycles）；
+- [x] 受检范围与排除项不变（include 两单元各自源码根；B7 新增的
+  danmaku2ass.py exclude 为有效范围等价化，见 B7 节）；
+- [x] 无文件级严格度注释（受检源码无 `# pyright: strict` 等注释）；
+- [x] 无基线文件（`git status --short` 仅有本批治理文档改动与不入库的
+  registry 嵌套仓库）；
+- [x] 检查器版本仍为 basedpyright==1.40.2（uv dev 组精确固定）；
+- [x] `enableTypeIgnoreComments = false`（两处一致）。
+
+终态断言：
+
+- [x] `uv run python scripts/type_gate_audit.py`：34 条目标规则两个
+  检查单元均为 **0**；非目标 error 级诊断 **0**；3 条保留规则终态计数
+  单列（reportAny 7,932 / reportExplicitAny 964 / reportImportCycles 15）；
+- [x] 两个检查单元 `uv run basedpyright` 均 **0 error / 0 warning /
+  0 notes**；
+- [x] `tests/test_offline_type_gate.py` 的"尚未退役规则集合"（ACTIVE_RULES）
+  恰为 3 条保留规则（配置守卫通过，7 passed）；
+- [x] `grep -rnE "#\s*type:\s*ignore" bilibili_api nonebot-adapter/nonebot`
+  命中 **0**；
+- [x] 审计可选口径（--unmasked，关闭行级忽略总开关）与常规口径逐规则
+  差值 **0**（两口径合计一致：目标 0 / 保留 8,911）；
+- [x] 账本与源码一致：`# pyright: ignore` 源码 225 处 = suppress 行 225，
+  `cast(` 源码按行去重 109 处 = cast 行 109（集合严格相等）；
+- [x] 运行时安装集合较启动基线无新增包（`uv lock` 解析 77 包、
+  `uv lock --check` 通过、uv.lock 与已提交版本无差异；唯一声明变化为
+  `typing-extensions` 由传递依赖转为直接依赖，安装集合不变）。
+
+### T072 终态耗时（记录性指标）
+
+| 指标 | B0（2026-12-05） | B8 终态（2026-12-06） |
+|---|---|---|
+| `time uv run python scripts/lint.py` 总耗时 | 36.1s | 36.7s |
+| 审计 base 单元 timeInSec | 5.7s | 8.5s |
+| 审计 adapter 单元 timeInSec | 2.7s | 3.6s |
+
+说明：lint 总耗时基本持平（+0.6s）；审计两单元耗时的上升与诊断总数
+下降并不矛盾——B0 时大量代码经 Any / 裸注记短路了类型推导，检查器
+跳过了相应分析；终态全量代码真实参与推导（含 betterproto / bs4 边界
+的局部展开），单次分析工作量增加属预期（记录性指标，非硬门槛）。
+
+### T073 quickstart 场景 2–7 执行情况
+
+- 场景 2（批次验收循环）：B1–B7 每批次的四步循环（审计测量 → 修复 /
+  处置 → 成对退役 + 负向抽测 → 记账）均已在各批次节执行并留痕；
+- 场景 3（终态验证）：五条命令全部按预期（见 T071 终态核对表）；
+- 场景 4（负向抽测）：B0–B7 每批次各覆盖本批退役规则至少一条，base /
+  adapter 双单元跨批次累计全覆盖（各批次节有记录）；B7 的规则级裸注记
+  探针（upos.py 注入 → lint 非零 → 还原）见 B7 节；
+- 场景 5（签名快照）：批次间快照 b0–b5 已留存于仓库外临时文件
+  （工具不入库），差异均已逐条登记（B1 缺省值 None 哨兵、B5
+  Picture.to_biliapifile 新增公开别名，各对应独立评审过的提交）；
+- 场景 6（B7 专项）：收编前逐行实测 / 收编后规则集合 ⊆ 清单 / 关开关
+  后两单元 0-0 / 探针报出，四步均已在 B7 节留痕；
+- 场景 7（耗时记录）：见 T072 表；
+- `uv run pytest -m "not integration"`：**545 passed**（B0 基线 531 + 7
+  守卫用例 + 7 个批内回归用例；跳过数随凭据可用性，离线集合全绿）。
+
+### B8 收尾（T067–T073）
+
+- 治理文档、变更记录、账本与源码一致；两处配置各恰 3 条明示例外；
+  终态核对表 12 项全部勾选。

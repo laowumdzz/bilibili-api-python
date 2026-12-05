@@ -205,14 +205,14 @@ enableTypeIgnoreComments = false
 # B7 收编后关闭行级忽略总开关（FR-011 / research.md R8）：全部存量裸
 # `# type: ignore` 已逐处转换为规则级注记并入账，裸注记形态完全失效。
 
-# —— 较轻规则降 hint（澄清会话口径："较轻者降为 hint 不阻断"）——
-# 以下 28 条为 recommended 档实测 fire 的 warning 级规则（2026-11-29 /
-# basedpyright 1.40.2 基线）；其中代码卫生类（unused import / unused variable /
-# unnecessary cast / unreachable / deprecated）已由 ruff（F / UP / B）硬性把关，
-# 不重复拦截。降档表治理：只减不增——移除条目（重新启用规则）为收紧可随时进行；
-# 新增条目 MUST 附实测计数与理由（contracts/gate-tooling.md）。
-reportAny = "hint" # 272
-reportExplicitAny = "hint" # 82
+# —— 保留条目（终态：3 条明示例外；FR-001"封闭枚举、只减不增"）——
+# 特性 014（B0–B7）将启动基线 37 条降档条目清零至本节终态：34 条目标规则
+# 逐批真修 / 入账后成对退役并恢复默认严重度，行级忽略总开关已关闭。
+# 本节为开放结构 JSON 载荷（Any 语义）与反爬层延迟导入的明示例外，
+# 计数与理由为 2026-12-06 终态实测（scripts/type_gate_audit.py）；
+# 检查器升级须重跑并复核（FR-013）。
+reportAny = "hint" # 7932（base 7333 / adapter 599）：开放结构 JSON 载荷的 Any 语义（约定第 2 节）
+reportExplicitAny = "hint" # 964（base 866 / adapter 98）：同上（cast / 注解中的显式 Any 形态）
 
 # —— 个别放宽（error 级 → hint；FR-005"逐条显式配置并写明理由"，只减不增）——
-reportImportCycles = "hint" # 15：循环导入为有意设计（延迟导入破环）
+reportImportCycles = "hint" # 15（两单元）：循环导入为有意设计（延迟导入破环）

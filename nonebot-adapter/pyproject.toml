@@ -43,7 +43,8 @@ extraPaths = [".."]
 enableTypeIgnoreComments = false
 # B7 收编后关闭行级忽略总开关（FR-011 / research.md R8，与根配置一致）。
 
-# —— 较轻规则降 hint（与根配置同一张降档表，逐条一致；实测计数见根配置注释）——
+# —— 保留条目（终态：3 条明示例外，与根配置同一张降档表，逐条一致）——
+# 特性 014 终态：34 条目标规则已退役，实测计数与理由见根配置注释。
 reportAny = "hint"
 reportExplicitAny = "hint"
 
