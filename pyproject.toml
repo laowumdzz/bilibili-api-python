@@ -37,6 +37,7 @@ dependencies = [
     "pydantic>=2.9",
     "aiosqlite>=0.20",
     "platformdirs>=4.0",
+    "typing-extensions>=4.6.0",
 ]
 
 [tool.setuptools.dynamic]

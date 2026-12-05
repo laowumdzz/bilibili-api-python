@@ -368,6 +368,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "qrcode" },
     { name = "qrcode-terminal" },
+    { name = "typing-extensions" },
     { name = "yarl" },
 ]
 
@@ -401,6 +402,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "qrcode", specifier = ">=8.2" },
     { name = "qrcode-terminal", specifier = ">=0.8" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
     { name = "yarl", specifier = ">=1.25.1" },
 ]
 
@@ -423,6 +425,7 @@ dependencies = [
     { name = "betterproto" },
     { name = "bilibili-api-python" },
     { name = "nonebot2" },
+    { name = "typing-extensions" },
 ]
 
 [package.metadata]
@@ -430,6 +433,7 @@ requires-dist = [
     { name = "betterproto", specifier = ">=1.2.5,<2" },
     { name = "bilibili-api-python", editable = "." },
     { name = "nonebot2", specifier = ">=2.5.0" },
+    { name = "typing-extensions", specifier = ">=4.6.0" },
 ]
 
 [[package]]
