@@ -10,31 +10,31 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | kind | location | rules / 目标类型 | category | basis | origin |
 |---|---|---|---|---|---|
-| suppress | bilibili_api/bangumi.py:1069 | reportAttributeAccessIssue | design | Episode.set_aid 与父类属性赋值形态不一致：私有双实现经属性别名暴露，签名无法无损对齐 | legacy |
+| suppress | bilibili_api/bangumi.py:1070 | reportAttributeAccessIssue | design | Episode.set_aid 与父类属性赋值形态不一致：私有双实现经属性别名暴露，签名无法无损对齐 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1374 | reportAttributeAccessIssue | design | Episode.set_bvid 同上（属性别名暴露私有双实现） | legacy |
+| suppress | bilibili_api/bangumi.py:1376 | reportAttributeAccessIssue | design | Episode.set_bvid 同上（属性别名暴露私有双实现） | legacy |
 
 
 | suppress | bilibili_api/bangumi.py:1375 | reportIncompatibleMethodOverride | design | Episode 与 Video 的同步 / 异步签名无法无损对齐（父类同步、子类异步为历史设计） | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1397 | reportIncompatibleMethodOverride | design | 同上：get_aid 父类同步、子类异步 | legacy |
+| suppress | bilibili_api/bangumi.py:1398 | reportIncompatibleMethodOverride | design | 同上：get_aid 父类同步、子类异步 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1411 | reportIncompatibleMethodOverride | design | 同上：get_danmakus 参数与返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1412 | reportIncompatibleMethodOverride | design | 同上：get_danmakus 参数与返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1604 | reportIncompatibleMethodOverride | design | 同上：get_history_danmaku_index 返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1605 | reportIncompatibleMethodOverride | design | 同上：get_history_danmaku_index 返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1627 | reportIncompatibleMethodOverride | design | 同上：send_danmaku 返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1628 | reportIncompatibleMethodOverride | design | 同上：send_danmaku 返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1641 | reportIncompatibleMethodOverride | design | 同上：recall_danmaku 返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1642 | reportIncompatibleMethodOverride | design | 同上：recall_danmaku 返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1655 | reportIncompatibleMethodOverride | design | 同上：get_ai_conclusion 参数形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1656 | reportIncompatibleMethodOverride | design | 同上：get_ai_conclusion 参数形态差异 | legacy |
 
 
 | suppress | bilibili_api/login_v2.py:21 | reportArgumentType | design | PIL Image.save 对路径类型存根比运行时更严格（路径含中文时的既有运行形态） | legacy |
@@ -84,22 +84,22 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/audio_uploader.py:798 | str | narrow | 端点 data 恒为封面 URL（str），此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/bangumi.py:1112 | dict | narrow | __fetch_raw() 保证 __up_info 为 dict；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/bangumi.py:1113 | dict | narrow | __fetch_raw() 保证 __up_info 为 dict；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/bangumi.py:1407 | str | narrow | __fetch_bangumi() 保证 __ep_bvid 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/bangumi.py:1408 | str | narrow | __fetch_bangumi() 保证 __ep_bvid 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/bangumi.py:1421 | int | narrow | __fetch_bangumi() 保证 __ep_aid 已赋值（JSON int）；await 之后收窄失效，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/bangumi.py:1422 | int | narrow | __fetch_bangumi() 保证 __ep_aid 已赋值（JSON int）；await 之后收窄失效，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/bangumi.py:1497 | Bangumi | narrow | __fetch_bangumi() 保证 self.bangumi 已构造；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/bangumi.py:1498 | Bangumi | narrow | __fetch_bangumi() 保证 self.bangumi 已构造；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/bangumi.py:1585 | bytes | narrow | byte=True 时 request() 按契约返回原始字节流，联合返回类型无法表达该模式约束，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/bangumi.py:1586 | bytes | narrow | byte=True 时 request() 按契约返回原始字节流，联合返回类型无法表达该模式约束，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/bangumi.py:1695 | dict | narrow | 声明与父类保持一致；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/bangumi.py:1696 | dict | narrow | 声明与父类保持一致；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点 | legacy |
 
 
 | cast | bilibili_api/cheese.py:193 | int | narrow | __fetch_meta() 保证 __aid 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
@@ -364,7 +364,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/audio_uploader.py:728 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/bangumi.py:1765 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/bangumi.py:1766 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
 | suppress | bilibili_api/interactive_video.py:1169 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -655,4 +655,51 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/utils/parse_link.py:734 | reportUnusedParameter | design | 公开解析器的历史占位（无调用方；nianshizhiwang 链接已由 parse_bnj 识别），保留导出兼容 | added |
 
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:340 | reportImplicitAbstractClass | design | 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类，补 ABC 改变 MRO 属破坏性变更 | added |
+
+| suppress | bilibili_api/article.py:134 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/interactive_video.py:704 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/bangumi.py:1153 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/bangumi.py:1175 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/bangumi.py:1201 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/bangumi.py:1240 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/bangumi.py:1270 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/bangumi.py:1283 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
+| suppress | bilibili_api/article.py:302 | reportUnnecessaryComparison | design | 精确类型判定（排除 Comment 等 NavigableString 子类被当作文本节点），bs4 无类型信息下的有意形态 | added |
+| suppress | bilibili_api/audio_uploader.py:478 | reportUnnecessaryComparison | design | SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，校验必须保留 | added |
+| suppress | bilibili_api/audio_uploader.py:479 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
+| suppress | bilibili_api/audio_uploader.py:482 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
+| suppress | bilibili_api/audio_uploader.py:483 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
+| suppress | bilibili_api/audio_uploader.py:505 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
+| suppress | bilibili_api/audio_uploader.py:507 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
+| suppress | bilibili_api/channel_series.py:79 | reportUnnecessaryComparison | design | 运行时可选值的防呆校验（声明为非可选的既有形态），保留 | added |
+| suppress | bilibili_api/utils/geetest.py:93 | reportUnnecessaryComparison | design | callback 为延迟赋值的回调钩子，运行时允许未就绪形态（声明为非可选的既有形态），保留 | added |
+| suppress | bilibili_api/utils/geetest.py:194 | reportUnnecessaryComparison | design | key 运行时可能未就绪，is not None 为对外可验证的状态检查（声明为非可选），保留 | added |
+| suppress | bilibili_api/utils/parse_link.py:315 | reportUnnecessaryComparison | design | 解析产物元组元素的可空防御（各解析器返回形态不一），保留 | added |
+| suppress | bilibili_api/utils/parse_link.py:601 | reportUnnecessaryComparison | design | API 可能返回 null data 的防御检查（result_dict 声明非可选），保留 | added |
+| suppress | bilibili_api/video_uploader.py:452 | reportUnnecessaryComparison | design | 入参防呆：None 明确拒绝并给出 ValueError（None 非合法入参，注解不放宽） | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/accounts.py:354 | reportUnnecessaryComparison | design | 锁内复查：等待锁期间其他协程可能已将账号标记 DEAD，枚举字面量收窄跨 await / 锁边界不成立 | added |
+| suppress | bilibili_api/ass.py:586 | reportUnnecessaryIsInstance | design | 联合类型经前分支收窄后看似恒真；else 路径保留对超出注解联合的运行时输入的 ArgsException 显式拒绝，检查不可删 | added |
+| suppress | bilibili_api/ass.py:666 | reportUnnecessaryIsInstance | design | 同上：保留对注解外输入的显式拒绝路径 | added |
+| suppress | bilibili_api/login_v2.py:196 | reportUnnecessaryIsInstance | design | str / int 联合收窄后看似恒真；末尾 return False 保留对注解外输入的拒绝路径 | added |
+| suppress | bilibili_api/search.py:235 | reportUnnecessaryIsInstance | design | 联合收窄后看似恒真；else 路径保留对运行时 str 形态的透传，检查不可删 | added |
+| suppress | bilibili_api/audio_uploader.py:480 | reportUnnecessaryIsInstance | design | SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，校验必须保留 | added |
+| suppress | bilibili_api/utils/_api.py:262 | reportUnnecessaryIsInstance | design | data 声明为 dict 但运行时允许多形态请求体（str / bytes / list），isinstance 为实际生效的运行时防御 | added |
+| suppress | bilibili_api/video_uploader.py:445 | reportUnnecessaryIsInstance | design | 上传参数运行时防呆：按声明外形态调用时跳过赋值并交给后续校验，isinstance 路由必须保留 | added |
+| suppress | bilibili_api/video_uploader.py:447 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验 | added |
+| suppress | bilibili_api/video_uploader.py:459 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验 | added |
+| suppress | bilibili_api/video_uploader.py:466 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验 | added |
+| suppress | bilibili_api/video_uploader.py:472 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验 | added |
+| suppress | bilibili_api/video_uploader.py:475 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验 | added |
+| suppress | bilibili_api/video_uploader.py:480 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验（注解外形态回退默认值） | added |
+| suppress | bilibili_api/video_uploader.py:483 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验 | added |
+| suppress | bilibili_api/video_uploader.py:644 | reportUnnecessaryIsInstance | design | 运行时防御：_check_topic_to_mission 返回形态以实际为准（int / bool），isinstance 路由必须保留 | added |
+| suppress | bilibili_api/watchroom.py:93 | reportUnnecessaryIsInstance | design | 联合收窄后看似恒真；末尾 raise TypeError 保留对注解外输入的显式拒绝，检查不可删 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:660 | reportUnnecessaryIsInstance | design | aiohttp 运行时可回传 bytes 帧（存根注解未覆盖），bytes 分支为实际生效路径 | added |
+| suppress | bilibili_api/ass.py:590 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对超出注解联合的运行时输入的显式拒绝 / 回退路径 | added |
+| suppress | bilibili_api/ass.py:670 | reportUnreachable | design | 同上：保留对注解外输入的显式拒绝 | added |
+| suppress | bilibili_api/login_v2.py:199 | reportUnreachable | design | str / int 联合穷尽后按注解不可达；保留对注解外输入的拒绝返回 | added |
+| suppress | bilibili_api/note.py:94 | reportUnreachable | design | NoteType 两成员分支穷尽后按注解不可达；保留对运行时非法取值的显式拒绝 | added |
+| suppress | bilibili_api/search.py:238 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对运行时 str 形态的透传回退 | added |
+| suppress | bilibili_api/video_uploader.py:453 | reportUnreachable | design | tags 声明为非可选后按注解不可达；保留对运行时 None 形态的显式拒绝 | added |
+| suppress | bilibili_api/watchroom.py:95 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对注解外输入的显式拒绝 | added |
 
