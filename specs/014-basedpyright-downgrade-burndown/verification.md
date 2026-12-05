@@ -444,3 +444,76 @@
   打包边界校验通过。
 
 
+
+## B7（忽略注记收编，2026-12-06）
+
+### MeasurementRecord（B7 前测 / 后测）
+
+- batch: B7 | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前测：目标规则合计 **157**（即 B6 后测；裸注记压制存量经 unmasked 口径
+  逐行实测为 99 条——含已退役 unknown 家族 12 条与 retired 规则 4 条，
+  高于规划估算的 86 条，见下「机制修正」）。
+- 后测：目标规则合计 **0**——34 条目标规则两个检查单元全部为 0，
+  降档表仅存 3 条保留规则（reportAny 7,932、reportExplicitAny 964、
+  reportImportCycles 15，合计 8,911）；非目标 error 级诊断 0。
+- 收编口径：`grep -rnE "#\s*type:\s*ignore" bilibili_api nonebot-adapter/nonebot`
+  命中 **0**（收编前 111 处裸注记 + 3 处 mypy 规则名注记）。
+- 账本一致核对：`# pyright: ignore` 源码 225 处 = suppress 行数 225；
+  `cast(` 源码 109 处（去重按行）= cast 行数 109（B7 净变化：+4 新增
+  收窄点入账，ass.py:165 既有收窄点行号平移）。
+
+### 机制修正与真修（T060 清单）
+
+- **行级忽略的语句级语义**：裸 `# type: ignore` 为 mypy 语义的整语句
+  抑制——函数定义行上的裸注记会压制整个函数体内多行语句的诊断。T060
+  按"诊断起报行 ∩ 注记行"的口径只测得 99 条，关闭总开关后另显形约
+  771 条（集中在单一文件，见下条）。此偏差已按规格边缘情形
+  "清单之外新报出的诊断 MUST 真修"处置，未扩充任何注记。
+- **danmaku2ass.py 显形与排除**：该 vendored 上游脚本（文件头声明
+  "update to the latest version"）自迁移前即持文件级裸注记，其"受检"
+  自始为零诊断的等效不检查（R7 规划的约 36 条连锁在 B2 实测"未显形"
+  即此因）。总开关关闭后整文件 36 err + 735 warn 显形；按有效范围
+  等价原则改由根配置 `exclude` 显式排除（运行时行为由
+  tests/test_offline_danmaku2ass.py 回归快照保护），配置内附说明注释。
+- **清单内真修 12 行**（提交 bba1fd4 及批内修正，详见证
+  ledgers/dispositions.md B7 行）：geetest 补 DocHandler.urlhandler /
+  DocServer.base/.handler 类级注解（动态类属性注入）+ write 显式丢弃；
+  video.py has_liked_danmaku 的 `",".join(ids)` 收 int 列表运行时必然
+  TypeError——**行为修复**为逐项 str 化（回归
+  tests/test_offline_unused_param_fixes.py 同批模式）；article bs4 循环
+  变量 cast(Tag, e) 收窄（连锁消除 reportUnreachable / unknown）、
+  figcaption 重复注解合并、typeshed Match.__getitem__ 不精确单点 cast；
+  ass 请求载荷按契约收窄；session Event.content 补类级声明（B3 家族）
+  并修 WELCOME 分支隐式 None 联合。
+- **收编**：47 处仍在压制诊断的裸注记转为
+  `# pyright: ignore[规则, …]` + 一行理由（origin = converted，规则
+  集合 ⊆ 收编前清单）；53 处已无诊断的删除；mypy 规则名注记
+  credential_store.py:25 → reportReturnType（转换）、cache_pool.py:161
+  与 :204 → 一删一转（pyright 侧 :204 实有 reportAttributeAccessIssue）。
+- **收编尾差**（退役触发显形的二阶清理，提交 41bfac3）：规则退役后
+  reportUnnecessaryTypeIgnoreComment 显形 12 处失效注记——其中
+  bangumi:1375/1376、ass:85、geetest:83、parse_link:339 共 5 处确已无
+  压制对象，注记与账本行一并删除；其余 7 处为该规则对"列表内个别
+  多余成员"的按规则告警（def 行注记的语句级绑定使部分成员
+  （reportExplicitAny / reportPrivateLocalImportUsage）确属多余）——
+  就地收窄规则列表，保留实际压制成员。
+- **负向抽测**：`# type: ignore` 形态在总开关关闭后结构性失效（注入
+  探针无任何诊断报出，即"裸注记死亡"的验收本身）；规则级裸注记
+  （`# pyright: ignore` 不带规则名）注入 upos.py 探针 → lint 非零退出
+  并报出 reportIgnoreCommentWithoutRule；还原后恢复。
+- **守卫说明**：两条忽略注记规则的探针在总开关关闭后按设计不再报出
+  （检测对象失效），tests/test_offline_type_gate.py 以
+  STRUCTURALLY_DEAD_RULES 常量显式豁免并注释缘由；配置守卫继续确保
+  条目只减不增。
+
+### B7 收尾（S4–S7 / T066）
+
+- 成对退役：reportIgnoreCommentWithoutRule /
+  reportUnnecessaryTypeIgnoreComment（RETIRED_RULES 记 B7）；两处条目
+  5 → 3 一致；"尚未退役规则集合"恰为 3 条保留规则（reportAny /
+  reportExplicitAny / reportImportCycles）；守卫探针 32 条已退役规则
+  base / adapter 双单元报出（另 2 条结构性死规则豁免，见上）。
+- 门禁：两检查单元 `uv run basedpyright` 均为 **0 error / 0 warning /
+  0 notes**（enableTypeIgnoreComments = false）；ruff 全绿；
+  `uv run pytest -m "not integration"` 545 passed；docs 无漂移；打包
+  边界校验通过。
