@@ -71,6 +71,10 @@ dev = [
     "httpx>=0.28.1",
     # 独立发行包的 NoneBot 适配器仅在开发/测试环境安装，基础包运行时不依赖它。
     "bilibili-api-python-nonebot",
+    # 可选代码路径（ivitools GUI / parser 服务）的类型信息来源（特性 014 research.md R4）：
+    # 仅为类型解析服务，基础包运行时不依赖。
+    "pyqt6>=6.12.1",
+    "fastapi>=0.162.5",
 ]
 
 [tool.uv]
