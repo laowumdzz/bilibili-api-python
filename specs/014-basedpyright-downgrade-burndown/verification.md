@@ -73,3 +73,38 @@
 
 - totals: 目标规则 13,240（base 12,927 / adapter 313）｜保留规则 879｜非目标 error 级诊断 0
 - unmasked_counts: 未测（B4 / B7 收尾按需测量）
+
+## Phase 2 记录
+
+### T004 / T005（2026-12-05）
+
+- T004：`uv add --dev PyQt6 fastapi` 完成（pyqt6 6.12.1 / fastapi 0.162.5 进入 dev 组与
+  uv.lock）；`find_spec` 验证 True True；两者不在 `[project] dependencies`；
+  `scripts/check_packaging.py` 通过（提交 6d44162）。
+- T005：删除 3 处 `reportMissingImports` 忽略注记并改述失真说明
+  （ivitools/__main__.py:34、ivitools/player.py:13、parser/app.py:5；
+  提交 c828de1，含 R7 要求的就地真修——PyQt6 类型信息显形的 player.py 2 处
+  error 级签名问题：`ButtonLabel.__init__` parent 参数补 `| None`（纯注解）与
+  `mouseReleaseEvent` 闭包对齐存根签名（补 None 早退守卫，Qt 实际不传入 None，
+  运行时惰性））；`_pyinstaller/hook-bilibili_api.py:2` 的
+  `reportMissingModuleSource` 注记按规格保留。
+- 验收：两个检查单元 `uv run basedpyright` 均 0 error / 0 warning；
+  未新增 `reportMissingTypeStubs`（base 3 / adapter 1 不变）。
+
+### T006 守卫用例（2026-12-05）
+
+- `tests/test_offline_type_gate.py` 就位：配置守卫（两处一致 + 恰等于 ACTIVE_RULES
+  37 条）、拦截探针（34 组片段，运行时写入 pytest 临时目录）、杂散文件防护、防呆
+  （检查器缺失即失败）。
+- R11 探针校准：34 段片段在"目标规则强制为 error"的审计口径下 **34/34 命中**
+  （首版 28/34；校准 6 段——`reportRedeclaration` 标记移至首个声明行、
+  `reportUnreachable` 改 return 后语句、`reportUninitializedInstanceVariable` 改
+  非 `__init__` 方法内赋值、`reportPrivateLocalImportUsage` 改自包含最小包转导入、
+  `reportUntypedFunctionDecorator` 改裸 `Callable` 返回的装饰器工厂、
+  `reportUnnecessaryCast` 改 `cast(Any, 已为 Any 的表达式)`；
+  `reportUnnecessaryComparison` 与 `reportUntypedFunctionDecorator` 的标记行按
+  实际报出行对齐）。
+- `uv run pytest tests/test_offline_type_gate.py`：7 passed（2.0s）。
+- 变异验证：向根配置临时加入伪造条目 `reportFakeProbeRule = "hint"` → 配置守卫
+  失败（1 failed）；还原后恢复通过（1 passed）。
+
