@@ -149,3 +149,29 @@
 
 
 
+
+## B1（小规则试点，2026-12-05）
+
+### MeasurementRecord（B1 前测 / 后测）
+
+- batch: B1 | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前测：目标规则合计 **12,660**（本批 7 条规则名下 32 条：reportDeprecated 5、
+  reportImplicitStringConcatenation 13、reportInvalidCast 6、reportUnnecessaryCast 1、
+  reportRedeclaration 3、reportCallInDefaultInitializer 3、reportUnusedImport 1）；
+  非目标 error 级 0。
+- 后测：目标规则合计 **12,626**；本批 7 条规则在两个检查单元均为 **0**；
+  非目标 error 级 0；未退役目标规则的计数不增（逐规则对照前测摘录一致）。
+
+### 本批处置与退役
+
+- 处置记录：ledgers/dispositions.md B1 各行（7 条规则全部定性）；逐处忽略与
+  cast 变更见 ledgers/suppressions.md（新增 added 行 1 处；object-hop 改写
+  不改变收窄点位置）。
+- 兼容性（S3）：doc_gen 再生仅 session.md 与 bilibili_api.md 两个预期文件；
+  对外签名快照差集 = 2 处，均为 T014 缺陷修复的默认值表示变化
+  （`new_sessions.begin_ts`：导入时刻 int → None 哨兵；`Danmaku.__init__.send_time`：
+  同上），随独立 fix 提交登记评审；其余 1,596 个签名与 15 个 dataclass 零差异。
+- 退役动作：reportDeprecated、reportImplicitStringConcatenation、reportInvalidCast、
+  reportUnnecessaryCast、reportRedeclaration、reportCallInDefaultInitializer、
+  reportUnusedImport 从两处配置同时移除并同步守卫常量（RETIRED_RULES 记 B1）；
+  两处条目数 35 → 28 一致。

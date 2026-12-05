@@ -25,6 +25,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/_live_danmaku.py:894 | reportArgumentType | design | ws_send 的 data 形参存根为 bytes，心跳常量与文本消息的既有传参形态一致 | legacy |
 | suppress | bilibili_api/_live_danmaku.py:914 | reportArgumentType | design | 同上（弹幕发送路径） | legacy |
 | suppress | bilibili_api/tools/ivitools/player.py:586 | reportAttributeAccessIssue | design | 类外写入 InteractiveVariable 名称重整私有值槽，工具存根不可见（mimosa-ignore） | legacy |
+| suppress | bilibili_api/tools/ivitools/__main__.py:35 | reportUnusedImport | design | PyQt6 可用性探测导入（仅 try/except 判存在，不引用）；真修为 importlib 探测会改变运行时形态，属有意设计 | added |
 | suppress | bilibili_api/_pyinstaller/hook-bilibili_api.py:2 | reportMissingModuleSource | third-party | PyInstaller 为可选依赖且不引入开发环境，导入缺失为预期形态 | legacy |
 
 ## cast 收窄点（kind = cast）
