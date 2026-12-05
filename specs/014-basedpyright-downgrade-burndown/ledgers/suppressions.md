@@ -109,7 +109,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | cast | bilibili_api/garb.py:139 | int | narrow | get_info() 保证 __lottery_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
 
-| cast | bilibili_api/interactive_video.py:334 | int | narrow | 受限求值仅允许常量与算术/比较运算，互动变量赋值场景的结果恒为数值，此处为唯一收窄点（float 常量理论上可达，待复核） | legacy |
+| cast | bilibili_api/interactive_video.py:334 | int | narrow | 复核结论（T045）：受限求值可返回 bool / int / float，互动变量赋值场景按 InteractiveVariable(var_value: int) 既有契约收窄为 int（float 载荷为上游脚本自由度，运行时透传不变） | legacy |
 
 | cast | bilibili_api/interactive_video.py:397 | dict | narrow | get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict | legacy |
 
@@ -219,7 +219,6 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:307 | Event | narrow | 派发到本适配器的事件恒为自有 Event 子类（adapter 内部构造），reply 逻辑仅在其上可用 | legacy |
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1728 | Any | narrow | 待复核：betterproto to_dict 的 casing 形参与本地 Casing 枚举为不同类型对象，值语义兼容，恒等传递；cast(Any) 违反约定，由 T045 复核消除 | legacy |
 
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:433 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:476 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
@@ -392,3 +391,4 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/utils/picture.py:234 | Callable[..., Image.Image] | narrow | 当前 Pillow 存根的 resize 形参含依赖 numpy 的联合成员（本环境不可解析）；运行时契约即接受 (width, height) 元组并返回缩放后 Image；getattr 单点收窄（B4） | added |
 | cast | bilibili_api/utils/user_render_data.py:35 | Callable[..., dict[str, Any]] | narrow | 当前 PyJWT 存根的 decode 形参联合含无法解析的密钥形态；本调用不验签，运行时契约即 jwt + options → dict[str, Any]；getattr 单点收窄（B4） | added |
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1752 | _ProtoMessageToDict | narrow | betterproto Message.to_dict 存根返回裸 dict（类型参数缺失）；经最小协议在调用点单点收窄，其 JSON 序列化契约恒返回字典（B4） | added |
+| cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1754 | Casing | narrow | betterproto Casing 枚举的成员值恰为函数（SNAKE = snakecase），pyright 将成员类型推断为值类型；运行时恒为 Casing 枚举成员，T045 复核后由 cast(Any) 收紧为精确类型（单点） | added |

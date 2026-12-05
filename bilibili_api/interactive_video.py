@@ -330,7 +330,9 @@ class InteractiveJumpingCommand:
                 var_name = var.get_id()
                 var_value = var.get_value()
                 var_new_value = var_new_value.replace(var_name, str(var_value))
-            # 受限求值仅允许常量与算术/比较运算，互动变量赋值场景的结果恒为数值，此处为唯一收窄点
+            # 复核结论（T045）：受限求值可返回 bool | int | float；互动变量赋值场景按
+            # InteractiveVariable(var_value: int) 的既有契约收窄为 int（float 载荷为上游脚本
+            # 自由度，运行时透传不变），此处为唯一收窄点
             var_new_value_calc = cast(int, restricted_eval(var_new_value))
             for idx, var in enumerate(self.__vars):
                 if var.get_name() == var_name_:

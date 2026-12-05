@@ -1750,8 +1750,9 @@ def packet_to_event(packet: Packet, room_id: int) -> Event:
             # cast 依据：betterproto Message.to_dict 的 JSON 序列化契约恒返回字典，
             # 但其存根返回裸 `dict`（类型参数缺失）；经最小协议收窄一次。
             data["data"] = cast(_ProtoMessageToDict, message).to_dict(
-                # betterproto to_dict 的 casing 形参与本地 Casing 枚举为不同类型对象，值语义兼容，恒等传递
-                casing=cast(Any, Casing.SNAKE),
+                # 枚举成员值恰为函数（snakecase），pyright 将成员类型推断为值类型；
+                # 运行时恒为 Casing 枚举成员，此处为单点收窄
+                casing=cast(Casing, Casing.SNAKE),
                 include_default_values=True,
             )
         data["room_id"] = room_id
