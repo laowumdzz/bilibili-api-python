@@ -41,8 +41,17 @@ TEMP_CONFIG_NAME = "basedpyright.audit.tmp.toml"
 # 与两处配置的条目移除同一提交。
 RETIRED_RULES: frozenset[str] = frozenset(
     {
-        "reportUntypedBaseClass",  # B0：开发依赖 PyQt6 / fastapi 就位后实测两单元为 0
-        "reportFunctionMemberAccess",  # B0：启动时即为 0（"死条目"；签名补全后由 B2 真修）
+        # B0
+        "reportUntypedBaseClass",  # 开发依赖 PyQt6 / fastapi 就位后实测两单元为 0
+        "reportFunctionMemberAccess",  # 启动时即为 0（"死条目"；签名补全后由 B2 真修）
+        # B1
+        "reportUnusedImport",
+        "reportDeprecated",
+        "reportRedeclaration",
+        "reportUnnecessaryCast",
+        "reportImplicitStringConcatenation",
+        "reportInvalidCast",
+        "reportCallInDefaultInitializer",
     }
 )
 ACTIVE_RULES: frozenset[str] = (frozenset(RETAINED_RULES) | frozenset(TARGET_RULES)) - RETIRED_RULES
