@@ -429,6 +429,7 @@ class NoneBotClient(BiliAPIClient):
             timeout=self.__request_timeout(),
             proxy=proxy if proxy is not None else self.__proxy,
         )
+        # 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导
         http = cast(HTTPClientMixin, self.__driver)
         try:
             response: Response = await http.request(request)
@@ -471,9 +472,11 @@ class NoneBotClient(BiliAPIClient):
             timeout=self.__request_timeout(),
             proxy=self.__proxy,
         )
+        # 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导
         http = cast(HTTPClientMixin, self.__driver)
         stream_factory = getattr(http, "stream_request", None)
         if stream_factory is not None:
+            # getattr 结果按调用形态恒为流式请求工厂；Any 收窄为存量消音，待 T012 消除
             generator: AsyncGenerator[Response, None] = cast(Any, stream_factory)(request, chunk_size=self.__chunk_size)
             try:
                 first = await anext(generator)
@@ -545,6 +548,7 @@ class NoneBotClient(BiliAPIClient):
         with suppress(Exception):
             close_chunks = getattr(handle.chunks, "aclose", None)
             if close_chunks is not None:
+                # handle.chunks 为异步生成器，getattr 取得的 aclose 恒为该形态，此处为唯一收窄点
                 await cast(Callable[[], Awaitable[None]], close_chunks)()
         if handle.closable is not None:
             with suppress(Exception):
@@ -578,6 +582,7 @@ class NoneBotClient(BiliAPIClient):
         cnt = self.__ws_cnt
         stack = AsyncExitStack()
         try:
+            # ensure_websocket_support 已运行时校验 __driver 实现 WebSocketClientMixin，该事实无法向类型层传导
             websocket = await stack.enter_async_context(cast(WebSocketClientMixin, self.__driver).websocket(request))
         except BaseException:
             await stack.aclose()

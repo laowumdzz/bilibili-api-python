@@ -732,6 +732,7 @@ class VideoUploader(AsyncEvent):
         self.meta = meta
         self.pages = pages
         self.credential: Credential = credential
+        # cover 参数为 str | Picture：Picture 分支已由 isinstance 排除，剩余分支恒为 str
         self.cover = (
             self.meta.cover
             if isinstance(self.meta, VideoMeta)

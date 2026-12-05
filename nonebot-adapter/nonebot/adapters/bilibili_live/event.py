@@ -1724,6 +1724,7 @@ def packet_to_event(packet: Packet, room_id: int) -> Event:
             message = pb()
             message.parse(base64.b64decode(data["data"]["pb"]))
             data["data"] = message.to_dict(
+                # betterproto to_dict 的 casing 形参与本地 Casing 枚举为不同类型对象，值语义兼容，恒等传递
                 casing=cast(Any, Casing.SNAKE),
                 include_default_values=True,
             )

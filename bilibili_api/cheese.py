@@ -353,6 +353,7 @@ class CheeseVideo:
 
         danmakus = []
 
+        # to_seg 缺省时已由 meta 的 duration 整除赋值（int），None 分支上方已被兜底，此处为唯一收窄点
         for seg in range(from_seg, cast(int, to_seg) + 1):
             if date is None:
                 # 仅当获取当前弹幕时需要该参数

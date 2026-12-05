@@ -303,6 +303,7 @@ class WebBot(Bot):
         Returns:
             Any: 发送结果（当前实现为 `None`）。
         """
+        # 派发到本适配器的事件恒为自有 Event 子类（adapter 内部构造），reply 逻辑仅在其上可用
         adapter_event = cast(Event, event)
         reply_mid = 0
         if reply_message:
