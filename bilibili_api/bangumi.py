@@ -978,9 +978,10 @@ async def get_index_info(
             else:
                 params[key] = value
 
-    if order in params:
-        if order == IndexFilter.Order.SCORE.value and sort == IndexFilter.Sort.ASC.value:
-            raise ValueError("order 为 Index_Filter.ORDER.SCORE 时，sort 不能为 Index_Filter.SORT.ASC")
+    # 校验非法组合：order 与 sort 均为枚举参数，按枚举相等比较
+    # （历史上误与 .value 字面值比较，Enum == str 恒为假，校验从未生效）
+    if order == IndexFilter.Order.SCORE and sort == IndexFilter.Sort.ASC:
+        raise ValueError("order 为 Index_Filter.ORDER.SCORE 时，sort 不能为 Index_Filter.SORT.ASC")
 
     # 必要参数 season_type、type
     # 常规参数
