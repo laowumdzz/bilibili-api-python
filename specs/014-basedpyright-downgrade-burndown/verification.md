@@ -254,3 +254,15 @@
   回归用例随附；`uv run pytest -m "not integration"` 542 passed。
 - 台账核对：源码 78 处规则级忽略 / 92 处 cast 与账本逐行一致（含 B1 消除的
   cast(Any) 行移除与 B2 宽化收窄点补记）。
+
+### B3 收尾（S4–S7 / T039）
+
+- 成对退役：reportUnannotatedClassAttribute、reportUninitializedInstanceVariable、
+  reportMissingParameterType、reportUntypedFunctionDecorator、reportMissingTypeStubs
+  （RETIRED_RULES 记 B3）；两处条目 27 → 22 一致；守卫探针 17 条已退役规则
+  base / adapter 双单元报出（tests/test_offline_type_gate.py 7 passed）。
+- 负向抽测（落在**适配器**检查单元）：向 packet.py 注入 `import brotli` →
+  lint 非零退出，精确报出 `packet.py:288:8 - warning: 找不到 "brotli" 的存根文件
+  (reportMissingTypeStubs)`；还原后门禁恢复全绿（exit 0）、离线测试 542 passed。
+- 备注：首次两次注入因行尾格式被 ruff format 拦截（门禁链条更早失败），
+  预格式化后复测命中目标规则。
