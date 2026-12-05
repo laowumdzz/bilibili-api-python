@@ -731,7 +731,7 @@ def parse_note(url: URL, credential: Credential) -> Note | int:
     return -1
 
 
-def parse_nianshizhiwang(url: URL) -> None:
+def parse_nianshizhiwang(url: URL) -> None:  # pyright: ignore[reportUnusedParameter]  公开解析器的历史占位（无调用方；nianshizhiwang 链接已由 parse_bnj 识别），保留导出兼容
     # https://www.bilibili.com/festival/nianshizhiwang?bvid=BV1yt4y1Q7SS&spm_id_from=trigger_reload
     _ensure_submodules()
     pass

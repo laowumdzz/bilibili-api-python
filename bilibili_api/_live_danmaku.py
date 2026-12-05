@@ -615,7 +615,7 @@ class LiveDanmaku(AsyncEvent):
         host = None
 
         @self.on("TIMEOUT")
-        async def on_timeout(ev: Any):
+        async def on_timeout(ev: Any):  # pyright: ignore[reportUnusedParameter]  事件回调签名由弹幕连接的事件分发协议决定，占位参数必须保留
             # 连接超时
             self.err_reason = "心跳响应超时"
             await self.__client.ws_close(self.__ws)  # type: ignore
@@ -642,7 +642,7 @@ class LiveDanmaku(AsyncEvent):
                 self.__ws = await self.__client.ws_create(uri, headers=HEADERS.copy())
 
                 @self.on("VERIFICATION_SUCCESSFUL")
-                async def on_verification_successful(data: Any):
+                async def on_verification_successful(data: Any):  # pyright: ignore[reportUnusedParameter]  同上：事件分发协议占位参数
                     # 新建心跳任务
                     while len(self.__tasks) > 0:
                         self.__tasks.pop().cancel()

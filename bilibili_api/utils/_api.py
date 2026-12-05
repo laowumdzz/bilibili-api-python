@@ -502,7 +502,7 @@ class Api:
         return await self.request()
 
 
-async def bili_simple_download(url: str, out: str, intro: str):
+async def bili_simple_download(url: str, out: str, intro: str):  # pyright: ignore[reportUnusedParameter]  历史公开签名保留（移除即破坏兼容）；当前实现无简述展示形态，如需展示由调用方自行处理
     """
     适用于下载 bilibili 链接的简易终端下载函数
 

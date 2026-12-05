@@ -243,7 +243,7 @@ class Geetest:
         self.seccode = seccode
         self.done = True
 
-    def _geetest_urlhandler(self, url: str, content_type: str) -> str:
+    def _geetest_urlhandler(self, url: str, content_type: str) -> str:  # pyright: ignore[reportUnusedParameter]  content_type 为本机验证服务器回调协议（ServerThread 要求 Callable[[str, str], str]）的固定形参，删除需更改回调协议
         """
         极验验证服务器 html 源获取函数
         """

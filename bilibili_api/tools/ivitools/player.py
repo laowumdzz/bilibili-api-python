@@ -396,7 +396,7 @@ class MPlayer:
         self.final_position: int = -1  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # Timer & Refresh
-        def timerEvent(*args: Any, **kwargs: Any):
+        def timerEvent(*args: Any, **kwargs: Any):  # pyright: ignore[reportUnusedParameter]  Qt timerEvent 覆写签名由 Qt 事件协议决定（*args / **kwargs 为协议占位）
             # 创建要跳转的节点
             if self.has_end:
                 if len(self.choice_labels) != 0:
@@ -630,7 +630,7 @@ class MPlayer:
         self.mediaplayer.pause()
         self.is_stoping = True
 
-    def retranslateUi(self, Form: QtWidgets.QWidget):
+    def retranslateUi(self, Form: QtWidgets.QWidget):  # pyright: ignore[reportUnusedParameter]  Qt Designer 生成的 retranslateUi 形参为生成器约定形态
         _translate = QtCore.QCoreApplication.translate
         self.pp.setText(_translate("Form", "Pause"))
         self.pushButton.setText(_translate("Form", "<- Previous"))

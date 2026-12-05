@@ -639,5 +639,20 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | suppress | bilibili_api/utils/_api.py:177 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
+| suppress | bilibili_api/_live_danmaku.py:618 | reportUnusedParameter | design | 事件回调签名由弹幕连接的事件分发协议决定，占位参数必须保留 | added |
+| suppress | bilibili_api/_live_danmaku.py:645 | reportUnusedParameter | design | 同上：事件分发协议占位参数 | added |
+| suppress | bilibili_api/tools/ivitools/download.py:21 | reportUnusedParameter | design | 下载事件回调签名由下载器事件分发协议决定，占位参数必须保留 | added |
+| suppress | bilibili_api/tools/ivitools/download.py:25 | reportUnusedParameter | design | 同上：下载事件分发协议占位参数 | added |
+| suppress | bilibili_api/tools/ivitools/download.py:29 | reportUnusedParameter | design | 同上：下载事件分发协议占位参数 | added |
+| suppress | bilibili_api/tools/ivitools/download.py:33 | reportUnusedParameter | design | 同上：下载事件分发协议占位参数 | added |
+| suppress | bilibili_api/tools/ivitools/download.py:37 | reportUnusedParameter | design | 同上：下载事件分发协议占位参数 | added |
+| suppress | bilibili_api/tools/ivitools/download.py:41 | reportUnusedParameter | design | 同上：下载事件分发协议占位参数 | added |
+| suppress | bilibili_api/tools/ivitools/download.py:45 | reportUnusedParameter | design | 同上：下载事件分发协议占位参数 | added |
+| suppress | bilibili_api/tools/ivitools/player.py:399 | reportUnusedParameter | design | Qt timerEvent 覆写签名由 Qt 事件协议决定（*args / **kwargs 为协议占位，同注释行覆盖两条诊断） | added |
+| suppress | bilibili_api/tools/ivitools/player.py:633 | reportUnusedParameter | design | Qt Designer 生成的 retranslateUi 形参为生成器约定形态 | added |
+| suppress | bilibili_api/utils/geetest.py:246 | reportUnusedParameter | design | content_type 为本机验证服务器回调协议（ServerThread 要求 Callable[[str, str], str]）的固定形参，删除需更改回调协议 | added |
+| suppress | bilibili_api/utils/_api.py:505 | reportUnusedParameter | design | 历史公开签名保留（移除即破坏兼容）；当前实现无简述展示形态，如需展示由调用方自行处理 | added |
+| suppress | bilibili_api/utils/parse_link.py:734 | reportUnusedParameter | design | 公开解析器的历史占位（无调用方；nianshizhiwang 链接已由 parse_bnj 识别），保留导出兼容 | added |
+
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:340 | reportImplicitAbstractClass | design | 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类，补 ABC 改变 MRO 属破坏性变更 | added |
 
