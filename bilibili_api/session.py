@@ -62,21 +62,26 @@ async def fetch_session_msgs(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def new_sessions(credential: Credential, begin_ts: int = int(time.time() * 1000000)) -> dict:
+async def new_sessions(credential: Credential, begin_ts: int | None = None) -> dict:
     """
     获取新消息
 
     Args:
         credential (Credential): Credential
 
-        begin_ts   (int)       : 起始时间戳
+        begin_ts   (int, optional): 起始时间戳（微秒）。Defaults to 调用时的当前时间.
 
     Returns:
         dict: 调用 API 返回结果
     """
 
     credential.raise_for_no_sessdata()
-    params = {"begin_ts": begin_ts, "build": 0, "mobi_app": "web"}
+    # 缺省在调用时取当前时间；默认值不能直接调用函数（导入时仅求值一次）
+    params = {
+        "begin_ts": int(time.time() * 1000000) if begin_ts is None else begin_ts,
+        "build": 0,
+        "mobi_app": "web",
+    }
     api = API["session"]["new"]
 
     return await Api(**api, credential=credential).update_params(**params).result_dict()

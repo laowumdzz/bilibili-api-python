@@ -63,7 +63,7 @@ class Danmaku:
         self,
         text: str,
         dm_time: float = 0.0,
-        send_time: float = time.time(),
+        send_time: float | None = None,
         crc32_id: str = "",
         color: str = "ffffff",
         weight: int = -1,
@@ -87,7 +87,7 @@ class Danmaku:
 
             dm_time   (float, optional)                 : 弹幕在视频中的位置，单位为秒。Defaults to 0.0.
 
-            send_time (float, optional)                 : 弹幕发送的时间。Defaults to time.time().
+            send_time (float, optional)                 : 弹幕发送的时间。Defaults to 实例化时的当前时间.
 
             crc32_id  (str, optional)                   : 弹幕发送者 UID 经 CRC32 算法取摘要后的值。Defaults to "".
 
@@ -115,7 +115,8 @@ class Danmaku:
         """
         self.text = text
         self.dm_time = dm_time
-        self.send_time = send_time
+        # 缺省在实例化时取当前时间；默认值不能直接调用 time.time()（导入时仅求值一次）
+        self.send_time = time.time() if send_time is None else send_time
         self.crc32_id = crc32_id
         self.color = color
         self.weight = weight
