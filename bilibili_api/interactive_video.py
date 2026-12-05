@@ -1078,15 +1078,6 @@ class InteractiveVideoDownloader(AsyncEvent):
             }
             edges_info[edge_id] = node_info
 
-        def var2dict(var: InteractiveVariable):
-            return {
-                "name": var.get_name(),
-                "id": var.get_id(),
-                "value": var.get_value(),
-                "show": var.is_show(),
-                "random": var.is_random(),
-            }
-
         # 存储顶点信息
         edges_info: dict[int, dict[str, Any]] = {}
 
