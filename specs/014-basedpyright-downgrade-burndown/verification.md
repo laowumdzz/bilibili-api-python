@@ -333,3 +333,60 @@
   类型）；interactive_video.py 的 cast(int, restricted_eval) 复核结论
   入账（float 载荷为上游脚本自由度，运行时透传不变）。两处"待复核"
   标记清零。
+
+## B5（覆写与设计约定，2026-12-06）
+
+### MeasurementRecord（B5 前测 / 后测）
+
+- batch: B5 | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前测：目标规则合计 **580**（即 B4 后测；本批 7 条规则启动基线名下
+  207 条：reportImplicitOverride 134、reportMissingSuperCall 29、
+  reportSelfClsParameterName 23、reportPrivateUsage 13、
+  reportPrivateLocalImportUsage 4、reportUnsafeMultipleInheritance 3、
+  reportImplicitAbstractClass 1）。
+- 后测：目标规则合计 **380**；7 条规则两个检查单元均为 **0**
+  （reportUnusedCallResult 135、reportIgnoreCommentWithoutRule 109、
+  reportUnnecessaryTypeIgnoreComment 49、reportUnnecessaryComparison 30、
+  reportUnnecessaryIsInstance 19、reportUnreachable 15、
+  reportUnusedParameter 18、reportUnusedFunction 5）；非目标 error 级
+  诊断 0。保留规则合计 8,901（reportAny 7,927、reportExplicitAny 959、
+  reportImportCycles 15）。
+- 修复手段概要：全库 151 处 `@override` 补标（typing_extensions.override，
+  R6）；article.py（25）/ note.py（3）补 `super().__init__()`；伪枚举
+  `_video_appeal` 23 个首参方法保留 cls 命名并逐处附依据
+  （b0cab95）；适配器异常层次多继承逐处复核后保留既有设计并入账
+  （8cf53d4）；反爬层 `_api` ←→ `_anti_spider` 私有签名导入按宪章
+  「反爬集中管理」逐行绑定双规则抑制（d6d7ca9，见下「修正」）。
+- 兼容性（S3）：`Picture.to_biliapifile()` 公开别名新增（T052，3 处
+  内部调用点改走公开名）；签名快照 b5 与登记的公开 API 变更一致；
+  `uv run pytest -m "not integration"` 542 passed。
+
+### B5 过程修正与文档链
+
+- doc_gen 漏掉 360 行：mypy 缓存把 `@override` / `@property` 方法序列化为
+  Decorator 节点（装饰器名不保留、`is_overload` 键存在且为 False），旧分支
+  仅按 FuncDef 处理。修复为 `is_overload is not True` 的 Decorator 分支
+  （ce02b2b）；文档先截断（cea29c9）后经 revert 链全量恢复（40f4917）。
+- `_api` 多行导入的规则级忽略曾绑在语句行（不生效，假绿：hint 档在
+  outputjson 口径不可见），改为绑定符号引用行（45cf520）。
+- 台账修正（d6d7ca9）：HEAD 台账中 `_api.py` 的规则↔行号交叉错位
+  （19/21 uninitialized ↔ 179/180 privateLocal 写反）按源码实况纠正；
+  同时将两行忽略扩为
+  `[reportPrivateLocalImportUsage, reportPrivateUsage]`（退役前语句级
+  注记曾同时压住两规则，绑定行迁移后需显式并列）。账本核对脚本升级为
+  `\|` 转义感知解析：suppress 122 / cast 105 与源码严格集合相等。
+
+### B5 收尾（S4–S7 / T054）
+
+- 成对退役：reportImplicitOverride / reportMissingSuperCall /
+  reportSelfClsParameterName / reportPrivateUsage /
+  reportPrivateLocalImportUsage / reportUnsafeMultipleInheritance /
+  reportImplicitAbstractClass（RETIRED_RULES 记 B5）；两处条目
+  18 → 11 一致；守卫探针 26 条已退役规则 base / adapter 双单元报出。
+- 负向抽测：`test_retired_rules_probes_fire[base]`（含
+  reportImplicitOverride 缺 @override 探针）与
+  `[adapter]`（含 reportUnsafeMultipleInheritance 双继承探针）在真实
+  配置下全部报出——7 passed；退役后 lint 全绿（两单元 0 errors /
+  0 warnings / 0 notes）、离线测试 542 passed、docs 无漂移、打包边界
+  校验通过。
+
