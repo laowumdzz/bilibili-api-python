@@ -387,7 +387,7 @@ class Article:
                         className = e.attrs["class"]
 
                         if "img-box" in className:
-                            img_el: BeautifulSoup = e.find("img")  # type: ignore
+                            img_el: Tag | None = e.find("img")
                             if img_el is None:
                                 pass
                             elif "class" in img_el.attrs:

@@ -593,7 +593,7 @@ class Video:
         获取弹幕设置、特殊弹幕、弹幕数量、弹幕分段等信息。
 
         Args:
-            page_index (int, optional): 分 P 号，从 0 开始。Defaults to None
+            page_index (int | None, optional): 分 P 号，从 0 开始。Defaults to None
 
             cid        (int, optional): 分 P 的 ID。Defaults to None
 
@@ -621,7 +621,7 @@ class Video:
 
     async def get_danmakus(
         self,
-        page_index: int = 0,
+        page_index: int | None = 0,
         date: datetime.date | None = None,
         cid: int | None = None,
         from_seg: int | None = None,
@@ -631,7 +631,7 @@ class Video:
         获取弹幕。
 
         Args:
-            page_index (int, optional): 分 P 号，从 0 开始。Defaults to None
+            page_index (int | None, optional): 分 P 号，从 0 开始。Defaults to 0
 
             date       (datetime.Date | None, optional): 指定日期后为获取历史弹幕，精确到年月日。Defaults to None.
 
@@ -696,12 +696,12 @@ class Video:
             danmakus.extend(parse_danmaku_segment(cast(bytes, data)))
         return danmakus
 
-    async def get_special_dms(self, page_index: int = 0, cid: int | None = None) -> list[SpecialDanmaku]:
+    async def get_special_dms(self, page_index: int | None = 0, cid: int | None = None) -> list[SpecialDanmaku]:
         """
         获取特殊弹幕
 
         Args:
-            page_index (int, optional)       : 分 P 号. Defaults to 0.
+            page_index (int | None, optional): 分 P 号. Defaults to 0.
 
             cid        (int | None, optional): 分 P id. Defaults to None.
 

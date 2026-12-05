@@ -530,7 +530,7 @@ def _export_ass_from_xml(
 
 async def make_ass_file_danmakus_protobuf(
     obj: Video | Episode | CheeseVideo,
-    page: int = 0,
+    page: int | None = 0,
     out: str = "test.ass",
     cid: int | None = None,
     date: datetime.date | None = None,
@@ -549,7 +549,7 @@ async def make_ass_file_danmakus_protobuf(
 
     Args:
         obj         (Union[Video,Episode,CheeseVideo])       : 对象
-        page        (int, optional)                          : 分 P 号. Defaults to 0.
+        page        (int | None, optional)                   : 分 P 号. Defaults to 0.
         out         (str, optional)                          : 输出文件. Defaults to "test.ass"
         cid         (int | None, optional)                   : cid. Defaults to None.
         date        (datetime.date, optional)                : 获取时间. Defaults to None.
@@ -612,7 +612,7 @@ async def make_ass_file_danmakus_protobuf(
 
 async def make_ass_file_danmakus_xml(
     obj: Video | Episode | CheeseVideo,
-    page: int = 0,
+    page: int | None = 0,
     out: str = "test.ass",
     cid: int | None = None,
     font_name: str = "Simsun",
@@ -630,7 +630,7 @@ async def make_ass_file_danmakus_xml(
 
     Args:
         obj         (Union[Video,Episode,Cheese]): 对象
-        page        (int, optional)              : 分 P 号. Defaults to 0.
+        page        (int | None, optional)       : 分 P 号. Defaults to 0.
         out         (str, optional)              : 输出文件. Defaults to "test.ass".
         cid         (int | None, optional)       : cid. Defaults to None.
         font_name   (str, optional)              : 字体. Defaults to "Simsun".

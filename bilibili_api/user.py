@@ -1190,7 +1190,7 @@ async def get_self_history_new(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_coins(credential: Credential) -> int:
+async def get_self_coins(credential: Credential | None = None) -> int:
     """
     获取自己的硬币数量。
 
