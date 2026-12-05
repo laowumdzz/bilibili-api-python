@@ -336,7 +336,9 @@ async def auto_convert_video(
 
     # check episode
     if "redirect_url" in video_info:
-        reparse_link = await parse_link(await get_real_url(video_info["redirect_url"]), credential=credential)  # pyright: ignore[reportAny]  # 同上：Any 载荷直传的既有运行形态
+        reparse_link = await parse_link(
+            await get_real_url(video_info["redirect_url"]), credential=credential
+        )  # 同上：Any 载荷直传的既有运行形态
         return reparse_link  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
 
     # return video

@@ -675,7 +675,7 @@ class Node:
         pass
 
     @overload
-    def json(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportInconsistentOverload, reportNoOverloadImplementation]  # Any 载荷直传的既有运行形态
+    def json(self) -> dict[str, Any]:  # pyright: ignore[reportInconsistentOverload, reportNoOverloadImplementation]  # Any 载荷直传的既有运行形态
         """将节点转换为 JSON 数据。"""
         pass
 

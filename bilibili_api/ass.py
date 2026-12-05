@@ -82,7 +82,7 @@ class AssSubtitleObject:
                     url = "https:" + url
 
                 self.__json_subtitle_data = cast("dict[str, Any]", await Api(url=url, method="GET").request(raw=True))
-                return self.__json_subtitle_data["body"]  # pyright: ignore[reportAny]  # 同上：Any 载荷直传的既有运行形态
+                return self.__json_subtitle_data["body"]  # 同上：Any 载荷直传的既有运行形态
 
         raise ArgsException("没有找到指定字幕")
 

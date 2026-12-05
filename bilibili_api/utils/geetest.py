@@ -80,7 +80,9 @@ class DocServer(http.server.HTTPServer):
     base: type[http.server.HTTPServer]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态类属性注入（ServerThread.run 赋值），有意设计
     handler: type[http.server.BaseHTTPRequestHandler]  # pyright: ignore[reportUninitializedInstanceVariable]  # 同上：动态类属性注入，有意设计
 
-    def __init__(self, host: str, port: int, callback: Callable[["DocServer"], None]):  # pyright: ignore[reportMissingSuperCall]  # 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行
+    def __init__(
+        self, host: str, port: int, callback: Callable[["DocServer"], None]
+    ):  # 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行
         self.host: str = host
         self.address: tuple[str, int] = (self.host, port)
         self.callback: Callable[["DocServer"], None] = callback

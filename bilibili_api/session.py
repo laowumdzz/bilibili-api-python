@@ -560,7 +560,7 @@ class Session(AsyncEvent):
                             session["talker_id"],
                             self.credential,
                             session["session_type"],
-                            self.maxSeqno.get(session["talker_id"]),  # pyright: ignore[reportAny, reportArgumentType]  # 同上：content 多形态消息处理的既有形态
+                            self.maxSeqno.get(session["talker_id"]),  # pyright: ignore[reportArgumentType]  # 同上：content 多形态消息处理的既有形态
                         )
                     )
                 )
@@ -613,7 +613,7 @@ class Session(AsyncEvent):
         if self.get_status() == 2:
             self.__status = 3
 
-    async def reply(self, event: Event, content: str | Picture) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportReturnType]  # 同上：content 多形态消息处理的既有形态
+    async def reply(self, event: Event, content: str | Picture) -> dict[str, Any]:  # pyright: ignore[reportReturnType]  # 同上：content 多形态消息处理的既有形态
         """
         快速回复消息
 

@@ -1372,8 +1372,8 @@ class Episode(Video):
         super().__init__(bvid="BV1Am411y7iK", credential=self.credential)
         # 有意以实例属性屏蔽父类的同步 mutator（Episode 的 aid/bvid 不可直接改写），
         # 属性赋值与父类方法签名的差异为设计意图
-        self.set_aid: Callable[..., Any] = self.__set_aid_e  # pyright: ignore[reportAttributeAccessIssue]
-        self.set_bvid: Callable[..., Any] = self.__set_bvid_e  # pyright: ignore[reportAttributeAccessIssue]
+        self.set_aid: Callable[..., Any] = self.__set_aid_e
+        self.set_bvid: Callable[..., Any] = self.__set_bvid_e
 
     async def turn_to_video(self) -> Video:
         """

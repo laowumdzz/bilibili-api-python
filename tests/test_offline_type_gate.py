@@ -80,9 +80,22 @@ RETIRED_RULES: frozenset[str] = frozenset(
         "reportUnreachable",  # B6 不可达死分支移除 + 注解外输入守卫保留入账后归零
         "reportUnusedParameter",  # B6 缺陷修复（pn/ps、credential 透传）+ 回调占位逐处入账后归零
         "reportUnusedFunction",  # B6 死代码删除（3 处）+ 跨模块分析盲区逐处入账后归零
+        # B7
+        "reportUnnecessaryTypeIgnoreComment",  # B7 全部裸注记收编 / 删除后总开关关闭，规则名下归零
+        "reportIgnoreCommentWithoutRule",  # B7 同上：收编后源码不再存在不带规则名的忽略注记
     }
 )
 ACTIVE_RULES: frozenset[str] = (frozenset(RETAINED_RULES) | frozenset(TARGET_RULES)) - RETIRED_RULES
+
+# B7 关闭行级忽略总开关（enableTypeIgnoreComments = false）后，这两条规则的
+# 检测对象（`# type: ignore` 形态注记）对检查器完全失效——规则结构性恒 0，
+# 其探针按设计不再报出（配置守卫仍确保条目只减不增）。
+STRUCTURALLY_DEAD_RULES: frozenset[str] = frozenset(
+    {
+        "reportUnnecessaryTypeIgnoreComment",
+        "reportIgnoreCommentWithoutRule",
+    }
+)
 
 # 探针片段：规则名 → {相对路径: 文件内容}；恰有一个文件含 ``# VIOLATION``
 # 行内标记，探针行号由标记行位置推导。片段只存放于本模块，运行时写入
@@ -455,6 +468,8 @@ def test_retired_rules_probes_fire(
     for rule, _probe_files in PROBE_FILES.items():
         if rule in ACTIVE_RULES:
             continue  # 尚未退役：不参与断言（仍为降档严重度，退役后本循环覆盖）
+        if rule in STRUCTURALLY_DEAD_RULES:
+            continue  # 总开关关闭后检测对象失效：探针按设计不报出（见常量处说明）
         marker_path, expect_line = markers[rule]
         hits = [line for (r, file_path, line) in index if r == rule and file_path == str(marker_path)]
         assert hits, f"[{unit}] 已退役规则 {rule} 的探针未在标记文件 {marker_path} 报出任何诊断"

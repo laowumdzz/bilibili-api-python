@@ -213,8 +213,6 @@ enableTypeIgnoreComments = false
 # 新增条目 MUST 附实测计数与理由（contracts/gate-tooling.md）。
 reportAny = "hint" # 272
 reportExplicitAny = "hint" # 82
-reportUnnecessaryTypeIgnoreComment = "hint" # 47
-reportIgnoreCommentWithoutRule = "hint" # 113
 
 # —— 个别放宽（error 级 → hint；FR-005"逐条显式配置并写明理由"，只减不增）——
 reportImportCycles = "hint" # 15：循环导入为有意设计（延迟导入破环）

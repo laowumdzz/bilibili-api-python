@@ -963,7 +963,7 @@ class VideoUploader(AsyncEvent):
         self.dispatch(VideoUploaderEvents.COMPLETED.value, result)
         return result
 
-    async def start(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportReturnType]  # 同上：上传链联合返回的既有形态
+    async def start(self) -> dict[str, Any]:  # pyright: ignore[reportReturnType]  # 同上：上传链联合返回的既有形态
         """
         开始上传
 
@@ -1461,7 +1461,7 @@ class VideoEditor(AsyncEvent):
         self.dispatch(VideoEditorEvents.COMPLETED.value)
         return {"bvid": self.bvid}
 
-    async def start(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportReturnType]  # 同上：上传链联合返回的既有形态
+    async def start(self) -> dict[str, Any]:  # pyright: ignore[reportReturnType]  # 同上：上传链联合返回的既有形态
         """
         开始更改
 

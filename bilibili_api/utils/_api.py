@@ -16,8 +16,8 @@ from ..exceptions import (
     WbiRetryTimesExceedException,
 )
 from ._anti_spider import (
-    _enc_dm,  # pyright: ignore[reportPrivateLocalImportUsage, reportPrivateUsage]  # 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报）
-    _enc_sign,  # pyright: ignore[reportPrivateLocalImportUsage, reportPrivateUsage]  # 同上：反爬层内部私有符号使用为设计边界
+    _enc_dm,  # pyright: ignore[reportPrivateUsage]  # 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报）
+    _enc_sign,  # pyright: ignore[reportPrivateUsage]  # 同上：反爬层内部私有符号使用为设计边界
     anti_spider_cache,
 )
 from ._credential import Credential
