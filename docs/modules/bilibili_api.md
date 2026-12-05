@@ -101,6 +101,7 @@ from bilibili_api import ...
   - [def from\_file()](#def-from\_file)
   - [async def load\_url()](#async-def-load\_url)
   - [def resize()](#def-resize)
+  - [def to\_biliapifile()](#def-to\_biliapifile)
   - [def to\_file()](#def-to\_file)
   - [def to\_json()](#def-to\_json)
   - [async def upload()](#async-def-upload)
@@ -110,10 +111,7 @@ from bilibili_api import ...
 - [class ResponseException()](#class-ResponseException)
 - [class SQLiteCredentialStoreManager()](#class-SQLiteCredentialStoreManager)
   - [def \_\_init\_\_()](#def-\_\_init\_\_)
-  - [async def add\_credential()](#async-def-add\_credential)
   - [async def close()](#async-def-close)
-  - [async def remove\_credential()](#async-def-remove\_credential)
-  - [async def store\_data()](#async-def-store\_data)
 - [class SpecialDanmaku()](#class-SpecialDanmaku)
   - [def \_\_init\_\_()](#def-\_\_init\_\_)
 - [class StatementException()](#class-StatementException)
@@ -1285,6 +1283,17 @@ NOTE: `gt`, `challenge`, `token` 为验证码基本字段。`seccode`, `validate
 
 
 
+### def to_biliapifile()
+
+转换为 BiliAPIFile（公开别名，委托 _to_biliapifile，零行为差异）。
+
+
+
+**Returns:** `BiliAPIFile`:  可用于上传的文件描述字典。
+
+
+
+
 ### def to_file()
 
 下载图片至本地。
@@ -1425,28 +1434,6 @@ Raises:
 | `db_path` | `str \| Path \| None, optional` | 数据库文件路径；None 时取 |
 
 
-### async def add_credential()
-
-添加或覆盖一条凭据（覆写基类以增加落盘失败回滚，FR-004）。
-
-校验、返回值与加锁语义与基类一致（FR-002）；auto_persist 落盘失败时
-回滚该 uid 的内存态（新增则回删、覆盖则还原旧值）后重抛原异常，
-保证内存态不受损。
-
-
-| name | type | description |
-| - | - | - |
-| `uid` | `int` | 用户 ID，须与 credential.dedeuserid 一致。 |
-| `credential` | `Credential` | 凭据实例。 |
-| `auto_persist` | `bool, optional` | 是否自动持久化. Defaults to True. |
-
-**Returns:** `bool`:  True 为新 uid，False 为覆盖了同 uid 的旧记录。
-
-
-Raises:
-ValueError: uid 与 credential.dedeuserid 不一致（基类校验，原样传播）。
-
-
 ### async def close()
 
 显式关闭数据库连接（实现附加 API，基类无此方法；幂等）。
@@ -1455,41 +1442,6 @@ ValueError: uid 与 credential.dedeuserid 不一致（基类校验，原样传�
 
 Raises:
 
-
-
-
-
-### async def remove_credential()
-
-移除凭据（覆写基类以增加落盘失败回滚，FR-004）。
-
-校验、返回值与加锁语义与基类一致（FR-002）；auto_persist 落盘失败时
-将该 uid 放回内存后重抛原异常，保证内存态不受损。
-
-
-| name | type | description |
-| - | - | - |
-| `uid` | `int` | 用户 ID。 |
-| `auto_persist` | `bool, optional` | 是否自动持久化. Defaults to True. |
-
-**Returns:** `bool`:  是否移除成功。
-
-
-Raises:
-
-
-### async def store_data()
-
-持久化给定快照；失败抛异常。
-
-单事务内全量重写 credential 表：DELETE 后按内存快照顺序以
-MAX(order_seq)+1 重排 INSERT，并更新 meta（原子，FR-004）。失败时
-回滚事务，上一次落盘数据不受影响。
-
-
-| name | type | description |
-| - | - | - |
-| `credentials` | `Dict[int, Credential]` | 内存态凭据快照，按插入顺序排列。 |
 
 
 

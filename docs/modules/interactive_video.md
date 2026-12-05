@@ -56,7 +56,6 @@ from bilibili_api import interactive_video
   - [def refresh\_value()](#def-refresh\_value)
 - [class InteractiveVideo()](#class-InteractiveVideo)
   - [def \_\_init\_\_()](#def-\_\_init\_\_)
-  - [async def get\_cid()](#async-def-get\_cid)
   - [async def get\_edge\_info()](#async-def-get\_edge\_info)
   - [async def get\_graph()](#async-def-get\_graph)
   - [async def get\_graph\_version()](#async-def-get\_graph\_version)
@@ -577,18 +576,6 @@ o----|xxx| (TEXT_RIGHT)
 
 ### def \_\_init\_\_()
 
-
-
-
-
-### async def get_cid()
-
-获取稿件 cid
-
-
-| name | type | description |
-| - | - | - |
-| `page_index` | `int, optional` | 仅为与父类 Video 签名保持兼容，互动视频无分 P 概念，传入值会被忽略. Defaults to 0. |
 
 
 
