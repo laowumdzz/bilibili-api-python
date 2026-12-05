@@ -216,13 +216,13 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/utils/_anti_spider.py:518 | dict | narrow | bili_ticket 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/utils/_api.py:184 | dict[str, BiliAPIFile] | narrow | 占位清空：仅保留键，真实文件字典经 update_files 恢复 | legacy |
+| cast | bilibili_api/utils/_api.py:181 | dict[str, BiliAPIFile] | narrow | 占位清空：仅保留键，真实文件字典经 update_files 恢复 | legacy |
 
 
-| cast | bilibili_api/utils/_api.py:476 | dict | narrow | result() 按"声明返回 dict 的端点契约"收窄（research.md R2 备选项 ③ 单独评估的既定结论） | legacy |
+| cast | bilibili_api/utils/_api.py:473 | dict | narrow | result() 按"声明返回 dict 的端点契约"收窄（research.md R2 备选项 ③ 单独评估的既定结论） | legacy |
 
 
-| cast | bilibili_api/utils/_api.py:498 | list | narrow | 按"声明返回 list 的端点契约"收窄，保持零运行时变更 | legacy |
+| cast | bilibili_api/utils/_api.py:495 | list | narrow | 按"声明返回 list 的端点契约"收窄，保持零运行时变更 | legacy |
 
 
 | cast | bilibili_api/utils/_credential.py:394 | dict | narrow | 刷新接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
@@ -493,7 +493,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/utils/_api.py:19 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/utils/_api.py:21 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/utils/_api.py:20 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
 | suppress | bilibili_api/utils/geetest.py:76 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -631,9 +631,9 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | suppress | bilibili_api/_video_download.py:399 | reportPrivateUsage | design | VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏） | added |
 
-| suppress | bilibili_api/utils/_api.py:179 | reportPrivateLocalImportUsage | design | 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报） | added |
+| suppress | bilibili_api/utils/_api.py:176 | reportPrivateLocalImportUsage | design | 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报） | added |
 
-| suppress | bilibili_api/utils/_api.py:180 | reportPrivateLocalImportUsage | design | 同上：反爬层内部私有符号使用为设计边界 | added |
+| suppress | bilibili_api/utils/_api.py:177 | reportPrivateLocalImportUsage | design | 同上：反爬层内部私有符号使用为设计边界 | added |
 
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:340 | reportImplicitAbstractClass | design | 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类，补 ABC 改变 MRO 属破坏性变更 | added |
 
