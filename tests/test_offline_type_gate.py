@@ -37,9 +37,15 @@ UNIT_ROOTS: dict[str, Path] = {
 TEMP_CONFIG_NAME = "basedpyright.audit.tmp.toml"
 
 # "尚未退役规则集合"（RuleEntry 状态载体）：初值为特性启动时两处配置的
-# 37 条规则名（3 条保留 + 34 条目标）。每退役一条规则从中删除一个名字，
+# 37 条规则名（3 条保留 + 34 条目标）。每退役一条规则移入 :data:`RETIRED_RULES`，
 # 与两处配置的条目移除同一提交。
-ACTIVE_RULES: frozenset[str] = frozenset(RETAINED_RULES) | frozenset(TARGET_RULES)
+RETIRED_RULES: frozenset[str] = frozenset(
+    {
+        "reportUntypedBaseClass",  # B0：开发依赖 PyQt6 / fastapi 就位后实测两单元为 0
+        "reportFunctionMemberAccess",  # B0：启动时即为 0（"死条目"；签名补全后由 B2 真修）
+    }
+)
+ACTIVE_RULES: frozenset[str] = (frozenset(RETAINED_RULES) | frozenset(TARGET_RULES)) - RETIRED_RULES
 
 # 探针片段：规则名 → {相对路径: 文件内容}；恰有一个文件含 ``# VIOLATION``
 # 行内标记，探针行号由标记行位置推导。片段只存放于本模块，运行时写入
@@ -407,7 +413,8 @@ def test_retired_rules_probes_fire(
         probe_setup: 会话级探针结果（诊断索引与标记位置表）。
         unit: 检查单元名。
     """
-    index, markers = probe_setup
+    results, markers = probe_setup
+    index = results[unit]
     for rule, _probe_files in PROBE_FILES.items():
         if rule in ACTIVE_RULES:
             continue  # 尚未退役：不参与断言（仍为降档严重度，退役后本循环覆盖）
