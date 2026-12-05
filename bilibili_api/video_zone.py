@@ -104,7 +104,7 @@ def get_zone_list() -> list[dict[str, Any]]:
     """
     with open(os.path.join(os.path.dirname(__file__), "data/video_zone.json"), encoding="utf8") as f:
         channel = json.loads(f.read())
-    channel_list = []
+    channel_list: list[dict[str, Any]] = []
     for channel_big in channel:
         channel_big_copy = copy.copy(channel_big)
         channel_list.append(channel_big_copy)

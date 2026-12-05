@@ -31,8 +31,8 @@ API_video = get_api("video")
 
 
 episode_data_cache: dict[int, dict[str, Any]] = {}
-bangumi_ss_to_md = {}
-bangumi_md_to_ss = {}
+bangumi_ss_to_md: dict[int, int] = {}
+bangumi_md_to_ss: dict[int, int] = {}
 
 
 class BangumiCommentOrder(Enum):
@@ -1030,7 +1030,7 @@ class Bangumi:
         self.__media_id = media_id
         self.__ssid = ssid
         self.__epid = epid
-        self.__up_info = None
+        self.__up_info: dict[str, Any] | None = None
         self.raw: dict[str, Any] | None = None
         self.oversea: bool = oversea
         self.ep_list: list[Any] | None = None
@@ -1047,7 +1047,7 @@ class Bangumi:
     async def __fetch_raw(self) -> None:
         global bangumi_md_to_ss, bangumi_ss_to_md
         # 处理极端情况
-        params = {}
+        params: dict[str, Any] = {}
         if self.__ssid == -1 and self.__epid == -1:
             api = API["info"]["meta"]
             params = {"media_id": self.__media_id}
@@ -1225,7 +1225,7 @@ class Bangumi:
                     self.ep_item = [item for item in self.ep_list if item["id"] == self.__epid]
         if self.oversea:
             # 转换 ep_id->id ，index_title->longtitle ，index->title
-            fix_ep_list = []
+            fix_ep_list: list[dict[str, Any]] = []
             # 海外接口可能缺失 episodes 字段（ep_list 为 None），空值兜底避免迭代崩溃
             for item in self.ep_list or []:
                 item["id"] = item.get("ep_id")
@@ -1248,7 +1248,7 @@ class Bangumi:
         if len(episode_list["main_section"]["episodes"]) == 0:
             return []
 
-        episodes = []
+        episodes: list[Episode] = []
         for ep in episode_list["main_section"]["episodes"]:
             episode_data_cache[ep["id"]] = {
                 "bangumi_meta": ep,

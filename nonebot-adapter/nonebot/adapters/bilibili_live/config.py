@@ -11,7 +11,7 @@ nonebot.adapters.bilibili_live.config
 
 from __future__ import annotations
 
-from typing import Any, ClassVar, Literal
+from typing import Any, ClassVar, Literal, TypeGuard
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -67,6 +67,36 @@ _OPEN_PLATFORM_FIELDS = frozenset(
 )
 
 
+def _is_raw_mapping(value: Any) -> TypeGuard[dict[str, Any]]:
+    """
+    判别原始配置是否为 JSON 对象。
+
+    原始配置项为 `Any`；直接 `isinstance(value, dict)` 会让检查器把 `Any`
+    收窄成 `dict[Unknown, Unknown]`，向下游扩散未知类型。`TypeGuard` 把它
+    收窄为 `dict[str, Any]`，运行时行为与 `isinstance` 完全一致。
+
+    Args:
+        value (Any): 尚未交给 pydantic 的原始配置项。
+
+    Returns:
+        TypeGuard[dict[str, Any]]: 值为字典时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, dict)
+
+
+def _is_raw_list(value: Any) -> TypeGuard[list[Any]]:
+    """
+    判别原始配置是否为 JSON 数组（收窄口径同 `_is_raw_mapping`）。
+
+    Args:
+        value (Any): 尚未交给 pydantic 的原始配置项。
+
+    Returns:
+        TypeGuard[list[Any]]: 值为列表时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, list)
+
+
 def _check_forbidden_fields(raw: Any) -> None:
     """
     校验原始配置中不出现凭据类与开放平台字段（V-01 / V-02）。
@@ -78,7 +108,7 @@ def _check_forbidden_fields(raw: Any) -> None:
         ArgsException: 出现凭据类或开放平台字段；错误文本只含字段名与迁移指引，
             不回显字段值。
     """
-    if not isinstance(raw, dict):
+    if not _is_raw_mapping(raw):
         return
     keys = {str(key).lower() for key in raw}
     if keys & _OPEN_PLATFORM_FIELDS:
@@ -262,17 +292,19 @@ def parse_config(raw: Any) -> NoneBotLiveConfig:
             raw = json.loads(raw)
         except ValueError as e:
             raise ArgsException(f"BILIBILI_LIVE_BOTS 不是合法 JSON：{e}") from e
-    if isinstance(raw, list):
+    if _is_raw_list(raw):
         payload: dict[str, Any] = {"bots": raw}
-    elif isinstance(raw, dict):
+    elif _is_raw_mapping(raw):
         _check_forbidden_fields(raw)
         payload = dict(raw)
     else:
         raise ArgsException(
             f"BILIBILI_LIVE_BOTS 必须是 JSON 数组或含 bots 字段的对象，当前类型为 {type(raw).__name__}。"
         )
-    for item in payload.get("bots", []) if isinstance(payload.get("bots"), list) else []:
-        _check_forbidden_fields(item)
+    bots_raw = payload.get("bots", [])
+    if _is_raw_list(bots_raw):
+        for item in bots_raw:
+            _check_forbidden_fields(item)
     try:
         return NoneBotLiveConfig.model_validate(payload)
     except ValidationError as e:

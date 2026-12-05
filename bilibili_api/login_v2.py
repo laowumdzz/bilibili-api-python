@@ -5,6 +5,7 @@ bilibili_api.login_v2
 """
 
 import base64
+from collections.abc import Callable
 import enum
 import json
 import os
@@ -129,7 +130,7 @@ def get_countries_list() -> list[dict[str, Any]]:
         encoding="utf8",
     ) as f:
         codes_list = json.loads(f.read())
-    countries = []
+    countries: list[dict[str, Any]] = []
     for country in codes_list:
         name = country["cname"]
         id_ = country["country_id"]
@@ -149,7 +150,7 @@ def search_countries(keyword: str) -> list[dict[str, Any]]:
         List[dict]: 地区列表
     """
     list_ = get_countries_list()
-    countries = []
+    countries: list[dict[str, Any]] = []
     code_keyword = keyword.lstrip("+")
     for country in list_:
         if keyword in country["name"] or (code_keyword and str(country["code"]).startswith(code_keyword)):
@@ -489,7 +490,10 @@ class QrCodeLogin:
         # qrcode 存根仅声明流形态，属工具误报，局部忽略（spec 005 FR-004）
         img.save(img_dir)  # pyright: ignore[reportArgumentType]
         self.__qr_picture = Picture.from_file(img_dir)
-        qr_terminal: str = qrcode_terminal.qr_terminal_str(self.__qr_link)
+        # cast 依据（约定第 6 节第三方单点收窄）：qrcode_terminal 无类型信息，
+        # qr_terminal_str(s) 的运行时契约即 str → str
+        qr_terminal_str = cast("Callable[[str], str]", qrcode_terminal.qr_terminal_str)
+        qr_terminal: str = qr_terminal_str(self.__qr_link)
         self.__qr_terminal = qr_terminal
 
     async def check_state(self) -> QrCodeLoginEvents:

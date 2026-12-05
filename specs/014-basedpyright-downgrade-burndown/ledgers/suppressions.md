@@ -379,3 +379,16 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:57 | reportUnsafeMultipleInheritance | design | nonebot 适配器异常层次的多继承为既有设计（与 nonebot 内置适配器一致），补 ABC 改变 MRO 属破坏性变更 | added |
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:61 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:80 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |
+| cast | bilibili_api/ass.py:164 | dict[str, Any] | narrow | to_ass 约定在 request_ass_data_json() 成功后调用，__json_subtitle_data 运行时必为 dict（未请求时原实现在取值处即抛 TypeError）；仅类型收窄，运行时不变（B4） | added |
+| cast | bilibili_api/dynamic.py:412 | str | narrow | base_split 调用方恒以纯文本列表起始，被弹出的末位片段运行时必为 str（dict 仅被追加、从不被弹出）（B4） | added |
+| cast | bilibili_api/login_v2.py:495 | Callable[[str], str] | narrow | qrcode_terminal 无类型信息（research.md R5），qr_terminal_str(s) 运行时契约即 str → str；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/session.py:536 | Callable[..., Any] | narrow | apscheduler 无类型信息（research.md R5），scheduled_job 运行时契约即 trigger 位置参数 + kwargs → 类装饰器；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/session.py:636 | Callable[[str], None] | narrow | 同 run() 的 scheduled_job（apscheduler 无类型信息），remove_job(job_id) 运行时契约；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/utils/AsyncEvent.py:143 | Callable[..., Any] | narrow | 监听器契约即「可调用或协程对象」，协程对象运行时同样可调用（返回其自身），收窄为 Callable 统一调用形态（B4） | added |
+| cast | bilibili_api/utils/_third_party_wrappers.py:15 | Callable[[bytes], bytes] | narrow | brotli 无类型信息的 C 扩展模块（research.md R5），decompress 运行时签名即 bytes → bytes；getattr 模块级单点收窄（B4） | added |
+| cast | bilibili_api/utils/_third_party_wrappers.py:16 | Callable[[Any], bytes] | narrow | brotli 无类型信息的 C 扩展模块（research.md R5），compress 运行时签名即 (bytes/str, ...) → bytes；getattr 模块级单点收窄（B4） | added |
+| cast | bilibili_api/utils/credential_store_sqlite.py:419 | Callable[..., Any] | narrow | 当前 pycryptodome 存根的 AES.new 重载含无法解析的 CTR counter 字典形态；GCM 分支运行时契约即 (key, MODE_GCM, nonce=…) → cipher 对象；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/utils/credential_store_sqlite.py:457 | Callable[..., Any] | narrow | 同 _encode_record（AES.new 存根退化，GCM 分支单点收窄）（B4） | added |
+| cast | bilibili_api/utils/picture.py:234 | Callable[..., Image.Image] | narrow | 当前 Pillow 存根的 resize 形参含依赖 numpy 的联合成员（本环境不可解析）；运行时契约即接受 (width, height) 元组并返回缩放后 Image；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/utils/user_render_data.py:35 | Callable[..., dict[str, Any]] | narrow | 当前 PyJWT 存根的 decode 形参联合含无法解析的密钥形态；本调用不验签，运行时契约即 jwt + options → dict[str, Any]；getattr 单点收窄（B4） | added |
+| cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1752 | _ProtoMessageToDict | narrow | betterproto Message.to_dict 存根返回裸 dict（类型参数缺失）；经最小协议在调用点单点收窄，其 JSON 序列化契约恒返回字典（B4） | added |

@@ -531,7 +531,11 @@ class Session(AsyncEvent):
         self.maxSeqno = {_session["talker_id"]: _session["max_seqno"] for _session in js.get("session_list", [])}
 
         # 间隔 6 秒轮询消息列表 之前设置 3 秒询一次 跑了一小时给我账号冻结了
-        @self.sched.scheduled_job(
+        # cast 依据（约定第 6 节第三方单点收窄）：apscheduler 无类型信息，
+        # scheduled_job 的运行时契约即「trigger 位置参数 + kwargs → 类装饰器」。
+        scheduled_job = cast("Callable[..., Any]", self.sched.scheduled_job)
+
+        @scheduled_job(
             "interval",
             id="query",
             seconds=6,
@@ -543,7 +547,7 @@ class Session(AsyncEvent):
             if js.get("session_list") is None:
                 return
 
-            pending = set()
+            pending: set[asyncio.Task[Any]] = set()
             for session in js["session_list"]:
                 self.maxTs = max(self.maxTs, session["session_ts"])
                 pending.add(
@@ -561,10 +565,12 @@ class Session(AsyncEvent):
             while pending:
                 done, pending = await asyncio.wait(pending)
                 for done_task in done:
-                    result: dict[str, Any] = await done_task
+                    # result 标注 Any：任务结果可能为 None（下方判空为既有容错形态）
+                    result: Any = await done_task
                     if result is None or result.get("messages") is None:
                         continue
-                    for message in result.get("messages", [])[::-1]:
+                    messages: list[dict[str, Any]] = result.get("messages", [])
+                    for message in messages[::-1]:
                         event = Event(message, self.uid)
                         if event.msg_type == EventType.WITHDRAW.value:
                             self.logger.info(
@@ -625,6 +631,9 @@ class Session(AsyncEvent):
     def close(self) -> None:
         """结束轮询"""
 
-        self.sched.remove_job("query")
+        # cast 依据：同 run() 的 scheduled_job（约定第 6 节第三方单点收窄，
+        # apscheduler 无类型信息），remove_job(job_id) 的运行时契约
+        remove_job = cast("Callable[[str], None]", self.sched.remove_job)
+        remove_job("query")
         self.__status = 2
         self.logger.info("结束轮询")

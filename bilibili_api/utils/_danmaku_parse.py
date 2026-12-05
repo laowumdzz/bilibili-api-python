@@ -145,8 +145,8 @@ def parse_danmaku_view(resp_data: bytes) -> dict[str, Any]:
                 continue
         return data
 
-    def read_image_danmakus(string: bytes):
-        image_list = []
+    def read_image_danmakus(string: bytes) -> list[dict[str, Any]]:
+        image_list: list[dict[str, Any]] = []
         reader_ = BytesReader(string)
         while not reader_.has_end():
             type_ = reader_.varint() >> 3
@@ -188,17 +188,15 @@ def parse_danmaku_view(resp_data: bytes) -> dict[str, Any]:
         elif type_ == 5:
             json_data["flag"] = read_flag(reader.bytes_string())
         elif type_ == 6:
-            if "special_dms" not in json_data:
-                json_data["special_dms"] = []
-            json_data["special_dms"].append(reader.string())
+            special_dms = json_data.setdefault("special_dms", [])
+            special_dms.append(reader.string())
         elif type_ == 7:
             json_data["check_box"] = reader.bool()
         elif type_ == 8:
             json_data["count"] = reader.varint()
         elif type_ == 9:
-            if "command_dms" not in json_data:
-                json_data["command_dms"] = []
-            json_data["command_dms"].append(read_command_danmakus(reader.bytes_string()))
+            command_dms = json_data.setdefault("command_dms", [])
+            command_dms.append(read_command_danmakus(reader.bytes_string()))
         elif type_ == 10:
             json_data["dm_setting"] = read_settings(reader.bytes_string())
         elif type_ == 12:
@@ -226,7 +224,7 @@ def parse_danmaku_segment(data: bytes) -> list[Danmaku]:
     Returns:
         list[Danmaku]: 解析出的 Danmaku 列表。
     """
-    danmakus = []
+    danmakus: list[Danmaku] = []
 
     reader = BytesReader(data)
     while not reader.has_end():

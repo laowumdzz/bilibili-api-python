@@ -282,7 +282,7 @@ class Article:
 
         document = BeautifulSoup(f"<div>{resp['readInfo']['content']}</div>", "lxml")
 
-        async def parse(el: BeautifulSoup | Tag):
+        async def parse(el: BeautifulSoup | Tag) -> list[Node]:
             """
             递归解析专栏 HTML 元素为节点树。
 
@@ -295,7 +295,7 @@ class Article:
             Returns:
                 list[Node]: 解析出的节点列表
             """
-            node_list = []
+            node_list: list[Node] = []
 
             for e in el.contents:  # type: ignore
                 if type(e) is element.NavigableString:
@@ -541,7 +541,7 @@ class Article:
                         node.text = e.contents[0]  # type: ignore
 
                 elif e.name == "img":
-                    className = e.attrs.get("class") or []
+                    className: list[str] | str = e.attrs.get("class") or []
 
                     if "latex" in className:
                         # 公式
@@ -945,7 +945,7 @@ class OlNode(Node):
         Returns:
             str: Markdown 内容
         """
-        t = []
+        t: list[str] = []
         for i, node in enumerate(self.children):
             t.append(f"{i + 1}. {node.markdown()}")
         return "\n".join(t)

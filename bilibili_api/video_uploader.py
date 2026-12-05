@@ -222,7 +222,9 @@ class VideoPorderType(Enum):
         "industry_id": None,
         "official": None,
         "brand_name": None,
-        "show_type": [],
+        # list[str]() 与 [] 运行时等价（同为空列表构造），仅为让枚举值类型可写明
+        # （枚举成员不允许类型注解）
+        "show_type": list[str](),
     }
 
 
@@ -942,7 +944,7 @@ class VideoUploader(AsyncEvent):
         return preupload
 
     async def _main(self) -> dict[str, Any]:
-        videos = []
+        videos: list[dict[str, Any]] = []
         for page in self.pages:
             data = await self._upload_page(page)
             videos.append(
@@ -1445,11 +1447,12 @@ class VideoEditor(AsyncEvent):
 
     async def _main(self) -> dict[str, Any]:
         await self._fetch_configs()
-        self.meta["videos"] = []
+        videos_meta: list[dict[str, Any]] = []
+        self.meta["videos"] = videos_meta
         cnt = 0
         for v in self.__old_configs["videos"]:
-            self.meta["videos"].append({"title": v["title"], "desc": v["desc"], "filename": v["filename"]})
-            self.meta["videos"][-1]["cid"] = await Video(self.bvid).get_cid(cnt)
+            videos_meta.append({"title": v["title"], "desc": v["desc"], "filename": v["filename"]})
+            videos_meta[-1]["cid"] = await Video(self.bvid).get_cid(cnt)
             cnt += 1
         self.meta["cover"] = self.__old_configs["archive"]["cover"]
         self.meta["tid"] = self.__old_configs["archive"]["tid"]

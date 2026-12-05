@@ -116,7 +116,7 @@ class VideoOnlineMonitor(AsyncEvent):
             self.logger.setLevel(logging.INFO if not debug else logging.DEBUG)
 
         self.__page_index = page_index
-        self.__tasks = []
+        self.__tasks: list[asyncio.Task[Any]] = []
 
     async def connect(self):
         """
@@ -306,7 +306,7 @@ class VideoOnlineMonitor(AsyncEvent):
         return bytes(packed_data)
 
     @staticmethod
-    def __unpack(data: bytes):
+    def __unpack(data: bytes) -> tuple[dict[str, Any], ...]:
         """
         解包数据（支持一次收到多个粘包的数据流）。
 
@@ -321,7 +321,7 @@ class VideoOnlineMonitor(AsyncEvent):
             tuple(dict): 解包后的数据。
         """
         offset = 0
-        real_data = []
+        real_data: list[dict[str, Any]] = []
         while offset < len(data):
             # 剩余数据不足一个完整头部（16 字节头 + 2 字节 H 段）时直接终止，
             # 守卫须先于解包，否则尾部残留 1..15 字节会先抛 struct.error 击穿接收循环。

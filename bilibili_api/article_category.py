@@ -98,7 +98,7 @@ def get_categories_list() -> list[dict[str, Any]]:
         encoding="utf-8",
     ) as f:
         data = json.loads(f.read())
-    categories_list = []
+    categories_list: list[dict[str, Any]] = []
     for main_category in data:
         main_category_copy = copy.copy(main_category)
         categories_list.append(main_category_copy)

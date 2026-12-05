@@ -284,7 +284,7 @@ async def get_suggest_keywords(keyword: str) -> list[str]:
     Returns:
         List[str]: 关键词列表
     """
-    keywords = []
+    keywords: list[str] = []
     api = API["search"]["suggest"]
     params = {"term": keyword}
     res = await Api(**api).update_params(**params).result_dict()

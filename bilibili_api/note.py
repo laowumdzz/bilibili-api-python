@@ -211,7 +211,7 @@ class Note:
             list: 图片信息
         """
 
-        result = []
+        result: list[dict[str, Any]] = []
         content = (await self.__get_info_cached())["content"]
         for line in content:
             if isinstance(line["insert"], dict):

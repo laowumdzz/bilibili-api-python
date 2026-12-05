@@ -382,10 +382,11 @@ async def send_comment(
     if pic:
         if isinstance(pic, Picture):
             pic = [pic]
-        data["pictures"] = []
+        pictures: list[dict[str, Any]] = []
+        data["pictures"] = pictures
         for p in pic:
             res = await upload_image(image=p, credential=credential)
-            data["pictures"].append(
+            pictures.append(
                 {
                     "img_src": res["image_url"],
                     "img_width": res["image_width"],

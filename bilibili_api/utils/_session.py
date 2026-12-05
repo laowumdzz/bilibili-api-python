@@ -159,8 +159,8 @@ class BiliAPIClient(ABC):
         Returns:
             tuple[dict, list]: (requests 风格文件字典, 已打开的文件句柄列表)。
         """
-        opened_files = []
-        requests_like_files = {}
+        opened_files: list[Any] = []
+        requests_like_files: dict[str, Any] = {}
         for key, item in files.items():
             f = open(item.path, "rb")
             opened_files.append(f)
@@ -367,7 +367,7 @@ class BiliAPIClient(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def close(self):
+    async def close(self) -> None:
         """
         关闭请求客户端，即关闭封装的第三方会话对象
         """
@@ -496,7 +496,7 @@ def get_client() -> BiliAPIClient:
     loop = _get_current_loop()
     session = pool.get(loop)
     if session is None:
-        kwargs = {}
+        kwargs: dict[str, Any] = {}
         for piece in client_settings[selected_client]:
             kwargs[piece] = request_settings.get(piece)
         session = sessions[selected_client](**kwargs)

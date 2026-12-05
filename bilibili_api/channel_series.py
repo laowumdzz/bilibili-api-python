@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 API_USER = get_api("user")
 API = get_api("channel-series")
 
-channel_meta_cache = {}
+channel_meta_cache: dict[str, dict[str, Any]] = {}
 
 
 class ChannelOrder(Enum):
@@ -234,7 +234,7 @@ async def del_channel_series(series_id: int, credential: Credential) -> dict[str
         await ChannelSeries(type_=ChannelSeriesType.SERIES, id_=series_id, credential=credential).get_meta()
     )["total"]
     self_uid = (await get_self_info(credential))["mid"]
-    aids = []
+    aids: list[int] = []
     pages = series_total // 20 + (1 if (series_total % 20 != 0) else 0)
     for page in range(1, pages + 1, 1):
         page_info = await User(self_uid, credential).get_channel_videos_series(series_id, pn=page, ps=20)

@@ -83,14 +83,14 @@ async def upload_chunks_with_retry(
     # 并发上传分块
     chunk_number = 0
     # 上传队列
-    chunks_pending = []
+    chunks_pending: list[Coroutine[Any, Any, dict[str, Any]]] = []
 
     for offset in chunk_offset_list:
         chunks_pending.insert(0, make_chunk_task(offset, chunk_number, total_chunk_count))
         chunk_number += 1
 
     while chunks_pending:
-        tasks = []
+        tasks: list[asyncio.Task[dict[str, Any]]] = []
 
         while len(tasks) < threads and len(chunks_pending) > 0:
             tasks.append(create_task(chunks_pending.pop()))

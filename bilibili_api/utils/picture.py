@@ -1,9 +1,10 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
 import tempfile
-from typing import Any
+from typing import Any, cast
 
 from PIL import Image
 from yarl import URL
@@ -228,7 +229,10 @@ class Picture:
         img_path = os.path.join(tmp_dir, "test." + _sanitize_image_type(self.imageType))
         Path(img_path).write_bytes(self.content)
         img = Image.open(img_path)
-        img = img.resize((width, height))
+        # cast 依据（约定第 6 节第三方单点收窄）：当前 Pillow 存根的 resize 形参含
+        # 依赖 numpy 的联合成员（本环境不可解析），运行时契约即接受 (width, height) 元组
+        img_resize: Callable[..., Image.Image] = cast("Callable[..., Image.Image]", img.resize)
+        img = img_resize((width, height))
         new_img_path = os.path.join(tmp_dir, "test." + _sanitize_image_type(self.imageType))
         img.save(new_img_path)
         with open(new_img_path, "rb") as file:
@@ -281,7 +285,7 @@ async def load_pictures(images_raw_info: list[dict[str, Any]]) -> list[Picture]:
     Returns:
         list[Picture]: Picture 类的列表。
     """
-    result = []
+    result: list[Picture] = []
     for image in images_raw_info:
         result.append(await Picture().load_url(url=img_auto_scheme(image["url"])))
     return result

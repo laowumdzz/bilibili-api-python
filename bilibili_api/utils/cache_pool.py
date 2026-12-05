@@ -10,7 +10,7 @@ from collections import OrderedDict
 from collections.abc import Callable
 from functools import wraps
 import time
-from typing import Any
+from typing import Any, TypeGuard
 
 
 class TTLCache:
@@ -84,6 +84,49 @@ class TTLCache:
         return len(self.__data)
 
 
+def _is_mapping(value: Any) -> TypeGuard[dict[Any, Any]]:
+    """
+    判别值是否为字典（TypeGuard 把 `Any` 收窄为 `dict[Any, Any]`）。
+
+    直接 `isinstance(value, dict)` 会让检查器把 `Any` 收窄成
+    `dict[Unknown, Unknown]`，向下游扩散未知类型；`TypeGuard` 的运行时行为
+    与 `isinstance` 完全一致。
+
+    Args:
+        value (Any): 任意值
+
+    Returns:
+        TypeGuard[dict[Any, Any]]: 值为字典时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, dict)
+
+
+def _is_seq_like(value: Any) -> TypeGuard[list[Any] | tuple[Any, ...]]:
+    """
+    判别值是否为列表或元组（收窄口径同 `_is_mapping`）。
+
+    Args:
+        value (Any): 任意值
+
+    Returns:
+        TypeGuard[list[Any] | tuple[Any, ...]]: 值为列表 / 元组时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, (list, tuple))
+
+
+def _is_set_like(value: Any) -> TypeGuard[set[Any] | frozenset[Any]]:
+    """
+    判别值是否为集合（收窄口径同 `_is_mapping`）。
+
+    Args:
+        value (Any): 任意值
+
+    Returns:
+        TypeGuard[set[Any] | frozenset[Any]]: 值为集合时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, (set, frozenset))
+
+
 def _make_hashable(value: Any) -> Any:
     """
     把常见的不可哈希结构（dict/list/set）递归转换为可哈希结构，用于构造缓存键。
@@ -94,11 +137,11 @@ def _make_hashable(value: Any) -> Any:
     Returns:
         Any: 可哈希的等价结构
     """
-    if isinstance(value, dict):
+    if _is_mapping(value):
         return tuple(sorted((k, _make_hashable(v)) for k, v in value.items()))
-    if isinstance(value, (list, tuple)):
+    if _is_seq_like(value):
         return tuple(_make_hashable(v) for v in value)
-    if isinstance(value, (set, frozenset)):
+    if _is_set_like(value):
         return frozenset(_make_hashable(v) for v in value)
     return value
 

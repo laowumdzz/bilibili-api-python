@@ -290,9 +290,9 @@ def parse_interact_word_v2(bt: bytes) -> dict[str, Any]:
         elif type_ == 3:
             ret["uname_color"] = br.string()
         elif type_ == 4:
-            if not ret.get("identities"):
-                ret["identities"] = []
-            ret["identities"].append(br.varint())
+            identities: list[int] = ret.get("identities") or []
+            ret["identities"] = identities
+            identities.append(br.varint())
         elif type_ == 5:
             ret["msg_type"] = br.varint()
         elif type_ == 6:
@@ -365,13 +365,13 @@ def parse_online_rank_v3(bt: bytes) -> dict[str, Any]:
         if type_ == 1:
             ret["rank_type"] = br.varint()
         elif type_ == 2:
-            if not ret.get("list"):
-                ret["list"] = []
-            ret["list"].append(parse_gold_rank_broadcast_item(br.bytes_string()))
+            rank_list: list[dict[str, Any]] = ret.get("list") or []
+            ret["list"] = rank_list
+            rank_list.append(parse_gold_rank_broadcast_item(br.bytes_string()))
         elif type_ == 3:
-            if not ret.get("online_list"):
-                ret["online_list"] = []
-            ret["online_list"].append(parse_gold_rank_broadcast_item(br.bytes_string()))
+            online_list: list[dict[str, Any]] = ret.get("online_list") or []
+            ret["online_list"] = online_list
+            online_list.append(parse_gold_rank_broadcast_item(br.bytes_string()))
     return ret
 
 
@@ -515,7 +515,7 @@ class LiveDanmaku(AsyncEvent):
         self.__room_real_id = None
         self.__status = 0
         self.__ws: int | None = None
-        self.__tasks = []
+        self.__tasks: list[asyncio.Task[Any]] = []
         self.__debug = debug
         # 最近一次收到心跳响应的事件循环时刻（loop.time()），截止时间式心跳定时据此判定超时与重置发送节奏；
         # 0.0 表示尚未收到过响应（loop.time() 基于单调时钟，恒非负且随时间递增）

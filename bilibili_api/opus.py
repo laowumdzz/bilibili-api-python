@@ -122,7 +122,7 @@ class Opus:
         info = await self.get_info()
 
         title = {"module_title": {"text": ""}}
-        content = {"module_content": {"paragraphs": []}}
+        content: dict[str, Any] = {"module_content": {"paragraphs": []}}
 
         for module in info["item"]["modules"]:
             if module.get("module_title"):
@@ -163,16 +163,15 @@ class Opus:
                     para_raw += f"![]({url}) \n"
             elif para["para_type"] == 7:
                 lang = para["code"]["lang"].removeprefix("language-")
-                content = para["code"]["content"]
-                content = html.unescape(content)
-                para_raw = f"``` {lang}\n{content}\n```\n\n"
+                code_content = html.unescape(para["code"]["content"])
+                para_raw = f"``` {lang}\n{code_content}\n```\n\n"
             if para["align"] == 1:
                 para_raw = f"<center>\n\n{para_raw}\n\n</center>"
             markdown += f"{para_raw}\n\n"
 
         meta_yaml = yaml.safe_dump(info, allow_unicode=True)
-        content = f"---\n{meta_yaml}\n---\n\n{markdown}"
-        return content
+        markdown_content = f"---\n{meta_yaml}\n---\n\n{markdown}"
+        return markdown_content
 
     async def get_images_raw_info(self) -> list[dict[str, Any]]:
         """
@@ -183,8 +182,8 @@ class Opus:
         """
         info = await self.get_info()
 
-        result = []
-        content = {"module_content": {"paragraphs": []}}
+        result: list[dict[str, Any]] = []
+        content: dict[str, Any] = {"module_content": {"paragraphs": []}}
 
         for module in info["item"]["modules"]:
             if module.get("module_content"):

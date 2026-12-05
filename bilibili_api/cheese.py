@@ -25,7 +25,7 @@ API = get_api("cheese")
 API_video = get_api("video")
 
 
-cheese_video_meta_cache = {}
+cheese_video_meta_cache: dict[int, dict[str, Any]] = {}
 
 
 class CheeseList:
@@ -129,7 +129,7 @@ class CheeseList:
         api = API["info"]["list"]
         params = {"season_id": await self.get_season_id(), "pn": 1, "ps": 1000}
         lists = await Api(**api, credential=self.credential).update_params(**params).result_dict()
-        cheese_videos = []
+        cheese_videos: list[CheeseVideo] = []
         for c in lists["items"]:
             c["ssid"] = await self.get_season_id()
             cheese_video_meta_cache[c["id"]] = c
@@ -158,9 +158,9 @@ class CheeseVideo:
         global cheese_video_meta_cache
         self.__epid = epid
         self.cheese: CheeseList | None = None
-        self.__aid = None
-        self.__cid = None
-        self.__meta = None
+        self.__aid: int | None = None
+        self.__cid: int | None = None
+        self.__meta: dict[str, Any] | None = None
         meta = cheese_video_meta_cache.get(epid)
         if meta:
             self.cheese = CheeseList(season_id=meta["ssid"])
@@ -351,7 +351,7 @@ class CheeseVideo:
             if to_seg is None:
                 to_seg = (await self.get_meta())["duration"] // 360 + 1
 
-        danmakus = []
+        danmakus: list[Danmaku] = []
 
         # to_seg 缺省时已由 meta 的 duration 整除赋值（int），None 分支上方已被兜底，此处为唯一收窄点
         for seg in range(from_seg, cast(int, to_seg) + 1):

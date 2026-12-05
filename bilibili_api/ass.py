@@ -4,10 +4,11 @@ bilibili_api.ass
 有关 ASS 文件的操作
 """
 
+import datetime
 import json
 import os
 from tempfile import mkstemp
-from typing import Any
+from typing import Any, cast
 
 from .bangumi import Episode
 from .cheese import CheeseVideo
@@ -45,8 +46,8 @@ class AssSubtitleObject:
         Returns:
             tuple[list[str], list[str | None]]: 字幕名,字幕语言代码 # XXX
         """
-        ret_lan_code = []
-        ret_lan_doc = []
+        ret_lan_code: list[str] = []
+        ret_lan_doc: list[str | None] = []
         for lan in self.__json_lan_list:
             if lan.get("lan"):
                 ret_lan_code.append(lan["lan"])
@@ -158,7 +159,10 @@ Style: Default,{font},{font_size},&H00FFFFFF,&H00FFFFFF,&H00038AFC,&H91686868,-1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-        for comment in self.__json_subtitle_data["body"]:  # type: ignore
+        # cast 依据：本方法约定在 request_ass_data_json() 成功后调用，__json_subtitle_data
+        # 运行时必为 dict（未请求时原实现在取值处即抛 TypeError）；此处仅做类型收窄，运行时不变
+        subtitle_data = cast("dict[str, Any]", self.__json_subtitle_data)
+        for comment in subtitle_data["body"]:
             ret += "Dialogue: 0,{}:{}:{}.{},{}:{}:{}.{},Default,,0,0,0,,{}\n".format(
                 str(int(comment["from"]) // 3600).zfill(2),
                 str(int(comment["from"]) // 60 % 60).zfill(2),
@@ -207,7 +211,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if self.__json_subtitle_data is None:
             raise ArgsException("未进行字幕数据请求")
 
-        jsonResult = []
+        jsonResult: list[dict[str, Any]] = []
         for cnt, comment in enumerate(self.__json_subtitle_data["body"]):
             jsonResult.append(
                 {
@@ -526,7 +530,7 @@ async def make_ass_file_danmakus_protobuf(
     page: int = 0,
     out: str = "test.ass",
     cid: int | None = None,
-    date: str | None = None,
+    date: datetime.date | None = None,
     font_name: str = "Simsun",
     font_size: float = 25.0,
     alpha: float = 1,
@@ -560,8 +564,7 @@ async def make_ass_file_danmakus_protobuf(
             if cid is None:
                 if page is None:
                     raise ArgsException("page_index 和 cid 至少提供一个。")
-                # type: ignore
-                cid = await v.get_cid(page_index=page)  # type: ignore
+                cid = await v.get_cid(page_index=page)
         try:
             info = await v.get_info()
         except Exception:
@@ -574,9 +577,9 @@ async def make_ass_file_danmakus_protobuf(
             height = 1080
         stage_size = (width, height)
         if isinstance(obj, Episode):
-            danmakus = await v.get_danmakus()
+            danmakus = await obj.get_danmakus()
         else:
-            danmakus = await v.get_danmakus(cid=cid, date=date)  # type: ignore
+            danmakus = await obj.get_danmakus(cid=cid, date=date)
     elif isinstance(obj, CheeseVideo):
         stage_size = (1440, 1080)
         danmakus = await obj.get_danmakus()

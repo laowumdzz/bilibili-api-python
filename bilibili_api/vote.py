@@ -67,7 +67,7 @@ class VoteChoices:
         Returns:
             dict: choices
         """
-        results = {}
+        results: dict[str, Any] = {}
         for i in range(len(self.choices)):
             choice_key_name = f"info[options][{i}]"
             results[f"{choice_key_name}[desc]"] = self.choices[i]["desc"]

@@ -4,9 +4,10 @@ bilibili_api.utils.user_render_data
 jwt 渲染数据相关
 """
 
+from collections.abc import Callable
 from re import Pattern, compile
 import time
-from typing import Any
+from typing import Any, cast
 
 import jwt
 
@@ -29,7 +30,10 @@ async def get_webid(url: str, credential: Credential) -> dict[str, Any] | None:
     if not script_render_data:
         return None
     access_ids[url] = script_render_data["access_id"]
-    payload = jwt.decode(jwt=access_ids[url], options={"verify_signature": False})
+    # cast 依据（约定第 6 节第三方单点收窄）：当前 PyJWT 存根的 decode 形参联合含
+    # 无法解析的密钥形态；本调用不验签，运行时契约即 jwt + options → dict[str, Any]
+    jwt_decode: Callable[..., dict[str, Any]] = cast("Callable[..., dict[str, Any]]", jwt.decode)
+    payload = jwt_decode(jwt=access_ids[url], options={"verify_signature": False})
     created_at: int = payload["iat"]
     ttl: int = payload["ttl"]
     last_timestamp[url] = created_at + ttl

@@ -16,6 +16,7 @@
 
 import argparse
 import calendar
+from collections.abc import Callable, Iterable
 import gettext
 import io
 import json
@@ -26,6 +27,7 @@ import random
 import re
 import sys
 import time
+from typing import IO, Any
 
 import defusedxml.minidom
 
@@ -1048,22 +1050,22 @@ def export(func):
 
 @export
 def Danmaku2ASS(
-    input_files,
-    input_format,
-    output_file,
-    stage_width,
-    stage_height,
-    reserve_blank=0,
-    font_face=_DEFAULT_FONT_FACE,
-    font_size=25.0,
-    text_opacity=1.0,
-    duration_marquee=5.0,
-    duration_still=5.0,
-    comment_filter=None,
-    comment_filters_file=None,
-    is_reduce_comments=False,
-    progress_callback=None,
-):
+    input_files: str | bytes | Iterable[str | IO[Any]],
+    input_format: str,
+    output_file: str | IO[Any],
+    stage_width: int,
+    stage_height: int,
+    reserve_blank: int = 0,
+    font_face: str = _DEFAULT_FONT_FACE,
+    font_size: float = 25.0,
+    text_opacity: float = 1.0,
+    duration_marquee: float = 5.0,
+    duration_still: float = 5.0,
+    comment_filter: str | None = None,
+    comment_filters_file: str | None = None,
+    is_reduce_comments: bool = False,
+    progress_callback: Callable[[int, int], object] | None = None,
+) -> None:
     comment_filters = [comment_filter]
     if comment_filters_file:
         with open(comment_filters_file) as f:

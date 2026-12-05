@@ -7,7 +7,7 @@ bilibili_api.utils.AsyncEvent
 import asyncio
 from collections.abc import Callable, Coroutine
 import logging
-from typing import Any
+from typing import Any, cast
 
 
 class AsyncEvent:
@@ -18,9 +18,9 @@ class AsyncEvent:
     """
 
     def __init__(self):
-        self.__handlers = {}
-        self.__ignore_events = []
-        self.__tasks = set()
+        self.__handlers: dict[str, list[Callable[..., Any] | Coroutine[Any, Any, Any]]] = {}
+        self.__ignore_events: list[str] = []
+        self.__tasks: set[asyncio.Task[Any]] = set()
         # 任务事件名映射：替代直接向 Task 挂动态属性
         self.__task_event_names: dict[asyncio.Task[Any], str] = {}
 
@@ -138,7 +138,9 @@ class AsyncEvent:
 
         if name in self.__handlers:
             for callableorcoroutine in self.__handlers[name]:
-                obj = callableorcoroutine(*args, **kwargs)
+                # cast 依据：监听器契约即「可调用或协程对象」，协程对象运行时同样
+                # 可调用（返回其自身），此处收窄为 Callable 以统一调用形态。
+                obj = cast("Callable[..., Any]", callableorcoroutine)(*args, **kwargs)
                 if isinstance(obj, Coroutine):
                     task = asyncio.create_task(obj)
                     self.__task_event_names[task] = name  # 通过检查event_name避免异常被循环dispatch

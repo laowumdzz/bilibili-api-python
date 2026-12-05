@@ -9,7 +9,7 @@ from enum import Enum
 import json
 import re
 import sys
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, TypeGuard, cast
 
 import yaml
 
@@ -28,8 +28,25 @@ API = utils.get_api("dynamic")
 API_opus = utils.get_api("opus")
 raise_for_statement = utils.raise_for_statement
 
-uid2uname = {}
-uname2uid = {}
+
+def _is_json_dict(value: Any) -> TypeGuard[dict[str, Any]]:
+    """判别响应载荷是否为 JSON 对象（TypeGuard 把 `Any` 收窄为 `dict[str, Any]`）。
+
+    直接 `isinstance(value, dict)` 会让检查器把 `Any` 收窄成
+    `dict[Unknown, Unknown]`，向下游扩散未知类型；`TypeGuard` 的运行时行为
+    与 `isinstance` 完全一致。
+
+    Args:
+        value (Any): 响应载荷。
+
+    Returns:
+        TypeGuard[dict[str, Any]]: 值为字典时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, dict)
+
+
+uid2uname: dict[int, str] = {}
+uname2uid: dict[str, int] = {}
 
 
 class DynamicType(Enum):
@@ -111,8 +128,8 @@ async def _parse_at(text: str, credential: Credential) -> tuple[str, str, str]:
     text += " "
     pattern = re.compile(r"(?<=@).*?(?=\s)")
     match_result = re.finditer(pattern, text)
-    uid_list = []
-    names = []
+    uid_list: list[str] = []
+    names: list[str] = []
     for match in match_result:
         uname = match.group()
         uid = await _name2uid(uname, credential=credential)
@@ -121,7 +138,7 @@ async def _parse_at(text: str, credential: Credential) -> tuple[str, str, str]:
         uid_list.append(str(uid))
         names.append(uname + " ")
     at_uids = ",".join(uid_list)
-    ctrl = []
+    ctrl: list[dict[str, Any]] = []
     last_index = 0
     for i, name in enumerate(names):
         index = text.index(f"@{name}", last_index)
@@ -339,10 +356,10 @@ class BuildDynamic:
             text += " "
             pattern = re.compile(r"(?<=@).*?(?=\s)")
             match_result = re.finditer(pattern, text)
-            names = []
+            names: list[str] = []
             for match in match_result:
                 names.append(match.group())
-            data = []
+            data: list[dict[str, Any]] = []
             last_index = 0
             for _, name in enumerate(names):
                 index = text.index(f"@{name}", last_index)
@@ -362,11 +379,11 @@ class BuildDynamic:
         def _get_emojis(text: str) -> list[Any]:
             pattern = re.compile(r"(?<=\[).*?(?=\])")
             match_result = re.finditer(pattern, text)
-            emotes = []
+            emotes: list[str] = []
             for match in match_result:
                 emote = match.group(0)
                 emotes.append(f"[{emote}]")
-            data = []
+            data: list[dict[str, Any]] = []
             last_index = 0
             for _, emoji in enumerate(emotes):
                 index = text.index(emoji, last_index)
@@ -384,11 +401,15 @@ class BuildDynamic:
 
         all_at_and_emoji = _get_ats(text) + _get_emojis(text)
 
-        def split_text_to_plain_at_and_emoji(text: str, at_and_emoji: list[Any]):
-            def base_split(texts: list[str], at_and_emoji: list[Any], last_length: int):
+        def split_text_to_plain_at_and_emoji(text: str, at_and_emoji: list[Any]) -> "list[str | dict[str, Any]]":
+            def base_split(
+                texts: "list[str | dict[str, Any]]", at_and_emoji: list[Any], last_length: int
+            ) -> "list[str | dict[str, Any]]":
                 if len(at_and_emoji) == 0:
                     return texts
-                last_piece_of_text = texts.pop(-1)
+                # cast 依据：调用方恒以纯文本列表起始，被弹出的末位片段运行时必为 str
+                # （dict 仅被追加、从不被弹出）
+                last_piece_of_text = cast("str", texts.pop(-1))
                 next_at_or_emoji = at_and_emoji.pop(0)
                 texts += [
                     last_piece_of_text[: next_at_or_emoji["location"] - last_length],
@@ -400,7 +421,8 @@ class BuildDynamic:
 
             old_recursion_limit = sys.getrecursionlimit()
             sys.setrecursionlimit(100000)
-            all_pieces = base_split([text], at_and_emoji, 0)
+            initial_pieces: list[str | dict[str, Any]] = [text]
+            all_pieces = base_split(initial_pieces, at_and_emoji, 0)
             sys.setrecursionlimit(old_recursion_limit)
             return all_pieces
 
@@ -578,7 +600,7 @@ async def send_dynamic(info: BuildDynamic, credential: Credential):
     """
     credential.raise_for_no_sessdata()
     credential.raise_for_no_bili_jct()
-    pic_data = []
+    pic_data: list[dict[str, Any]] = []
     for image in info.pics:
         await image.upload(credential)
         pic_data.append({"img_src": image.url, "img_width": image.width, "img_height": image.height})
@@ -811,11 +833,11 @@ class Dynamic:
         """
         info = await self.get_info()
 
-        def parse_module_dynamic(module: dict[str, Any]):
+        def parse_module_dynamic(module: dict[str, Any]) -> str:
             if module["major"] is None:
                 # 转发动态
-                nodes = module["desc"]["rich_text_nodes"]
-                pics = []
+                nodes: list[Any] = module["desc"]["rich_text_nodes"]
+                pics: list[Any] = []
                 title = ""
             else:
                 if module["major"]["type"] == "MAJOR_TYPE_OPUS":
@@ -832,7 +854,7 @@ class Dynamic:
                     keys = module["major"].keys()
                     for key in keys:
                         major_item = module["major"][key]
-                        if not isinstance(major_item, dict):
+                        if not _is_json_dict(major_item):
                             continue
                         if (
                             major_item.get("cover") is not None

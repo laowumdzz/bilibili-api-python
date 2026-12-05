@@ -11,11 +11,13 @@ platformdirs 解析为 OS 标准应用数据目录，路径可显式覆盖。每
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 import json
 import logging
 import os
 from pathlib import Path
 import sqlite3
+from typing import Any, cast
 
 import aiosqlite
 from Cryptodome.Cipher import AES, PKCS1_OAEP
@@ -410,7 +412,11 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         plaintext = credential.model_dump_json().encode("utf-8")
         dek = get_random_bytes(_DEK_BYTES)
         nonce = get_random_bytes(_NONCE_BYTES)
-        cipher = AES.new(dek, AES.MODE_GCM, nonce=nonce)
+        # cast 依据（约定第 6 节第三方单点收窄）：当前 pycryptodome 存根的 AES.new
+        # 重载含无法解析的 CTR counter 字典形态；GCM 分支运行时契约即
+        # (key, MODE_GCM, nonce=...) → cipher 对象
+        aes_new: Callable[..., Any] = cast("Callable[..., Any]", AES.new)
+        cipher = aes_new(dek, AES.MODE_GCM, nonce=nonce)
         ciphertext, tag = cipher.encrypt_and_digest(plaintext)
         wrapped_dek = PKCS1_OAEP.new(key, SHA256).encrypt(dek)
         return _BLOB_MAGIC + nonce + wrapped_dek + ciphertext + tag
@@ -446,7 +452,9 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         tag = data[-_TAG_BYTES:]
         try:
             dek = PKCS1_OAEP.new(key, SHA256).decrypt(wrapped_dek)
-            cipher = AES.new(dek, AES.MODE_GCM, nonce=nonce)
+            # cast 依据：同 _encode_record（AES.new 存根退化，GCM 分支单点收窄）
+            aes_new: Callable[..., Any] = cast("Callable[..., Any]", AES.new)
+            cipher = aes_new(dek, AES.MODE_GCM, nonce=nonce)
             plaintext = cipher.decrypt_and_verify(ciphertext, tag)
         except ValueError as exc:
             raise CredentialStoreCorruptException(self._corrupt_message(self.db_path, "记录解密失败")) from exc

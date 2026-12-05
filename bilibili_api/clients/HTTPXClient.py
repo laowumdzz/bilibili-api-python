@@ -290,10 +290,10 @@ class HTTPXClient(BiliAPIClient):
         finally:
             self._close_request_files(opened_files)
         resp_header_items = resp.headers.multi_items()
-        resp_headers = {}
+        resp_headers: dict[str, Any] = {}
         for item in resp_header_items:
             resp_headers[item[0]] = item[1]
-        resp_cookies = {}
+        resp_cookies: dict[str, Any] = {}
         for cookie in resp.cookies.jar:
             resp_cookies[cookie.name] = cookie.value
         bili_api_resp = BiliAPIResponse(

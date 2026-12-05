@@ -10,7 +10,7 @@ from typing import Any, cast
 from .utils.network import Api, Credential
 from .utils.utils import get_api
 
-dlc_lottery_id = {}
+dlc_lottery_id: dict[int, int] = {}
 
 
 API = get_api("garb")
@@ -85,7 +85,7 @@ class DLC:
             credential (Credential | None, optional): 凭据类。Defaults to None.
         """
         self.__act_id = act_id
-        self.__lottery_id = None
+        self.__lottery_id: int | None = None
         self.__basic_info = None
         self.credential: Credential = credential if credential else Credential()
         if dlc_lottery_id.get(self.__act_id):

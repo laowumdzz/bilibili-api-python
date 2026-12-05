@@ -136,7 +136,7 @@ async def get_available_sessions(project_id: int) -> list[Session]:
     Returns:
         list[Session]: 存放场次对象的list
     """
-    rtn_list = []
+    rtn_list: list[Session] = []
     project_info = await get_project_info(project_id)
     for v in project_info["screen_list"]:
         sess_obj = Session(id=v["id"], start_time=v["start_time"], formatted_time=v["name"])

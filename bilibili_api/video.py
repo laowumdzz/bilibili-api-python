@@ -676,7 +676,7 @@ class Video:
                     if p["cid"] == cid:
                         to_seg = p["duration"] // 360 + 1
 
-        danmakus = []
+        danmakus: list[Danmaku] = []
 
         # to_seg 未命中时为 None：cid 取自 __get_cid_by_index，与 pages 中的 cid 必匹配，此处为唯一收窄点
         for seg in range(from_seg, cast(int, to_seg) + 1):

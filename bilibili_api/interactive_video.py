@@ -423,7 +423,7 @@ class InteractiveNode:
             List[InteractiveNode]: 所有子节点
         """
         edge_info = await self.__get_cached_edge_info()
-        nodes = []
+        nodes: list[InteractiveNode] = []
         if edge_info["edges"].get("questions") is None:
             return []
         for node in edge_info["edges"]["questions"][0]["choices"]:
@@ -580,10 +580,10 @@ class InteractiveGraph:
         # get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
         edge_info = cast(dict[str, Any], await self.__parent.get_edge_info(None))
         if "hidden_vars" in edge_info.keys():
-            node_vars = edge_info["hidden_vars"]
+            node_vars: list[dict[str, Any]] = edge_info["hidden_vars"]
         else:
             node_vars = []
-        var_list = []
+        var_list: list[InteractiveVariable] = []
         for var in node_vars:
             var_value = var["value"]
             var_name = var["name"]
@@ -1009,7 +1009,7 @@ class InteractiveVideoDownloader(AsyncEvent):
             indent=2,
         )
 
-        cid_set = set()
+        cid_set: set[int] = set()
         for item in edges_info.values():
             cid = item["cid"]
             if cid not in cid_set:
@@ -1139,7 +1139,7 @@ class InteractiveVideoDownloader(AsyncEvent):
                 # 所有可达顶点 ID 入队
                 queue.insert(0, n)
 
-        cid_set = set()
+        cid_set: set[int] = set()
         for item in edges_info.values():
             cid = item["cid"]
             if cid not in cid_set:
@@ -1186,7 +1186,7 @@ class InteractiveVideoDownloader(AsyncEvent):
 
         fetched_nodes_info: list[node_info] = []
         node_info_dict: dict[int, Any] = {}
-        scripts = []
+        scripts: list[dict[str, Any]] = []
         graph = await self.__video.get_graph()
         queue: list[InteractiveNode] = [await graph.get_root_node()]
         while queue:
@@ -1400,7 +1400,7 @@ class InteractiveVideoDownloader(AsyncEvent):
             indent=2,
         )
 
-        cid_set = set()
+        cid_set: set[int] = set()
         for item in edges_info.values():
             cid = item["cid"]
             if cid not in cid_set:

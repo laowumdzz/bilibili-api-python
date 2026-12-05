@@ -9,7 +9,7 @@ from datetime import datetime
 import json
 import os
 import random
-from typing import Any, TypeVar
+from typing import Any, TypeGuard, TypeVar
 from urllib.parse import quote
 
 from ..exceptions import ApiException, ArgsException, StatementException
@@ -17,6 +17,22 @@ from ..exceptions import ApiException, ArgsException, StatementException
 # get_api 的模块级缓存：field -> 已解析的 JSON 文件内容。
 # API 定义文件为静态只读数据，首次加载后复用，避免每次调用重复磁盘 I/O 与 JSON 解析。
 _api_cache: dict[str, dict[str, Any]] = {}
+
+
+def _is_json_object(value: Any) -> TypeGuard[dict[str, Any]]:
+    """判别 JSON 数据是否为对象。
+
+    `json.load` 的结果为 `Any`；直接 `isinstance(value, dict)` 会让检查器把
+    `Any` 收窄成 `dict[Unknown, Unknown]`，向下游扩散未知类型。`TypeGuard`
+    把它收窄为 `dict[str, Any]`，运行时行为与 `isinstance` 完全一致。
+
+    Args:
+        value (Any): JSON 数据。
+
+    Returns:
+        TypeGuard[dict[str, Any]]: 值为字典时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, dict)
 
 
 def get_api(field: str, *args: Any) -> dict[str, Any]:
@@ -44,7 +60,7 @@ def get_api(field: str, *args: Any) -> dict[str, Any]:
         _api_cache[field_lower] = data
     for arg in args:
         data = data[arg]
-    if isinstance(data, dict):
+    if _is_json_object(data):
         return data.copy()
     return data
 
@@ -180,8 +196,8 @@ def chunk(arr: list[ChunkT], size: int) -> list[list[ChunkT]]:
     if size <= 0:
         raise ArgsException('Parameter "size" must greater than 0')
 
-    result = []
-    temp = []
+    result: list[list[ChunkT]] = []
+    temp: list[ChunkT] = []
 
     for i in range(len(arr)):
         temp.append(arr[i])
@@ -211,7 +227,7 @@ def get_deviceid(separator: str = "-", is_lowercase: bool = False) -> str:
         str: device_id
     """
     template = ["xxxxxxxx", "xxxx", "4xxx", "yxxx", "xxxxxxxxxxxx"]
-    dev_id_group = []
+    dev_id_group: list[str] = []
     for i in range(len(template)):
         s = ""
         group = template[i]
@@ -235,7 +251,7 @@ def raise_for_statement(statement: bool, msg: str = "未满足条件") -> None:
 
 
 def to_form_urlencoded(data: dict[str, Any]) -> str:
-    temp = []
+    temp: list[str] = []
     for [k, v] in data.items():
         temp.append(f"{k}={quote(str(v)).replace('/', '%2F')}")
 
@@ -290,7 +306,7 @@ def restricted_eval(expression: str):
         expression (str): 待求值的表达式
 
     Returns:
-        表达式求值结果。
+        bool | int | float: 表达式求值结果。
 
     Raises:
         ApiException: 表达式语法非法或包含不允许的语法时抛出。
@@ -303,7 +319,7 @@ def restricted_eval(expression: str):
     return _eval_safe_node(node)
 
 
-def _eval_safe_node(node: ast.AST):
+def _eval_safe_node(node: ast.AST) -> bool | int | float:
     """递归求值 restricted_eval 白名单内的 AST 节点。"""
     if isinstance(node, ast.Constant):
         if isinstance(node.value, (bool, int, float)):

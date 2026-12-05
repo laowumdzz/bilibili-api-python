@@ -250,10 +250,10 @@ class AioHTTPClient(BiliAPIClient):
                 proxy=proxy,
             )
         resp_code = resp.status
-        resp_headers = {}
+        resp_headers: dict[str, Any] = {}
         for key, item in resp.headers.items():
             resp_headers[key] = item
-        resp_cookies = {}
+        resp_cookies: dict[str, Any] = {}
         for key, item in resp.cookies.items():
             resp_cookies[key] = item.value
         bili_api_resp = BiliAPIResponse(

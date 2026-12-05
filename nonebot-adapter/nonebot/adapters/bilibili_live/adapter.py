@@ -277,7 +277,7 @@ class Adapter(BaseAdapter):
             )
             .result_dict()
         )
-        hosts = info.get("host_list") or []
+        hosts: list[Any] = info.get("host_list") or []
         if not hosts:
             raise NetworkException(200, "弹幕服务器列表为空")
         host = hosts[0]

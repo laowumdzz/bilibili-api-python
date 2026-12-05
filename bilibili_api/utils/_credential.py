@@ -120,7 +120,7 @@ class Credential(BaseModel):
 
         # pydantic v2 下 kwargs 注入的 extra 字段存于 __pydantic_extra__（不在 __dict__），
         # 合并两者以保持既有语义：附加字段照旧进入 Cookies。
-        extra_fields = getattr(self, "__pydantic_extra__", None) or {}
+        extra_fields: dict[str, Any] = getattr(self, "__pydantic_extra__", None) or {}
         for key, value in {**self.__dict__, **extra_fields}.items():
             if key not in cookies and value is not None:
                 cookies[key] = value

@@ -466,8 +466,8 @@ class VideoDownloadURLDataDetecter:
                 no_hires=no_hires,
                 no_hdr=no_hdr,
             )
-            video_streams = []
-            audio_streams = []
+            video_streams: list[VideoStreamDownloadURL] = []
+            audio_streams: list[AudioStreamDownloadURL] = []
             for stream in data:
                 if isinstance(stream, VideoStreamDownloadURL):
                     video_streams.append(stream)
@@ -505,8 +505,6 @@ class VideoDownloadURLDataDetecter:
 
             video_streams.sort(key=cmp_to_key(video_stream_cmp), reverse=True)
             audio_streams.sort(key=cmp_to_key(audio_stream_cmp), reverse=True)
-            if len(video_streams) == 0:
-                video_streams = [None]
-            if len(audio_streams) == 0:
-                audio_streams = [None]
-            return [video_streams[0], audio_streams[0]]
+            first_video_stream: VideoStreamDownloadURL | None = video_streams[0] if video_streams else None
+            first_audio_stream: AudioStreamDownloadURL | None = audio_streams[0] if audio_streams else None
+            return [first_video_stream, first_audio_stream]

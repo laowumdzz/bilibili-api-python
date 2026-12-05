@@ -907,8 +907,8 @@ class User:
         """
         from . import channel_series
 
-        season_list = []
-        series_list = []
+        season_list: list[dict[str, Any]] = []
+        series_list: list[dict[str, Any]] = []
         tot, cur, pn = 0, 0, 1
         channel_data = await self.get_channel_list(pn=pn, ps=20)
         season_list = channel_data["items_lists"]["seasons_list"]
@@ -920,7 +920,7 @@ class User:
             season_list += channel_data["items_lists"]["seasons_list"]
             series_list += channel_data["items_lists"]["series_list"]
             cur += channel_data["items_lists"]["page"]["page_size"]
-        channels = []
+        channels: list[ChannelSeries] = []
         for item in season_list:
             id_ = item["meta"]["season_id"]
             meta = item["meta"]
