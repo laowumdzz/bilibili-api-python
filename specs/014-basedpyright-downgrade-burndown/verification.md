@@ -297,3 +297,39 @@
 版本定级建议：**PATCH**（v1.5.0 → v1.5.1，措辞同步与澄清，无原则增删）。
 提交信息形如 `docs: amend constitution to v1.5.1 行级忽略注记收编后的原则 III 措辞同步`；
 评审期 Sync Impact Report 须在提交前移除；时点不晚于 B7 合入 `dev`。
+
+## B4（未知类型收尾，2026-12-05）
+
+### MeasurementRecord（B4 前测 / 后测）
+
+- batch: B4 | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前测：目标规则合计 **1,190**；本批 4 条规则名下 548 条
+  （reportUnknownArgumentType 133、reportUnknownMemberType 212、
+  reportUnknownVariableType 195、reportUnknownParameterType 8）。
+- 后测：目标规则合计 **580**；4 条规则两个检查单元均为 **0**；非目标
+  error 级诊断 0。
+- unmasked 口径（T046，B7 输入）：关闭行级忽略总开关后两口径差值
+  **681** 条（全部规则集合），为 B7 收编批次的输入（后续批次数值变化
+  不改写本行）。
+- 修复手段概要：空容器与私有属性注解、TypeGuard 收窄助手、缺省返回类型
+  补注解、无类型 / 存根退化第三方库（betterproto / AES / PyJWT / Pillow /
+  qrcode_terminal / apscheduler）使用点的最小 Protocol 与单点 cast
+  （13 处新增收窄点均附依据并入账）。新增 cast 见
+  ledgers/suppressions.md 的 origin=added 行。
+- 兼容性（S3）：doc_gen 再生零漂移；`uv run pytest -m "not integration"`
+  542 passed（danmaku2ass 回归快照随测）。
+
+### B4 收尾（S4–S7 / T046）
+
+- 成对退役：reportUnknownArgumentType / reportUnknownMemberType /
+  reportUnknownVariableType / reportUnknownParameterType
+  （RETIRED_RULES 记 B4）；两处条目 22 → 18 一致；守卫探针 21 条已退役
+  规则 base / adapter 双单元报出。
+- 负向抽测（落在**基础包**检查单元）：向 emoji.py 注入未注解函数被调用
+  场景 → lint 非零退出，报出 `emoji.py:96:12 - warning: 返回类型未知
+  (reportUnknownVariableType)`；还原后门禁全绿、离线测试 542 passed。
+- T045 存量 cast 复核完成：event.py 的 cast(Any, Casing.SNAKE) 收紧为
+  cast(Casing, …)（betterproto 枚举成员值恰为函数，pyright 推断为值
+  类型）；interactive_video.py 的 cast(int, restricted_eval) 复核结论
+  入账（float 载荷为上游脚本自由度，运行时透传不变）。两处"待复核"
+  标记清零。

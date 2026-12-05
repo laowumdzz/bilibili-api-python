@@ -206,10 +206,6 @@ enableTypeIgnoreComments = true
 # unnecessary cast / unreachable / deprecated）已由 ruff（F / UP / B）硬性把关，
 # 不重复拦截。降档表治理：只减不增——移除条目（重新启用规则）为收紧可随时进行；
 # 新增条目 MUST 附实测计数与理由（contracts/gate-tooling.md）。
-reportUnknownArgumentType = "hint" # 6724
-reportUnknownMemberType = "hint" # 2474
-reportUnknownVariableType = "hint" # 1943
-reportUnknownParameterType = "hint" # 819
 reportAny = "hint" # 272
 reportExplicitAny = "hint" # 82
 reportUnusedCallResult = "hint" # 148

@@ -44,10 +44,6 @@ enableTypeIgnoreComments = true
 # 承接裸 `# type: ignore` 的行级抑制语义（与根配置一致，research.md R4）。
 
 # —— 较轻规则降 hint（与根配置同一张降档表，逐条一致；实测计数见根配置注释）——
-reportUnknownArgumentType = "hint"
-reportUnknownMemberType = "hint"
-reportUnknownVariableType = "hint"
-reportUnknownParameterType = "hint"
 reportAny = "hint"
 reportExplicitAny = "hint"
 reportUnusedCallResult = "hint"

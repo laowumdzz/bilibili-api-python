@@ -44,6 +44,11 @@ RETIRED_RULES: frozenset[str] = frozenset(
         # B0
         "reportUntypedBaseClass",  # 开发依赖 PyQt6 / fastapi 就位后实测两单元为 0
         "reportFunctionMemberAccess",  # 启动时即为 0（"死条目"；签名补全后由 B2 真修）
+        # B4
+        "reportUnknownArgumentType",
+        "reportUnknownMemberType",
+        "reportUnknownVariableType",
+        "reportUnknownParameterType",
         # B3
         "reportUnannotatedClassAttribute",
         "reportUninitializedInstanceVariable",
