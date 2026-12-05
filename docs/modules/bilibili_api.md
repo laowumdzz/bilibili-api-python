@@ -15,6 +15,7 @@ from bilibili_api import ...
 - [class Api()](#class-Api)
   - [async def request()](#async-def-request)
   - [async def request\_with\_cookies()](#async-def-request\_with\_cookies)
+  - [async def result\_dict()](#async-def-result\_dict)
   - [async def result\_list()](#async-def-result\_list)
   - [def update\_data()](#def-update\_data)
   - [def update\_files()](#def-update\_files)
@@ -32,6 +33,22 @@ from bilibili_api import ...
   - [def remove\_event\_listener()](#def-remove\_event\_listener)
   - [def remove\_ignore\_events()](#def-remove\_ignore\_events)
 - [class BiliAPIClient()](#class-BiliAPIClient)
+  - [def \_\_init\_\_()](#def-\_\_init\_\_)
+  - [async def close()](#async-def-close)
+  - [async def download\_chunk()](#async-def-download\_chunk)
+  - [async def download\_close()](#async-def-download\_close)
+  - [def download\_content\_length()](#def-download\_content\_length)
+  - [async def download\_create()](#async-def-download\_create)
+  - [def get\_wrapped\_session()](#def-get\_wrapped\_session)
+  - [async def request()](#async-def-request)
+  - [def set\_proxy()](#def-set\_proxy)
+  - [def set\_timeout()](#def-set\_timeout)
+  - [def set\_trust\_env()](#def-set\_trust\_env)
+  - [def set\_verify\_ssl()](#def-set\_verify\_ssl)
+  - [async def ws\_close()](#async-def-ws\_close)
+  - [async def ws\_create()](#async-def-ws\_create)
+  - [async def ws\_recv()](#async-def-ws\_recv)
+  - [async def ws\_send()](#async-def-ws\_send)
 - [class BiliAPIFile()](#class-BiliAPIFile)
 - [class BiliAPIResponse()](#class-BiliAPIResponse)
   - [def json()](#def-json)
@@ -111,7 +128,13 @@ from bilibili_api import ...
 - [class ResponseException()](#class-ResponseException)
 - [class SQLiteCredentialStoreManager()](#class-SQLiteCredentialStoreManager)
   - [def \_\_init\_\_()](#def-\_\_init\_\_)
+  - [async def add\_credential()](#async-def-add\_credential)
   - [async def close()](#async-def-close)
+  - [def db\_path()](#def-db\_path)
+  - [def key\_path()](#def-key\_path)
+  - [async def read\_data()](#async-def-read\_data)
+  - [async def remove\_credential()](#async-def-remove\_credential)
+  - [async def store\_data()](#async-def-store\_data)
 - [class SpecialDanmaku()](#class-SpecialDanmaku)
   - [def \_\_init\_\_()](#def-\_\_init\_\_)
 - [class StatementException()](#class-StatementException)
@@ -223,6 +246,29 @@ from bilibili_api import ...
 | `raw` | `bool` | 是否不提取 data 或 result 字段。 Defaults to False. |
 
 **Returns:** `tuple[int | str | dict | bytes | None, dict]`:  第 1 项与 request(raw=...) 的返回一致；第 2 项为本响应下发的 Cookie 字典。
+
+
+Raises:
+NetworkException: 网络错误或响应码非 200。
+ResponseCodeException: 接口返回错误码。
+WbiRetryTimesExceedException: wbi 重试次数超限。
+
+
+
+### async def result_dict()
+
+获取请求结果并收窄为 dict 类型返回。
+
+供声明返回 dict 的接口调用点使用的链尾类型化访问器：请求链路与
+request() 完全一致（状态码校验、code 校验、data / result 字段提取、
+-403 时的 wbi 重试），仅在返回前做一次中心化类型收窄。收窄逻辑
+集中在此处，替代在约 380 个业务模块调用点散落 cast（特性
+005 FR-004）。request() / result 的联合返回类型
+与行为保持不变，本访问器为纯增量选项。
+
+
+
+**Returns:** `dict`:  接口返回的 data 或 result 字段数据。
 
 
 Raises:
@@ -425,6 +471,226 @@ API 基类异常。
 
 
 请求客户端抽象类。通过对第三方模块请求客户端的封装令模块可对其进行调用。
+
+
+
+### def \_\_init\_\_()
+
+
+| name | type | description |
+| - | - | - |
+| `proxy` | `str, optional` | 代理地址. Defaults to "". |
+| `timeout` | `float, optional` | 请求超时时间. Defaults to 0.0. |
+| `verify_ssl` | `bool, optional` | 是否验证 SSL. Defaults to True. |
+| `trust_env` | `bool, optional` | `trust_env`. Defaults to True. |
+| `session` | `object, optional` | 会话对象. Defaults to None. |
+| `Note: 仅当用户只提供 `session` 参数且用户中途未调用 `set_xxx` 函数才使用用户提供的 `session`。` | `` | 仅当用户只提供 `session` 参数且用户中途未调用 `set_xxx` 函数才使用用户提供的 `session`。 |
+
+
+### async def close()
+
+关闭请求客户端，即关闭封装的第三方会话对象
+
+
+
+
+
+
+### async def download_chunk()
+
+下载部分文件
+
+
+| name | type | description |
+| - | - | - |
+| `cnt` | `int` | 下载编号 |
+
+**Returns:** `bytes`:  字节
+
+
+
+
+### async def download_close()
+
+结束下载
+
+
+| name | type | description |
+| - | - | - |
+| `cnt` | `int` | 下载编号 |
+
+
+
+
+### def download_content_length()
+
+获取下载总字节数
+
+
+| name | type | description |
+| - | - | - |
+| `cnt` | `int` | 下载编号 |
+
+**Returns:** `int`:  下载总字节数
+
+
+
+
+### async def download_create()
+
+开始下载文件
+
+
+| name | type | description |
+| - | - | - |
+| `url` | `str, optional` | 请求地址. Defaults to "". |
+| `headers` | `Dict \| None, optional` | 请求头. Defaults to None（等价于 {}）. |
+
+**Returns:** `int`:  下载编号，用于后续操作。
+
+
+
+
+### def get_wrapped_session()
+
+获取封装的第三方会话对象
+
+
+
+**Returns:** `object`:  第三方会话对象
+
+
+
+
+### async def request()
+
+进行 HTTP 请求
+
+
+| name | type | description |
+| - | - | - |
+| `method` | `str, optional` | 请求方法. Defaults to "". |
+| `url` | `str, optional` | 请求地址. Defaults to "". |
+| `params` | `Dict \| None, optional` | 请求参数. Defaults to None（等价于 {}）. |
+| `data` | `Union[Dict, str, bytes] \| None, optional` | 请求数据. Defaults to None（等价于 {}）. |
+| `files` | `Dict[str, BiliAPIFile] \| None, optional` | 请求文件. Defaults to None（等价于 {}）. |
+| `headers` | `Dict \| None, optional` | 请求头. Defaults to None（等价于 {}）. |
+| `cookies` | `Dict \| None, optional` | 请求 Cookies. Defaults to None（等价于 {}）. |
+| `allow_redirects` | `bool, optional` | 是否允许重定向. Defaults to True. |
+| `proxy` | `str \| None, optional` | 本次请求使用的代理地址. Defaults to None. |
+
+**Returns:** `BiliAPIResponse`:  响应对象
+
+
+Note: 无需实现 data 为 str 且 files 不为空的情况。
+proxy 为 None 时沿用客户端自身配置（即全局 `request_settings` 的代理），
+非 None 时本次请求单独使用该代理，不得修改任何全局/实例级长期配置。
+第三方自定义客户端可不实现该参数，`Api` 请求前会自动探测并降级。
+
+
+
+### def set_proxy()
+
+设置代理地址
+
+
+| name | type | description |
+| - | - | - |
+| `proxy` | `str, optional` | 代理地址. Defaults to "". |
+
+
+
+
+### def set_timeout()
+
+设置请求超时时间
+
+
+| name | type | description |
+| - | - | - |
+| `timeout` | `float, optional` | 请求超时时间. Defaults to 0.0. |
+
+
+
+
+### def set_trust_env()
+
+设置 `trust_env`
+
+
+| name | type | description |
+| - | - | - |
+| `trust_env` | `bool, optional` | `trust_env`. Defaults to True. |
+
+
+
+
+### def set_verify_ssl()
+
+设置是否验证 SSL
+
+
+| name | type | description |
+| - | - | - |
+| `verify_ssl` | `bool, optional` | 是否验证 SSL. Defaults to True. |
+
+
+
+
+### async def ws_close()
+
+关闭 WebSocket 连接
+
+
+| name | type | description |
+| - | - | - |
+| `cnt` | `int` | WebSocket 连接编号 |
+
+
+
+
+### async def ws_create()
+
+创建 WebSocket 连接
+
+
+| name | type | description |
+| - | - | - |
+| `url` | `str, optional` | WebSocket 地址. Defaults to "". |
+| `params` | `Dict \| None, optional` | WebSocket 参数. Defaults to None（等价于 {}）. |
+| `headers` | `Dict \| None, optional` | WebSocket 头. Defaults to None（等价于 {}）. |
+
+**Returns:** `int`:  WebSocket 连接编号，用于后续操作。
+
+
+
+
+### async def ws_recv()
+
+接受 WebSocket 数据
+
+
+| name | type | description |
+| - | - | - |
+| `cnt` | `int` | WebSocket 连接编号 |
+
+**Returns:** `Tuple[bytes, BiliWsMsgType]`:  WebSocket 数据和状态
+
+
+Note: 建议实现此函数时支持其他线程关闭不阻塞，除基础状态同时实现 CLOSING, CLOSED。
+
+
+
+### async def ws_send()
+
+发送 WebSocket 数据
+
+
+| name | type | description |
+| - | - | - |
+| `cnt` | `int` | WebSocket 连接编号 |
+| `data` | `bytes` | WebSocket 数据 |
+
 
 
 
@@ -1434,6 +1700,28 @@ Raises:
 | `db_path` | `str \| Path \| None, optional` | 数据库文件路径；None 时取 |
 
 
+### async def add_credential()
+
+添加或覆盖一条凭据（覆写基类以增加落盘失败回滚，FR-004）。
+
+校验、返回值与加锁语义与基类一致（FR-002）；auto_persist 落盘失败时
+回滚该 uid 的内存态（新增则回删、覆盖则还原旧值）后重抛原异常，
+保证内存态不受损。
+
+
+| name | type | description |
+| - | - | - |
+| `uid` | `int` | 用户 ID，须与 credential.dedeuserid 一致。 |
+| `credential` | `Credential` | 凭据实例。 |
+| `auto_persist` | `bool, optional` | 是否自动持久化. Defaults to True. |
+
+**Returns:** `bool`:  True 为新 uid，False 为覆盖了同 uid 的旧记录。
+
+
+Raises:
+ValueError: uid 与 credential.dedeuserid 不一致（基类校验，原样传播）。
+
+
 ### async def close()
 
 显式关闭数据库连接（实现附加 API，基类无此方法；幂等）。
@@ -1442,6 +1730,77 @@ Raises:
 
 Raises:
 
+
+
+
+
+### def db_path()
+
+实际生效的数据库文件路径（默认解析后的绝对路径）。
+
+
+
+**Returns:** `Path`:  数据库文件路径。
+
+
+
+
+### def key_path()
+
+实际生效的密钥文件路径（默认解析后的绝对路径）。
+
+
+
+**Returns:** `Path`:  密钥文件路径。
+
+
+
+
+### async def read_data()
+
+读出所有持久化数据凭证并实例化管理器返回。
+
+不验证凭证是否过期或可用，只读；记录按插入顺序（order_seq 升序）返回。
+经 cls() 取单例后复用实例连接与配置（research.md D8）。
+
+
+
+**Returns:** `dict[int, Credential]`:  全部持久化凭据，键为 uid，按插入顺序排列。
+
+
+
+
+### async def remove_credential()
+
+移除凭据（覆写基类以增加落盘失败回滚，FR-004）。
+
+校验、返回值与加锁语义与基类一致（FR-002）；auto_persist 落盘失败时
+将该 uid 放回内存后重抛原异常，保证内存态不受损。
+
+
+| name | type | description |
+| - | - | - |
+| `uid` | `int` | 用户 ID。 |
+| `auto_persist` | `bool, optional` | 是否自动持久化. Defaults to True. |
+
+**Returns:** `bool`:  是否移除成功。
+
+
+Raises:
+
+
+### async def store_data()
+
+持久化给定快照；失败抛异常。
+
+单事务内全量重写 credential 表：DELETE 后按内存快照顺序以
+MAX(order_seq)+1 重排 INSERT，并更新 meta（原子，FR-004）。失败时
+回滚事务，上一次落盘数据不受影响。
+
+
+| name | type | description |
+| - | - | - |
+| `credentials` | `Dict[int, Credential]` | 内存态凭据快照，按插入顺序排列。 |
 
 
 

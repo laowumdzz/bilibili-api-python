@@ -17,6 +17,7 @@ from bilibili_api import session
   - [def \_\_init\_\_()](#def-\_\_init\_\_)
   - [def close()](#def-close)
   - [def get\_status()](#def-get\_status)
+  - [def on()](#def-on)
   - [async def reply()](#async-def-reply)
   - [async def run()](#async-def-run)
   - [async def start()](#async-def-start)
@@ -115,6 +116,24 @@ from bilibili_api import session
 
 **Returns:** `int`:  0 初始化，1 已连接，2 断开连接中，3 已断开，4 错误
 
+
+
+
+### def on()
+
+重载装饰器注册事件监听器
+
+
+| name | type | description |
+| - | - | - |
+| `event_name` | `EventType \| str, optional` | 事件类型（EventType 枚举或事件名）。Defaults to None。 |
+| `**kwargs  : 兼容垫层，仅用于吸收旧参数名 event_type（已弃用）。` | `` | 兼容垫层，仅用于吸收旧参数名 event_type（已弃用）。 |
+
+**Returns:** `Callable`:  装饰器
+
+
+Raises:
+TypeError: 未提供事件类型。
 
 
 

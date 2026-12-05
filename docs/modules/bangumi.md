@@ -34,11 +34,27 @@ from bilibili_api import bangumi
 - [class BangumiType()](#class-BangumiType)
 - [class Episode()](#class-Episode)
   - [def \_\_init\_\_()](#def-\_\_init\_\_)
+  - [async def get\_ai\_conclusion()](#async-def-get\_ai\_conclusion)
+  - [async def get\_aid()](#async-def-get\_aid)
   - [async def get\_bangumi()](#async-def-get\_bangumi)
   - [async def get\_bangumi\_from\_episode()](#async-def-get\_bangumi\_from\_episode)
+  - [async def get\_bvid()](#async-def-get\_bvid)
+  - [async def get\_cid()](#async-def-get\_cid)
+  - [async def get\_danmaku\_view()](#async-def-get\_danmaku\_view)
+  - [async def get\_danmaku\_xml()](#async-def-get\_danmaku\_xml)
+  - [async def get\_danmakus()](#async-def-get\_danmakus)
+  - [async def get\_download\_url()](#async-def-get\_download\_url)
   - [def get\_epid()](#def-get\_epid)
   - [async def get\_episode\_info()](#async-def-get\_episode\_info)
+  - [async def get\_history\_danmaku\_index()](#async-def-get\_history\_danmaku\_index)
+  - [async def get\_pbp()](#async-def-get\_pbp)
+  - [async def get\_player\_info()](#async-def-get\_player\_info)
+  - [async def get\_subtitle()](#async-def-get\_subtitle)
+  - [async def recall\_danmaku()](#async-def-recall\_danmaku)
+  - [async def send\_danmaku()](#async-def-send\_danmaku)
   - [async def set\_epid()](#async-def-set\_epid)
+  - [async def set\_favorite()](#async-def-set\_favorite)
+  - [async def submit\_subtitle()](#async-def-submit\_subtitle)
   - [async def turn\_to\_video()](#async-def-turn\_to\_video)
 - [class IndexFilter()](#class-IndexFilter)
   - [class Area()](#class-Area)
@@ -307,6 +323,31 @@ from bilibili_api import bangumi
 | `credential` | `Credential, optional` | 凭据. Defaults to None. |
 
 
+### async def get_ai_conclusion()
+
+获取稿件 AI 总结结果。
+
+
+| name | type | description |
+| - | - | - |
+| `up_mid` | `Optional, int` | up 主的 mid。 |
+
+**Returns:** `dict`:  调用 API 返回的结果。
+
+
+
+
+### async def get_aid()
+
+获取 AID。
+
+
+
+**Returns:** `int`:  AID。
+
+
+
+
 ### async def get_bangumi()
 
 获取对应的番剧
@@ -325,6 +366,93 @@ from bilibili_api import bangumi
 
 
 **Returns:** `Bangumi`:  输入的集对应的番剧类
+
+
+
+
+### async def get_bvid()
+
+获取 BVID。
+
+
+
+**Returns:** `str`:  BVID。
+
+
+
+
+### async def get_cid()
+
+获取稿件 cid
+
+
+| name | type | description |
+| - | - | - |
+| `page_index` | `int, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to 0. |
+
+**Returns:** `int`:  cid
+
+
+
+
+### async def get_danmaku_view()
+
+获取弹幕设置、特殊弹幕、弹幕数量、弹幕分段等信息。
+
+
+| name | type | description |
+| - | - | - |
+| `page_index` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+| `cid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+
+**Returns:** `dict`:  二进制流解析结果
+
+
+
+
+### async def get_danmaku_xml()
+
+获取所有弹幕的 xml 源文件（非装填）
+
+
+| name | type | description |
+| - | - | - |
+| `page_index` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+| `cid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+
+**Returns:** `str`:  文件源
+
+
+
+
+### async def get_danmakus()
+
+获取弹幕
+
+
+| name | type | description |
+| - | - | - |
+| `date` | `datetime.date \| None, optional` | 指定某一天查询弹幕. Defaults to None. (不指定某一天) |
+| `from_seg` | `int, optional` | 从第几段开始(0 开始编号，None 为从第一段开始，一段 6 分钟). Defaults to None. |
+| `to_seg` | `int, optional` | 到第几段结束(0 开始编号，None 为到最后一段，包含编号的段，一段 6 分钟). Defaults to None. |
+
+**Returns:** `dict[Danmaku]`:  弹幕列表
+
+
+
+
+### async def get_download_url()
+
+获取番剧剧集下载信息。
+
+
+| name | type | description |
+| - | - | - |
+| `page_index` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+| `cid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+| `html5` | `bool, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to False. |
+
+**Returns:** `dict`:  调用 API 返回的结果。
 
 
 
@@ -349,6 +477,92 @@ from bilibili_api import bangumi
 
 
 
+### async def get_history_danmaku_index()
+
+获取特定月份存在历史弹幕的日期。
+
+
+| name | type | description |
+| - | - | - |
+| `date` | `datetime.date \| None, optional` | 精确到年月. Defaults to None。 |
+
+**Returns:** `None | List[str]`:  调用 API 返回的结果。不存在时为 None。
+
+
+
+
+### async def get_pbp()
+
+获取高能进度条
+
+
+| name | type | description |
+| - | - | - |
+| `page_index` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+| `cid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+
+**Returns:** `dict`:  调用 API 返回的结果
+
+
+
+
+### async def get_player_info()
+
+获取视频上一次播放的记录，字幕和地区信息。需要分集的 cid, 返回数据中含有json字幕的链接
+
+
+| name | type | description |
+| - | - | - |
+| `cid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略，本方法始终使用分集 cid。Defaults to None. |
+| `epid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略，本方法始终使用分集 epid。Defaults to None. |
+
+**Returns:** `dict`:  调用 API 返回的结果
+
+
+
+
+### async def get_subtitle()
+
+获取字幕信息
+
+
+| name | type | description |
+| - | - | - |
+| `cid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略，本方法始终使用分集 cid。Defaults to None. |
+
+**Returns:** `dict`:  调用 API 返回的结果（沿用父类 dict 声明；分集字幕缺失时运行时为 None，属既有形态）。
+
+
+
+
+### async def recall_danmaku()
+
+撤回弹幕。
+
+
+| name | type | description |
+| - | - | - |
+| `dmid` | `int` | 弹幕 id |
+
+**Returns:** `dict`:  调用 API 返回的结果。
+
+
+
+
+### async def send_danmaku()
+
+发送弹幕。
+
+
+| name | type | description |
+| - | - | - |
+| `danmaku` | `Danmaku \| None` | Danmaku 类。 |
+
+**Returns:** `dict`:  调用 API 返回的结果。
+
+
+
+
 ### async def set_epid()
 
 设置 epid
@@ -357,6 +571,60 @@ from bilibili_api import bangumi
 | name | type | description |
 | - | - | - |
 | `epid` | `int` | epid |
+
+
+
+
+### async def set_favorite()
+
+设置视频收藏状况。
+
+
+| name | type | description |
+| - | - | - |
+| `add_media_ids` | `List[int] \| None, optional` | 要添加到的收藏夹 ID. Defaults to None（等价于 []）. |
+| `del_media_ids` | `List[int] \| None, optional` | 要移出的收藏夹 ID. Defaults to None（等价于 []）. |
+
+**Returns:** `dict`:  调用 API 返回结果。
+
+
+
+
+### async def submit_subtitle()
+
+上传字幕
+
+字幕数据 data 参考：
+
+```json
+{
+  "font_size": "float: 字体大小，默认 0.4",
+  "font_color": "str: 字体颜色，默认 "#FFFFFF"",
+  "background_alpha": "float: 背景不透明度，默认 0.5",
+  "background_color": "str: 背景颜色，默认 "#9C27B0"",
+  "Stroke": "str: 描边，目前作用未知，默认为 "none"",
+  "body": [
+{
+  "from": "int: 字幕开始时间（秒）",
+  "to": "int: 字幕结束时间（秒）",
+  "location": "int: 字幕位置，默认为 2",
+  "content": "str: 字幕内容"
+}
+  ]
+}
+```
+
+
+| name | type | description |
+| - | - | - |
+| `lan` | `str` | 字幕语言代码，参考 https |
+| `data` | `Dict` | 字幕数据 |
+| `submit` | `bool` | 是否提交，不提交为草稿 |
+| `sign` | `bool` | 是否署名 |
+| `page_index` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+| `cid` | `int \| None, optional` | 仅为与父类 Video 签名保持兼容；Episode 无分 P 概念，传入值会被忽略. Defaults to None. |
+
+**Returns:** `dict`:  API 调用返回结果
 
 
 
