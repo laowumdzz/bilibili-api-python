@@ -291,6 +291,7 @@ class Event:
     msg_type: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
     msg_key: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
     timestamp: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    content: str | int | Picture | Video  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
     def __init__(self, data: dict[str, Any], self_uid: int):
         """
@@ -337,14 +338,14 @@ class Event:
         """
         更新消息内容
         """
-        content: dict[str, Any] = json.loads(self.content)  # type: ignore
+        content: dict[str, Any] = json.loads(str(self.content))
         mt = self.msg_type
 
         if mt == EventType.TEXT.value:
-            self.content: str | int | Picture | Video = content.get("content")  # type: ignore
+            self.content = content.get("content")
 
         elif mt == EventType.WELCOME.value:
-            self.content = content.get("content") + str(content.get("group_id"))  # type: ignore
+            self.content = content.get("content") + str(content.get("group_id"))
 
         elif mt == EventType.WITHDRAW.value:
             self.content = str(content)

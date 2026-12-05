@@ -299,13 +299,13 @@ class Article:
             node_list: list[Node] = []
 
             for e in el.contents:  # type: ignore
-                if type(e) is element.NavigableString:  # pyright: ignore[reportUnnecessaryComparison]  # 精确类型判定（排除 Comment 等 NavigableString 子类被当作文本节点），bs4 无类型信息下的有意形态
+                if type(e) is element.NavigableString:
                     # 文本节点
-                    node = TextNode(e)  # type: ignore
+                    node = TextNode(e)
                     node_list.append(node)
                     continue
 
-                e: BeautifulSoup = e
+                e = cast(Tag, e)  # NavigableString 已由上方分支 continue 排除，余下必为 Tag
                 if e.name == "p":
                     # 段落
                     node = ParagraphNode()
@@ -352,14 +352,15 @@ class Article:
                             node_list += await parse(e)
 
                     elif "class" in e.attrs:
-                        className = e.attrs["class"][0]
+                        className: str = e.attrs["class"][0]
 
                         if "font-size" in className:
                             # 字体大小
                             node = FontSizeNode()
                             node_list.append(node)
 
-                            node.size = int(re.search(r"font-size-(\d\d)", className)[1])  # type: ignore
+                            font_size_text: str = re.search(r"font-size-(\d\d)", className)[1]  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中
+                            node.size = int(font_size_text)
                             node.children = await parse(e)
 
                         elif "color" in className:
@@ -367,8 +368,8 @@ class Article:
                             node = ColorNode()
                             node_list.append(node)
 
-                            color_text = re.search("color-(.*);?", className)[1]  # type: ignore
-                            node.color = ARTICLE_COLOR_MAP[color_text]
+                            color_match: str = re.search("color-(.*);?", className)[1]  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中
+                            node.color = ARTICLE_COLOR_MAP[color_match]
 
                             node.children = await parse(e)
                         else:
@@ -459,7 +460,7 @@ class Article:
                                     node = ImageNode()
                                     node_list.append(node)
 
-                                    node.url = e.find("img").attrs["data-src"]  # type: ignore
+                                    node.url = str(e.find("img").attrs["data-src"])  # pyright: ignore[reportOptionalMemberAccess]  # 既有运行形态：img 缺失时沿 At 的链式取值短路（bs4 find 返回 Tag | None）
 
                                     figcaption_el: BeautifulSoup = e.find("figcaption")  # type: ignore
 
@@ -471,9 +472,9 @@ class Article:
                                 node = ImageNode()
                                 node_list.append(node)
 
-                                node.url = e.find("img").attrs["src"]  # type: ignore
+                                node.url = str(e.find("img").attrs["src"])  # pyright: ignore[reportOptionalMemberAccess]  # 同上：bs4 find 可返回 None，沿既有运行形态
 
-                                figcaption_el: BeautifulSoup = e.find("figcaption")  # type: ignore
+                                figcaption_el = e.find("figcaption")
 
                                 if figcaption_el:
                                     if figcaption_el.contents:

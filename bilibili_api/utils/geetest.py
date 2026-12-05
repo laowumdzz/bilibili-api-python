@@ -51,6 +51,9 @@ class GeetestMeta:
 
 
 class DocHandler(http.server.BaseHTTPRequestHandler):
+    # urlhandler 由 ServerThread 在启动时以 staticmethod 注入（运行时契约见 ServerThread.__init__）
+    urlhandler: Callable[[str, str], str]
+
     def do_GET(self):
         """Process a request from an HTML browser.
 
@@ -64,7 +67,7 @@ class DocHandler(http.server.BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", f"{content_type}; charset=UTF-8")
         self.end_headers()
-        self.wfile.write(self.urlhandler(self.path, content_type).encode("utf-8"))  # type: ignore
+        _ = self.wfile.write(self.urlhandler(self.path, content_type).encode("utf-8"))
 
     @override
     def log_message(self, format: str, *args: Any) -> None:
@@ -73,6 +76,10 @@ class DocHandler(http.server.BaseHTTPRequestHandler):
 
 
 class DocServer(http.server.HTTPServer):
+    # base / handler 由 ServerThread.run 在启动时注入（等价 http.server.HTTPServer 组装形态）
+    base: type[http.server.HTTPServer]
+    handler: type[http.server.BaseHTTPRequestHandler]
+
     def __init__(self, host: str, port: int, callback: Callable[["DocServer"], None]):  # pyright: ignore[reportMissingSuperCall]  # 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行
         self.host: str = host
         self.address: tuple[str, int] = (self.host, port)

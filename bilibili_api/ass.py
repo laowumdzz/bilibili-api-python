@@ -81,7 +81,7 @@ class AssSubtitleObject:
                 if isinstance(self.__obj, Episode) or "https:" not in url:
                     url = "https:" + url
 
-                self.__json_subtitle_data = await Api(url=url, method="GET").request(raw=True)  # type: ignore
+                self.__json_subtitle_data: dict[str, Any] = await Api(url=url, method="GET").request(raw=True)
                 return self.__json_subtitle_data["body"]  # type: ignore
 
         raise ArgsException("没有找到指定字幕")
