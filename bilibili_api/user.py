@@ -282,7 +282,7 @@ class User:
             dict: 调用接口返回的内容。
         """
         api = API["info"]["user_tag"]
-        params = {"vmid": self.__uid}  # , "pn": pn, "ps": ps}
+        params = {"vmid": self.__uid, "pn": pn, "ps": ps}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
     async def get_space_notice(self) -> dict[str, Any]:

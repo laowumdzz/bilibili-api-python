@@ -442,11 +442,11 @@ async def parse_episode(url: URL, credential: Credential) -> Episode | int:
 
             if video_short_id[:2].upper() == "EP":
                 epid = int(video_short_id[2:])
-                return Episode(epid=epid)
+                return Episode(epid=epid, credential=credential)
             elif video_short_id[:2].upper() == "SS":
                 bangumi = Bangumi(ssid=int(video_short_id[2:]))
                 epid = (await bangumi.get_episodes())[0].get_epid()
-                return Episode(epid=epid)
+                return Episode(epid=epid, credential=credential)
     return -1
 
 
