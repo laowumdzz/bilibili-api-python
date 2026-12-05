@@ -73,6 +73,13 @@ RETIRED_RULES: frozenset[str] = frozenset(
         "reportPrivateLocalImportUsage",  # B5 反爬层内私有导入给出「反爬集中管理」依据后实测归零
         "reportUnsafeMultipleInheritance",  # B5 适配器异常层次 MRO 复核后实测归零（既有设计）
         "reportImplicitAbstractClass",  # B5 适配器抽象基类补 ABC 声明后实测归零
+        # B6
+        "reportUnusedCallResult",  # B6 135 处协议性返回值统一显式丢弃（_ = f()）后两单元实测归零
+        "reportUnnecessaryComparison",  # B6 恒真判定三分处置（缺陷修复 / 注解如实化 / 防御保留）后归零
+        "reportUnnecessaryIsInstance",  # B6 同上三分处置后归零
+        "reportUnreachable",  # B6 不可达死分支移除 + 注解外输入守卫保留入账后归零
+        "reportUnusedParameter",  # B6 缺陷修复（pn/ps、credential 透传）+ 回调占位逐处入账后归零
+        "reportUnusedFunction",  # B6 死代码删除（3 处）+ 跨模块分析盲区逐处入账后归零
     }
 )
 ACTIVE_RULES: frozenset[str] = (frozenset(RETAINED_RULES) | frozenset(TARGET_RULES)) - RETIRED_RULES
