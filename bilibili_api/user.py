@@ -248,7 +248,6 @@ class User:
         if credential is None:
             credential = Credential()
         self.credential: Credential = credential
-        self.__self_info = None
 
     async def get_user_info(self) -> dict[str, Any]:
         """
@@ -261,19 +260,6 @@ class User:
         """
         params = {"mid": self.__uid, "w_webid": await self.get_access_id()}
         return await Api(**API["info"]["info"], credential=self.credential).update_params(**params).result_dict()
-
-    async def __get_self_info(self) -> dict[str, Any]:
-        """
-        获取自己的信息。如果存在缓存则使用缓存。
-
-        Returns:
-            dict: 调用接口返回的内容。
-        """
-        if self.__self_info is not None:
-            return self.__self_info
-
-        self.__self_info = await self.get_user_info()
-        return self.__self_info
 
     def get_uid(self) -> int:
         """
