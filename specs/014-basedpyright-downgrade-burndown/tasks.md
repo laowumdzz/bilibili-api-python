@@ -155,13 +155,13 @@ description: "Task list for feature 014-basedpyright-downgrade-burndown"
 
 > 开工第一步：执行流程 S1（B4 前测）。规划实测地基之后未知类型类残余约 950 条（research.md R1），下列热点为副本实验的分布，以本批前测为准，可按实测重新分组但 MUST NOT 缩小范围；先修被多方调用的源头函数（`bilibili_api/utils/utils.py`、`bilibili_api/utils/_danmaku_parse.py`、`bilibili_api/utils/AsyncEvent.py` 等），每完成一组重跑审计，连带消退的站点不单独处理；修复需要改动他组文件时，先完成该文件所属任务再串行。本批的"均为 0"以常规口径（行级忽略总开关仍开启）为准，不含被裸 `# type: ignore` 压制的隐藏诊断（规划实测约 38 条未知类型类）——那部分在 B7 收编时真修；本批收尾用审计脚本的可选口径测出并登记，作为 B7 的输入。
 
-- [ ] T040 [P] [US3] 适配器 `nonebot-adapter/nonebot/adapters/bilibili_live/event.py` 未知类型热点（规划实测约 132 条：未知实参类型 63、未知成员类型 22、未知变量类型 47）。
-- [ ] T041 [P] [US3] `bilibili_api/article.py`（约 144 条）、`bilibili_api/opus.py`（约 28 条）、`bilibili_api/note.py` 的未知类型残余。
-- [ ] T042 [P] [US3] 弹幕链路未知类型残余：`bilibili_api/utils/danmaku2ass.py`（约 67 条）、`bilibili_api/_live_danmaku.py`（约 66 条）、`bilibili_api/utils/_danmaku_parse.py`（约 28 条）；`tests/test_offline_danmaku2ass.py` 回归快照保持通过。
-- [ ] T043 [P] [US3] `bilibili_api/dynamic.py`（约 63 条）、`bilibili_api/utils/utils.py`（约 44 条）、`bilibili_api/utils/geetest.py`（约 33 条）的未知类型残余。
-- [ ] T044 [US3] 未知类型长尾清零（在 T040–T043 之后）：其余文件按审计脚本的逐文件明细逐处修复，直至 `reportUnknownArgumentType`、`reportUnknownMemberType`、`reportUnknownVariableType`、`reportUnknownParameterType` 在两个检查单元均为 0；`Any` ONLY 承接开放 JSON 数据（contracts/annotation-conventions.md 第 1 节），MUST NOT 以 `Any` 替代可写明的库自有类型。
-- [ ] T045 [US3] 存量 `cast` 收窄点复核（`specs/014-basedpyright-downgrade-burndown/ledgers/suppressions.md` 中 `origin = legacy` 的 `cast` 行，约 91 处）：清除 T007 标记的"待复核"——仍有必要且依据成立的保留（就地依据注释齐备）；已无必要的删除（`reportUnnecessaryCast` 已在 B1 恢复拦截）；属批量消音的改为精确注解或 `isinstance` 收窄；账本随源码同步增删。
-- [ ] T046 [US3] B4 收尾（流程 S3–S7）：以审计脚本可选口径（关闭行级忽略总开关）测一次被裸注记压制的目标规则存量并登记到 B4 节，作为 B7 的输入；退役四条未知类型规则（预期 4 条，条目 22 → 18；连带归零者一并退役）；文档再生与签名快照对比；负向抽测落在基础包检查单元；记账到 `specs/014-basedpyright-downgrade-burndown/verification.md` B4 节。
+- [X] T040 [P] [US3] 适配器 `nonebot-adapter/nonebot/adapters/bilibili_live/event.py` 未知类型热点（规划实测约 132 条：未知实参类型 63、未知成员类型 22、未知变量类型 47）。
+- [X] T041 [P] [US3] `bilibili_api/article.py`（约 144 条）、`bilibili_api/opus.py`（约 28 条）、`bilibili_api/note.py` 的未知类型残余。
+- [X] T042 [P] [US3] 弹幕链路未知类型残余：`bilibili_api/utils/danmaku2ass.py`（约 67 条）、`bilibili_api/_live_danmaku.py`（约 66 条）、`bilibili_api/utils/_danmaku_parse.py`（约 28 条）；`tests/test_offline_danmaku2ass.py` 回归快照保持通过。
+- [X] T043 [P] [US3] `bilibili_api/dynamic.py`（约 63 条）、`bilibili_api/utils/utils.py`（约 44 条）、`bilibili_api/utils/geetest.py`（约 33 条）的未知类型残余。
+- [X] T044 [US3] 未知类型长尾清零（在 T040–T043 之后）：其余文件按审计脚本的逐文件明细逐处修复，直至 `reportUnknownArgumentType`、`reportUnknownMemberType`、`reportUnknownVariableType`、`reportUnknownParameterType` 在两个检查单元均为 0；`Any` ONLY 承接开放 JSON 数据（contracts/annotation-conventions.md 第 1 节），MUST NOT 以 `Any` 替代可写明的库自有类型。
+- [X] T045 [US3] 存量 `cast` 收窄点复核（`specs/014-basedpyright-downgrade-burndown/ledgers/suppressions.md` 中 `origin = legacy` 的 `cast` 行，约 91 处）：清除 T007 标记的"待复核"——仍有必要且依据成立的保留（就地依据注释齐备）；已无必要的删除（`reportUnnecessaryCast` 已在 B1 恢复拦截）；属批量消音的改为精确注解或 `isinstance` 收窄；账本随源码同步增删。
+- [X] T046 [US3] B4 收尾（流程 S3–S7）：以审计脚本可选口径（关闭行级忽略总开关）测一次被裸注记压制的目标规则存量并登记到 B4 节，作为 B7 的输入；退役四条未知类型规则（预期 4 条，条目 22 → 18；连带归零者一并退役）；文档再生与签名快照对比；负向抽测落在基础包检查单元；记账到 `specs/014-basedpyright-downgrade-burndown/verification.md` B4 节。
 
 ### B5 覆写与设计约定
 
