@@ -390,3 +390,57 @@
   0 warnings / 0 notes）、离线测试 542 passed、docs 无漂移、打包边界
   校验通过。
 
+## B6（可疑信号定性，2026-12-06）
+
+### MeasurementRecord（B6 前测 / 后测）
+
+- batch: B6 | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前测：目标规则合计 **380**（即 B5 后测；本批 6 条规则 B5 后测名下
+  223 条：reportUnusedCallResult 135、reportIgnoreCommentWithoutRule
+  与 reportUnnecessaryTypeIgnoreComment 为 B7 输入不计入、
+  reportUnnecessaryComparison 30、reportUnnecessaryIsInstance 19、
+  reportUnreachable 15、reportUnusedParameter 18、reportUnusedFunction 5）。
+- 后测：目标规则合计 **157**；6 条规则两个检查单元均为 **0**
+  （reportIgnoreCommentWithoutRule 108、reportUnnecessaryTypeIgnoreComment
+  49，为 B7 输入）；非目标 error 级诊断 0。保留规则合计 8,900
+  （reportAny 7,927、reportExplicitAny 958、reportImportCycles 15）。
+- real_bugs（data-model.md Batch.real_bugs，均为独立提交 + 离线回归）：
+  1. `User.get_user_fav_tag(pn, ps)` 分页参数被注释静默失效；端点
+     官方支持分页 → 恢复下发（提交 6d35581，回归
+     tests/test_offline_unused_param_fixes.py）。
+  2. `parse_episode` EP / SS 两路径丢弃调用方 credential（同模块其余
+     解析器均透传）→ 修复透传（提交 6d35581，回归同上）。
+  3. `get_index_info` SCORE+ASC 非法组合校验失效（枚举与 `.value`
+     字面值比较恒假，ValueError 从未触发）→ 修复为枚举比较（提交
+     4b73d10，回归 tests/test_offline_bangumi_index_guard.py）。
+- dead-private 删除（全仓检索确认零引用后各自独立提交）：
+  interactive_video.py 重复 var2dict（f56f8dc）、user.py
+  `__get_self_info` 连同 `__self_info` 缓存位（4c67be2）、
+  _anti_spider.py 嵌套 gen_b_lsid（b51d357）；`_enc_dm` / `_enc_sign`
+  按 R10 查证结论（dispositions.md B5 行）保留并逐处忽略（dc602a4）。
+- redundant 显式丢弃：135 处协议性返回值统一 `_ = f()`（fe8b828 基础包
+  116 处 / 7dec99a 适配器 19 处；逐处复核未发现真实缺陷与注解校正点，
+  dispositions.md B6 行汇总定性）。
+- annotation 签名如实化：article img_el → `Tag | None`、ass page ×2、
+  video page_index ×2、user get_self_coins credential、upload_cover
+  cover → `Picture | str`、message.py 或链冗余 isinstance 移除
+  （73dcea0 + docs 6780363）。
+- design 守卫保留：39 + 2 处防御性判定逐处附依据入账；dynamic.py 两处
+  不可达分支移除（零行为变化，作用域说明注释就地补充）（89fd77b）。
+- 兼容性（S3）：签名放宽均为非破坏性（接受更多输入形态）；doc_gen
+  再生零漂移；`uv run pytest -m "not integration"` 545 passed
+  （新增 5 个回归用例）。
+
+### B6 收尾（S4–S7 / T059）
+
+- 成对退役：reportUnusedCallResult / reportUnnecessaryComparison /
+  reportUnnecessaryIsInstance / reportUnreachable / reportUnusedParameter /
+  reportUnusedFunction（RETIRED_RULES 记 B6）；两处条目 11 → 5 一致；
+  守卫探针 34 条已退役规则 base / adapter 双单元报出。
+- 负向抽测：`test_retired_rules_probes_fire[base]` / `[adapter]` 全部
+  报出（含 base 的 reportUnusedCallResult / adapter 的
+  reportUnusedParameter 探针）——7 passed；退役后 lint 全绿（两单元
+  0 errors / 0 warnings / 0 notes）、离线测试 545 passed、docs 无漂移、
+  打包边界校验通过。
+
+
