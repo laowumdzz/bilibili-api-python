@@ -862,7 +862,7 @@ Cookies 刷新错误。
 | - | - | - |
 | `text` | `str` | 弹幕文本。 |
 | `dm_time` | `float, optional` | 弹幕在视频中的位置，单位为秒。Defaults to 0.0. |
-| `send_time` | `float, optional` | 弹幕发送的时间。Defaults to time.time(). |
+| `send_time` | `float, optional` | 弹幕发送的时间。Defaults to 实例化时的当前时间. |
 | `crc32_id` | `str, optional` | 弹幕发送者 UID 经 CRC32 算法取摘要后的值。Defaults to "". |
 | `color` | `str, optional` | 弹幕十六进制颜色。Defaults to "ffffff" (如果为大会员专属的颜色则为"special"). |
 | `weight` | `int, optional` | 弹幕在弹幕列表显示的权重。Defaults to -1. |
