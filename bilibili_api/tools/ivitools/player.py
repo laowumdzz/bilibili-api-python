@@ -213,7 +213,9 @@ class InteractiveJumpingCommand:
         if self.__command == "":
             return self.__vars
         for code in self.__command.split(";"):
-            var_name_ = code.split("=")[0]
+            # 与 interactive_video.InteractiveJumpingCommand 对齐：去除变量名尾部空格，
+            # 否则 "$a = 5" 形态的命令因变量名带空格而永远匹配不到变量
+            var_name_ = code.split("=")[0].rstrip()
             var_new_value = code.split("=")[1]
             for var in self.__vars:
                 var_name = var.get_id()
