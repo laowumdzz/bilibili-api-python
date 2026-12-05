@@ -228,7 +228,6 @@ reportUnusedFunction = "hint" # 5
 reportUnusedParameter = "hint" # 18
 
 # —— 个别放宽（error 级 → hint；FR-005"逐条显式配置并写明理由"，只减不增）——
-reportMissingTypeArgument = "hint" # 627：裸泛型存量注解风格，泛型化属独立重构
 reportUninitializedInstanceVariable = "hint" # 58：类层属性注解风格存量
 reportMissingSuperCall = "hint" # 29：补调 super().__init__ 有运行时语义风险（FR-012）
 reportSelfClsParameterName = "hint" # 23：上游首参命名存量，改名影响下游
