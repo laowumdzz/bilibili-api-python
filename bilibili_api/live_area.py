@@ -5,6 +5,7 @@ bilibili_api.live_area
 """
 
 import copy
+from typing import Any
 
 from .exceptions import ApiException
 from .live import get_area_info
@@ -15,7 +16,7 @@ from .utils.utils import get_api
 API = get_api("live-area")
 
 
-live_area_data: list[dict] | None = None
+live_area_data: list[dict[str, Any]] | None = None
 
 
 async def fetch_live_area_data() -> None:
@@ -30,7 +31,7 @@ async def fetch_live_area_data() -> None:
     live_area_data = await get_area_info()
 
 
-def get_area_info_by_id(id: int) -> tuple[dict | None, dict | None]:
+def get_area_info_by_id(id: int) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """
     根据 id 获取分区信息。
 
@@ -62,7 +63,7 @@ def get_area_info_by_id(id: int) -> tuple[dict | None, dict | None]:
         return None, None
 
 
-def get_area_info_by_name(name: str) -> tuple[dict | None, dict | None]:
+def get_area_info_by_name(name: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """
     根据频道名称获取频道信息。
 
@@ -88,7 +89,7 @@ def get_area_info_by_name(name: str) -> tuple[dict | None, dict | None]:
         return None, None
 
 
-def get_area_list() -> list[dict]:
+def get_area_list() -> list[dict[str, Any]]:
     """
     获取所有分区的数据
 
@@ -99,7 +100,7 @@ def get_area_list() -> list[dict]:
     if not live_area_data:
         raise ApiException("请先调用 fetch_live_area_data()")
     channel = live_area_data
-    channel_list: list[dict] = []
+    channel_list: list[dict[str, Any]] = []
     for channel_big in channel:
         channel_big_copy = copy.copy(channel_big)
         channel_list.append(channel_big_copy)
@@ -112,7 +113,7 @@ def get_area_list() -> list[dict]:
     return channel_list
 
 
-def get_area_list_sub() -> list[dict]:
+def get_area_list_sub() -> list[dict[str, Any]]:
     """
     获取所有分区的数据
     含父子关系（即一层次只有主分区）
@@ -132,7 +133,7 @@ async def get_list_by_area(
     page: int = 1,
     order: str = "",
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     根据分区获取直播间列表
 

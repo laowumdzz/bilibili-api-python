@@ -3,6 +3,7 @@ bilibili_api.utils._log — 请求日志。
 """
 
 import logging
+from typing import Any
 
 from .AsyncEvent import AsyncEvent
 
@@ -88,7 +89,7 @@ class RequestLog(AsyncEvent):
             self.remove_event_listener("__ALL__", self.__handle_events)
         self.__on = status
 
-    def __handle_events(self, data: dict) -> None:
+    def __handle_events(self, data: dict[str, Any]) -> None:
         evt = data["name"]
         desc, real_data = data["data"]
         if self.__on and evt in self.get_on_events() and evt not in self.get_ignore_events():

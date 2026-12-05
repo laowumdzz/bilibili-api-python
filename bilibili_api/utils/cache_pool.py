@@ -103,7 +103,7 @@ def _make_hashable(value: Any) -> Any:
     return value
 
 
-def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable:
+def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable[..., Any]:
     """
     为无副作用的异步函数提供 opt-in 的 TTL + LRU 结果缓存装饰器。
 
@@ -124,7 +124,7 @@ def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable:
         Callable: 装饰器。被装饰函数的返回值可通过 `func.cache` 访问其 TTLCache。
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         cache = TTLCache(maxsize=maxsize, ttl=ttl)
         # 每个缓存键对应的 in-flight 任务，用于并发单飞去重。
         in_flight: dict[Any, asyncio.Task[Any]] = {}

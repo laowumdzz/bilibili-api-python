@@ -11,7 +11,7 @@ import json
 import random
 import struct
 import time
-from typing import cast
+from typing import Any, cast
 import urllib.parse
 
 from ..exceptions import (
@@ -89,7 +89,7 @@ class AntiSpiderCache:
 anti_spider_cache = AntiSpiderCache()
 
 
-async def _get_spi_buvid() -> dict:
+async def _get_spi_buvid() -> dict[str, Any]:
     """
     调用 spi 接口获取新的 buvid3/buvid4
 
@@ -100,7 +100,7 @@ async def _get_spi_buvid() -> dict:
     client = get_client()
     resp = await client.request(method="GET", url=api["url"], headers=HEADERS.copy())
     # spi 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    return cast(dict, resp.json())["data"]
+    return cast(dict[str, Any], resp.json())["data"]
 
 
 """
@@ -431,12 +431,12 @@ async def _active_buvid(buvid3: str, buvid4: str) -> None:
         },
     )
     # 激活接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    data = cast(dict, resp.json())
+    data = cast(dict[str, Any], resp.json())
     if data["code"] != 0:
         raise ExClimbWuzhiException(data["code"], data["msg"])
 
 
-def _enc_dm(params: dict) -> dict:
+def _enc_dm(params: dict[str, Any]) -> dict[str, Any]:
     """
     为请求参数补充 dm_img 系列风控字段（模拟浏览器行为指纹，当前为空记录 + 随机占位串）。
 
@@ -458,7 +458,7 @@ def _enc_dm(params: dict) -> dict:
     return params
 
 
-def _enc_sign(paramsordata: dict) -> dict:
+def _enc_sign(paramsordata: dict[str, Any]) -> dict[str, Any]:
     """
     为 APP 端请求计算 sign 签名：追加 appkey，按 key 排序拼接后与 appsec 一起做 MD5。
 
@@ -515,7 +515,7 @@ async def _get_bili_ticket(credential: Credential | None = None) -> str:
         cookies=credential.get_cookies(),
     )
     # bili_ticket 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    return cast(dict, resp.json())["data"]["ticket"]
+    return cast(dict[str, Any], resp.json())["data"]["ticket"]
 
 
 ################################################## END Anti-Spider ##################################################

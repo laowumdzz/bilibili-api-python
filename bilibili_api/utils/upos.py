@@ -21,7 +21,7 @@ def build_chunk_upload_params(
     chunk_size: int,
     offset: int,
     total_size: int,
-) -> dict:
+) -> dict[str, Any]:
     """
     构建 Upos 分块上传请求的查询参数。
 
@@ -57,7 +57,7 @@ async def upload_chunks_with_retry(
     file_size: int,
     chunk_size: int,
     threads: int,
-    make_chunk_task: Callable[[int, int, int], Coroutine[Any, Any, dict]],
+    make_chunk_task: Callable[[int, int, int], Coroutine[Any, Any, dict[str, Any]]],
 ) -> int:
     """
     并发上传文件全部分块，失败的分块自动重试。
@@ -136,14 +136,14 @@ class UposFileUploader:
     _upload_url: str
     _session: BiliAPIClient
 
-    def __init__(self, file: UposFile, preupload: dict) -> None:
+    def __init__(self, file: UposFile, preupload: dict[str, Any]) -> None:
         self.file = file
         self.preupload = preupload
         self._upload_id = preupload["upload_id"]
         self._upload_url = f"https:{preupload['endpoint']}/{preupload['upos_uri'].removeprefix('upos://')}"
         self._session = get_client()
 
-    async def upload(self) -> dict:
+    async def upload(self) -> dict[str, Any]:
         """
         上传文件
 
@@ -166,7 +166,7 @@ class UposFileUploader:
         offset: int,
         chunk_number: int,
         total_chunk_count: int,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         上传视频分块
 
@@ -240,7 +240,7 @@ class UposFileUploader:
 
         return ok_return
 
-    async def _complete_file(self, chunks: int) -> dict:
+    async def _complete_file(self, chunks: int) -> dict[str, Any]:
         """
         提交文件
 
@@ -276,7 +276,7 @@ class UposFileUploader:
             raise err
 
         # upos 提交接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-        data = cast(dict, resp.json())
+        data = cast(dict[str, Any], resp.json())
 
         if data["OK"] != 1:
             err = ResponseCodeException(-1, f"提交分 P 失败，原因: {data['message']}")

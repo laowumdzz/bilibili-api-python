@@ -4,6 +4,8 @@ bilibili_api.exceptions.ResponseCodeException
 API 返回 code 错误。
 """
 
+from typing import Any
+
 from .ApiException import ApiException
 
 
@@ -12,7 +14,7 @@ class ResponseCodeException(ApiException):
     API 返回 code 错误。
     """
 
-    def __init__(self, code: int, msg: str, raw: dict | None = None):
+    def __init__(self, code: int, msg: str, raw: dict[str, Any] | None = None):
         """
 
         Args:

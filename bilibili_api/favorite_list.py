@@ -5,7 +5,7 @@ bilibili_api.favorite_list
 """
 
 from enum import Enum
-from typing import cast
+from typing import Any, cast
 
 from . import user
 from .exceptions import ArgsException
@@ -130,7 +130,7 @@ class FavoriteList:
         order: FavoriteListContentOrder = FavoriteListContentOrder.MTIME,
         mode: SearchFavoriteListMode = SearchFavoriteListMode.ONLY,
         tid=0,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取视频收藏夹内容。
 
@@ -163,7 +163,7 @@ class FavoriteList:
             credential=self.credential,
         )
 
-    async def get_content(self, page: int = 1) -> dict:
+    async def get_content(self, page: int = 1) -> dict[str, Any]:
         """
         获取收藏夹内容。
 
@@ -185,7 +185,7 @@ class FavoriteList:
         else:
             raise ArgsException("无法识别传入的类型")
 
-    async def get_content_ids_info(self) -> dict:
+    async def get_content_ids_info(self) -> dict[str, Any]:
         """
         获取收藏夹所有内容的 ID。
 
@@ -209,7 +209,7 @@ async def get_video_favorite_list(
     uid: int,
     video: Video | None = None,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取视频收藏夹列表。
 
@@ -241,7 +241,7 @@ async def get_video_favorite_list_content(
     tid: int = 0,
     mode: SearchFavoriteListMode = SearchFavoriteListMode.ONLY,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取视频收藏夹列表内容，也可用于搜索收藏夹内容。
 
@@ -284,7 +284,7 @@ async def get_video_favorite_list_content(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_topic_favorite_list(page: int = 1, credential: Credential | None = None) -> dict:
+async def get_topic_favorite_list(page: int = 1, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取自己的话题收藏夹内容。
 
@@ -307,7 +307,7 @@ async def get_topic_favorite_list(page: int = 1, credential: Credential | None =
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_article_favorite_list(page: int = 1, credential: Credential | None = None) -> dict:
+async def get_article_favorite_list(page: int = 1, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取自己的专栏收藏夹内容。
 
@@ -330,7 +330,7 @@ async def get_article_favorite_list(page: int = 1, credential: Credential | None
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_course_favorite_list(page: int = 1, credential: Credential | None = None) -> dict:
+async def get_course_favorite_list(page: int = 1, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取自己的课程收藏夹内容。
 
@@ -354,7 +354,7 @@ async def get_course_favorite_list(page: int = 1, credential: Credential | None 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_note_favorite_list(page: int = 1, credential: Credential | None = None) -> dict:
+async def get_note_favorite_list(page: int = 1, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取自己的笔记收藏夹内容。
 
@@ -382,7 +382,7 @@ async def create_video_favorite_list(
     introduction: str = "",
     private: bool = False,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     新建视频收藏夹列表。
 
@@ -421,7 +421,7 @@ async def modify_video_favorite_list(
     introduction: str = "",
     private: bool = False,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     修改视频收藏夹信息。
 
@@ -458,7 +458,7 @@ async def modify_video_favorite_list(
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def delete_video_favorite_list(media_ids: list[int], credential: Credential) -> dict:
+async def delete_video_favorite_list(media_ids: list[int], credential: Credential) -> dict[str, Any]:
     """
     删除视频收藏夹，可批量删除。
 
@@ -482,7 +482,7 @@ async def delete_video_favorite_list(media_ids: list[int], credential: Credentia
 
 async def copy_video_favorite_list_content(
     media_id_from: int, media_id_to: int, aids: list[int], credential: Credential
-) -> dict:
+) -> dict[str, Any]:
     """
     复制视频收藏夹内容
 
@@ -516,7 +516,7 @@ async def copy_video_favorite_list_content(
 
 async def move_video_favorite_list_content(
     media_id_from: int, media_id_to: int, aids: list[int], credential: Credential
-) -> dict:
+) -> dict[str, Any]:
     """
     移动视频收藏夹内容
 
@@ -545,7 +545,7 @@ async def move_video_favorite_list_content(
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def delete_video_favorite_list_content(media_id: int, aids: list[int], credential: Credential) -> dict:
+async def delete_video_favorite_list_content(media_id: int, aids: list[int], credential: Credential) -> dict[str, Any]:
     """
     删除视频收藏夹内容
 
@@ -571,7 +571,7 @@ async def delete_video_favorite_list_content(media_id: int, aids: list[int], cre
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def clean_video_favorite_list_content(media_id: int, credential: Credential) -> dict:
+async def clean_video_favorite_list_content(media_id: int, credential: Credential) -> dict[str, Any]:
     """
     清除视频收藏夹失效内容
 
@@ -597,7 +597,7 @@ async def get_favorite_collected(
     pn: int = 1,
     ps: int = 20,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取收藏合集列表
 

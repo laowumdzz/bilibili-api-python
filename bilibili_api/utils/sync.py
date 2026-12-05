@@ -39,7 +39,7 @@ def __ensure_event_loop() -> asyncio.AbstractEventLoop:
         return loop
 
 
-def __run_until_complete(obj: Coroutine[Any, Any, T] | AsyncioFuture | ConcurrentFuture) -> T:
+def __run_until_complete(obj: Coroutine[Any, Any, T] | AsyncioFuture[Any] | ConcurrentFuture[Any]) -> T:
     """
     在当前线程的事件循环上同步执行传入对象。
 
@@ -59,7 +59,7 @@ def __run_until_complete(obj: Coroutine[Any, Any, T] | AsyncioFuture | Concurren
     return loop.run_until_complete(obj)
 
 
-def sync(coroutine: Coroutine[Any, Any, T] | AsyncioFuture | ConcurrentFuture) -> T:
+def sync(coroutine: Coroutine[Any, Any, T] | AsyncioFuture[Any] | ConcurrentFuture[Any]) -> T:
     """
     同步执行异步函数，使用可参考 [同步执行异步代码](https://nemo2011.github.io/bilibili-api/#/sync-executor)
 

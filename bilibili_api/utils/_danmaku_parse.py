@@ -15,7 +15,7 @@ from .BytesReader import BytesReader
 from .danmaku import Danmaku
 
 
-def parse_danmaku_view(resp_data: bytes) -> dict:
+def parse_danmaku_view(resp_data: bytes) -> dict[str, Any]:
     """
     解析弹幕 view 接口返回的 protobuf 二进制数据。
 

@@ -69,7 +69,7 @@ with open(
     LINES_INFO = json.loads(f.read())
 
 
-async def _probe() -> dict:
+async def _probe() -> dict[str, Any]:
     """
     测试所有线路
 
@@ -97,10 +97,10 @@ async def _probe() -> dict:
             min_cost, fastest_line = cost_time, line
     request_settings.set_timeout(legacy_timeout)
     # 全部线路测速失败时 fastest_line 维持既有 None 返回形态，声明沿用 dict
-    return cast(dict, fastest_line)
+    return cast(dict[str, Any], fastest_line)
 
 
-async def _choose_line(line: "Lines | dict | None") -> dict:
+async def _choose_line(line: "Lines | dict[str, Any] | None") -> dict[str, Any]:
     """
     选择线路，不存在则直接测速自动选择
     """
@@ -198,7 +198,7 @@ class VideoUploaderEvents(Enum):
     FAILED = "FAILED"
 
 
-async def get_available_topics(tid: int, credential: Credential) -> list[dict]:
+async def get_available_topics(tid: int, credential: Credential) -> list[dict[str, Any]]:
     """
     获取可用 topic 列表
     """
@@ -313,7 +313,7 @@ class VideoPorderMeta:
         self.flow_id = 1
         # 商单信息模板 dict：键值随商单类型与后续写入变化，为开放形状；
         # dict() 拷贝避免后续写入污染枚举类共享的模板值
-        self.__info: dict = dict(porden_type.value)
+        self.__info: dict[str, Any] = dict(porden_type.value)
         if porden_type == VideoPorderType.OTHER:
             if industry_type is None:
                 raise ArgsException("VideoPorderType.OTHER 需要提供 industry_type 参数")
@@ -323,7 +323,7 @@ class VideoPorderMeta:
                 [str(show_type.value) for show_type in ([] if show_types is None else show_types)]
             )
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """
         获取转账订单信息的字典形式。
 
@@ -355,7 +355,7 @@ class VideoMeta:
     up_close_reply: bool | None = False  # 可选，是否关闭评论。
     lossless_music: bool | None = False  # 可选，是否启用无损音乐。
     dolby: bool | None = False  # 可选，是否启用杜比音效。
-    subtitle: dict | None = None  # 可选，字幕设置。
+    subtitle: dict[str, Any] | None = None  # 可选，字幕设置。
     dynamic: str | None = None  # 可选，动态信息。
     neutral_mark: str | None = None  # 可选，创作者声明。
     delay_time: int | datetime | None = None  # 可选，定时发布时间戳（秒）。
@@ -363,7 +363,7 @@ class VideoMeta:
     watermark: bool | None = False  # 可选，水印
 
     __credential: Credential
-    __pre_info: dict
+    __pre_info: dict[str, Any]
 
     def __init__(
         self,
@@ -384,7 +384,7 @@ class VideoMeta:
         up_close_reply: bool | None = False,  # 可选，是否关闭评论。
         lossless_music: bool | None = False,  # 可选，是否启用无损音乐。
         dolby: bool | None = False,  # 可选，是否启用杜比音效。
-        subtitle: dict | None = None,  # 可选，字幕设置。
+        subtitle: dict[str, Any] | None = None,  # 可选，字幕设置。
         dynamic: str | None = None,  # 可选，动态信息。
         neutral_mark: str | None = None,  # 可选，中性化标签。
         delay_time: int | datetime | None = None,  # 可选，定时发布时间戳（秒）。
@@ -504,7 +504,7 @@ class VideoMeta:
         self.porder = porder if isinstance(porder, dict) else None
         self.watermark = watermark
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """
         获取视频源数据的字典形式（用于上传提交）。
 
@@ -556,7 +556,7 @@ class VideoMeta:
                 del meta[k]
         return meta
 
-    async def _pre(self) -> dict:
+    async def _pre(self) -> dict[str, Any]:
         """
         获取上传参数基本信息
 
@@ -679,7 +679,7 @@ class VideoUploader(AsyncEvent):
     def __init__(
         self,
         pages: list[VideoUploaderPage],
-        meta: VideoMeta | dict,
+        meta: VideoMeta | dict[str, Any],
         credential: Credential,
         cover: str | Picture | None = "",
         line: Lines | None = None,
@@ -739,10 +739,10 @@ class VideoUploader(AsyncEvent):
             else Picture().from_file(cast(str, cover))
         )
         # start() 后 self.line 会被 _choose_line 的返回值（线路信息 dict）覆盖
-        self.line: Lines | dict | None = line
-        self.__task: Task | None = None
+        self.line: Lines | dict[str, Any] | None = line
+        self.__task: Task[dict[str, Any]] | None = None
 
-    async def _preupload(self, page: VideoUploaderPage) -> dict:
+    async def _preupload(self, page: VideoUploaderPage) -> dict[str, Any]:
         """
         分 P 上传初始化
 
@@ -753,7 +753,7 @@ class VideoUploader(AsyncEvent):
         api = _API["preupload"]
 
         # _preupload 仅在 start() 之后执行，self.line 已被 _choose_line 返回值覆盖为 dict，此处为唯一收窄点
-        line_info = cast(dict, self.line)
+        line_info = cast(dict[str, Any], self.line)
 
         # 首先获取视频文件预检信息
         session = get_client()
@@ -783,7 +783,7 @@ class VideoUploader(AsyncEvent):
             raise NetworkException(resp.code, "")
 
         # 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-        preupload = cast(dict, resp.json())
+        preupload = cast(dict[str, Any], resp.json())
 
         if preupload["OK"] != 1:
             self.dispatch(VideoUploaderEvents.PREUPLOAD_FAILED.value, {"page": page})
@@ -815,7 +815,7 @@ class VideoUploader(AsyncEvent):
             raise ApiException("获取 upload_id 错误")
 
         # JSON 对象收窄（同上）
-        data = cast(dict, resp.json())
+        data = cast(dict[str, Any], resp.json())
 
         if data["OK"] != 1:
             self.dispatch(VideoUploaderEvents.PREUPLOAD_FAILED.value, {"page": page})
@@ -944,7 +944,7 @@ class VideoUploader(AsyncEvent):
 
         return preupload
 
-    async def _main(self) -> dict:
+    async def _main(self) -> dict[str, Any]:
         videos = []
         for page in self.pages:
             data = await self._upload_page(page)
@@ -964,7 +964,7 @@ class VideoUploader(AsyncEvent):
         self.dispatch(VideoUploaderEvents.COMPLETED.value, result)
         return result
 
-    async def start(self) -> dict:  # type: ignore
+    async def start(self) -> dict[str, Any]:  # type: ignore
         """
         开始上传
 
@@ -1003,7 +1003,7 @@ class VideoUploader(AsyncEvent):
             self.dispatch(VideoUploaderEvents.COVER_FAILED.value, {"err": e})
             raise e
 
-    async def _upload_page(self, page: VideoUploaderPage) -> dict:
+    async def _upload_page(self, page: VideoUploaderPage) -> dict[str, Any]:
         """
         上传分 P
 
@@ -1036,14 +1036,14 @@ class VideoUploader(AsyncEvent):
         return data
 
     @staticmethod
-    def _switch_upload_endpoint(preupload: dict, line: dict | None = None) -> dict:
+    def _switch_upload_endpoint(preupload: dict[str, Any], line: dict[str, Any] | None = None) -> dict[str, Any]:
         # 替换线路 endpoint
         if line is not None and re.match(r"//upos-(sz|cs)-upcdn(bda2|ws|qn)\.bilivideo\.com", preupload["endpoint"]):
             preupload["endpoint"] = re.sub(r"upcdn(bda2|qn|ws)", f"upcdn{line['upcdn']}", preupload["endpoint"])
         return preupload  # tbh not needed since it is ref type
 
     @staticmethod
-    def _get_upload_url(preupload: dict) -> str:
+    def _get_upload_url(preupload: dict[str, Any]) -> str:
         # 上传目标 URL
         return f"https:{preupload['endpoint']}/{preupload['upos_uri'].removeprefix('upos://')}"
 
@@ -1053,8 +1053,8 @@ class VideoUploader(AsyncEvent):
         offset: int,
         chunk_number: int,
         total_chunk_count: int,
-        preupload: dict,
-    ) -> dict:
+        preupload: dict[str, Any],
+    ) -> dict[str, Any]:
         """
         上传视频分块
 
@@ -1084,7 +1084,7 @@ class VideoUploader(AsyncEvent):
         stream.close()
 
         # 上传目标 URL；self.line 已被 start() 中的 _choose_line 返回值覆盖为 dict（唯一收窄点）
-        preupload = self._switch_upload_endpoint(preupload, cast(dict, self.line))
+        preupload = self._switch_upload_endpoint(preupload, cast(dict[str, Any], self.line))
         url = self._get_upload_url(preupload)
 
         err_return = {
@@ -1146,7 +1146,9 @@ class VideoUploader(AsyncEvent):
         self.dispatch(VideoUploaderEvents.AFTER_CHUNK.value, chunk_event_callback_data)
         return ok_return
 
-    async def _complete_page(self, page: VideoUploaderPage, chunks: int, preupload: dict, upload_id: str) -> dict:
+    async def _complete_page(
+        self, page: VideoUploaderPage, chunks: int, preupload: dict[str, Any], upload_id: str
+    ) -> dict[str, Any]:
         """
         提交分 P 上传
 
@@ -1175,7 +1177,7 @@ class VideoUploader(AsyncEvent):
         }
 
         # self.line 已被 start() 中的 _choose_line 返回值覆盖为 dict（唯一收窄点）
-        preupload = self._switch_upload_endpoint(preupload, cast(dict, self.line))
+        preupload = self._switch_upload_endpoint(preupload, cast(dict[str, Any], self.line))
         url = self._get_upload_url(preupload)
 
         session = get_client()
@@ -1199,7 +1201,7 @@ class VideoUploader(AsyncEvent):
             raise err
 
         # JSON 对象收窄（同上）
-        data = cast(dict, resp.json())
+        data = cast(dict[str, Any], resp.json())
 
         if data["OK"] != 1:
             err = ResponseCodeException(-1, f"提交分 P 失败，原因: {data['message']}")
@@ -1216,7 +1218,7 @@ class VideoUploader(AsyncEvent):
             "cid": preupload["biz_id"],
         }
 
-    async def _submit(self, videos: list, cover_url: str = "") -> dict:
+    async def _submit(self, videos: list[Any], cover_url: str = "") -> dict[str, Any]:
         """
         提交视频
 
@@ -1265,7 +1267,7 @@ class VideoUploader(AsyncEvent):
         self.dispatch(VideoUploaderEvents.ABORTED.value, None)
 
 
-async def get_missions(tid: int = 0, credential: Credential | None = None) -> dict:
+async def get_missions(tid: int = 0, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取活动信息
 
@@ -1337,7 +1339,7 @@ class VideoEditor(AsyncEvent):
     def __init__(
         self,
         bvid: str,
-        meta: dict,
+        meta: dict[str, Any],
         cover: str | Picture = "",
         credential: Credential | None = None,
     ):
@@ -1382,7 +1384,7 @@ class VideoEditor(AsyncEvent):
         self.cover_path = cover
         self.__old_configs = {}
         self.meta["aid"] = bvid2aid(bvid)
-        self.__task: Task | None = None
+        self.__task: Task[dict[str, Any]] | None = None
 
     async def _fetch_configs(self):
         """
@@ -1392,7 +1394,7 @@ class VideoEditor(AsyncEvent):
         try:
             api = _API["upload_args"]
             params = {"bvid": self.bvid}
-            self.__old_configs: dict = (
+            self.__old_configs: dict[str, Any] = (
                 await Api(**api, credential=self.credential).update_params(**params).result_dict()
             )
         except (NetworkException, ResponseCodeException) as e:
@@ -1444,7 +1446,7 @@ class VideoEditor(AsyncEvent):
             self.dispatch(VideoEditorEvents.SUBMIT_FAILED.value, {"err", e})
             raise e
 
-    async def _main(self) -> dict:
+    async def _main(self) -> dict[str, Any]:
         await self._fetch_configs()
         self.meta["videos"] = []
         cnt = 0
@@ -1459,7 +1461,7 @@ class VideoEditor(AsyncEvent):
         self.dispatch(VideoEditorEvents.COMPLETED.value)
         return {"bvid": self.bvid}
 
-    async def start(self) -> dict:  # type: ignore
+    async def start(self) -> dict[str, Any]:  # type: ignore
         """
         开始更改
 

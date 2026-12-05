@@ -35,7 +35,7 @@ from .const import (
 )
 from .event import DanmakuEvent, Event, SuperChatEvent
 from .log import log
-from .message import AtSegment, MessageSegment
+from .message import AtSegment, Message, MessageSegment
 from .models.open import Game
 from .models.room import MasterData, Room, UserRoomStatus
 from .models.user_manage import SilentUserListData
@@ -286,7 +286,7 @@ class WebBot(Bot):
     async def send(
         self,
         event: BaseEvent,
-        message: str | BaseMessage | BaseMessageSegment,
+        message: str | BaseMessage[MessageSegment] | BaseMessageSegment[Message],
         *,
         reply_message: bool = False,
         **kwargs: Any,
@@ -311,7 +311,7 @@ class WebBot(Bot):
                 reply_mid = int(adapter_event.get_user_id())
             except ValueError:
                 log("WARNING", "Event has no user_id, cannot reply")
-        text: str | BaseMessage | BaseMessageSegment = message
+        text: str | BaseMessage[MessageSegment] | BaseMessageSegment[Message] = message
         if isinstance(text, AtSegment):
             reply_mid = text.data.get("uid", 0)
         if isinstance(text, MessageSegment):
@@ -348,7 +348,7 @@ class OpenBot(Bot):
     async def send(
         self,
         event: BaseEvent,
-        message: str | BaseMessage | BaseMessageSegment,
+        message: str | BaseMessage[MessageSegment] | BaseMessageSegment[Message],
         **kwargs: Any,
     ) -> Any:
         """

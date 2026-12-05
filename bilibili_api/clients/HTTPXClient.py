@@ -7,7 +7,7 @@ HTTPXClient 实现
 import asyncio
 from collections import OrderedDict
 from collections.abc import AsyncIterator
-from typing import cast
+from typing import Any, cast
 
 import httpx  # pylint: disable=E0401
 
@@ -227,11 +227,11 @@ class HTTPXClient(BiliAPIClient):
         self,
         method: str = "",
         url: str = "",
-        params: dict | None = None,
-        data: dict | str | bytes | None = None,
+        params: dict[str, Any] | None = None,
+        data: dict[str, Any] | str | bytes | None = None,
         files: dict[str, BiliAPIFile] | None = None,
-        headers: dict | None = None,
-        cookies: dict | None = None,
+        headers: dict[str, Any] | None = None,
+        cookies: dict[str, Any] | None = None,
         allow_redirects: bool = True,
         proxy: str | None = None,
     ) -> BiliAPIResponse:
@@ -281,8 +281,8 @@ class HTTPXClient(BiliAPIClient):
                 method=method,
                 url=url,
                 params=params,
-                data=cast("dict | None", data),
-                files=cast(dict, files),
+                data=cast("dict[str, Any] | None", data),
+                files=cast(dict[str, Any], files),
                 headers=headers,
                 cookies=cookies,
                 follow_redirects=allow_redirects,
@@ -309,7 +309,7 @@ class HTTPXClient(BiliAPIClient):
     async def download_create(
         self,
         url: str = "",
-        headers: dict | None = None,
+        headers: dict[str, Any] | None = None,
     ) -> int:
         """
         开始下载文件
@@ -386,7 +386,9 @@ class HTTPXClient(BiliAPIClient):
             {"id": cnt},
         )
 
-    async def ws_create(self, url: str = "", params: dict | None = None, headers: dict | None = None) -> int:
+    async def ws_create(
+        self, url: str = "", params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None
+    ) -> int:
         """
         httpx 库暂未实现 WebSocket。相关讨论：<https://github.com/encode/httpx/issues/304>
         """

@@ -9,7 +9,7 @@ bilibili_api.utils.parse_link
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Literal, cast
+from typing import Any, Literal, TYPE_CHECKING, cast
 
 from yarl import URL
 
@@ -476,7 +476,7 @@ async def parse_cheese_video(url: URL, credential: Credential) -> CheeseVideo | 
                 cl = CheeseList(season_id=clid, credential=credential)
                 return CheeseVideo(
                     # get_list_raw 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
-                    epid=cast(dict, await cl.get_list_raw())["items"][0]["id"],
+                    epid=cast("dict[str, Any]", await cl.get_list_raw())["items"][0]["id"],
                     credential=credential,
                 )
     return -1

@@ -10,7 +10,7 @@ from enum import Enum
 import json
 import os
 import time
-from typing import cast
+from typing import Any, cast
 
 from . import user
 from .exceptions import ApiException, NetworkException
@@ -474,7 +474,7 @@ class AudioUploader(AsyncEvent):
 
     __song_id: int
     __upos_file: UposFile
-    __task: asyncio.Task | None
+    __task: asyncio.Task[int | None] | None
 
     def _check_meta(self):
         raise_for_statement(self.meta.content_type is not None)
@@ -525,7 +525,7 @@ class AudioUploader(AsyncEvent):
         self.credential: Credential = credential
         self.__upos_file = UposFile(path)
 
-    async def _preupload(self) -> dict:
+    async def _preupload(self) -> dict[str, Any]:
         """
         分 P 上传初始化
 
@@ -558,7 +558,7 @@ class AudioUploader(AsyncEvent):
             raise NetworkException(resp.code, "")
 
         # 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-        preupload = cast(dict, resp.json())
+        preupload = cast(dict[str, Any], resp.json())
 
         if preupload["OK"] != 1:
             self.dispatch(AudioUploaderEvents.PREUPLOAD_FAILED.value, {"song": self.meta})
@@ -587,7 +587,7 @@ class AudioUploader(AsyncEvent):
             raise ApiException("获取 upload_id 错误")
 
         # JSON 对象收窄（同上）
-        data = cast(dict, resp.json())
+        data = cast(dict[str, Any], resp.json())
 
         if data["OK"] != 1:
             self.dispatch(AudioUploaderEvents.PREUPLOAD_FAILED.value, {"song": self.meta})
@@ -765,7 +765,7 @@ async def upload_lrc(lrc: str, song_id: int, credential: Credential) -> str:
     return cast(str, await Api(**api, credential=credential).update_data(**data).result)
 
 
-async def get_upinfo(param: int | str, credential: Credential) -> list[dict]:
+async def get_upinfo(param: int | str, credential: Credential) -> list[dict[str, Any]]:
     """
     获取 UP 信息
 

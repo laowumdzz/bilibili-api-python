@@ -7,6 +7,7 @@ bilibili_api.note
 from enum import Enum
 from html import unescape
 import json
+from typing import Any
 
 import yaml
 
@@ -23,7 +24,7 @@ API = get_api("note")
 API_ARTICLE = get_api("article")
 
 
-async def upload_image(img: Picture, credential: Credential) -> dict:
+async def upload_image(img: Picture, credential: Credential) -> dict[str, Any]:
     """
     上传笔记图片
 
@@ -98,14 +99,14 @@ class Note:
         self.credential: Credential = Credential() if credential is None else credential
 
         # 用于存储视频信息，避免接口依赖视频信息时重复调用
-        self.__info: dict | None = None
+        self.__info: dict[str, Any] | None = None
 
         # 用于存储正文的节点
         self.__children: list[Node] = []
         # 用于存储是否解析
         self.__has_parsed: bool = False
         # 用于存储转换为 markdown 和 json 时使用的信息
-        self.__meta: dict = {}
+        self.__meta: dict[str, Any] = {}
 
     def get_cvid(self) -> int:
         """
@@ -144,7 +145,7 @@ class Note:
         raise_for_statement(self.__type == NoteType.PUBLIC)
         return article.Article(cvid=self.get_cvid(), credential=self.credential)
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取笔记信息
 
@@ -156,7 +157,7 @@ class Note:
         else:
             return await self.get_public_note_info()
 
-    async def __get_info_cached(self) -> dict:
+    async def __get_info_cached(self) -> dict[str, Any]:
         """
         获取视频信息，如果已获取过则使用之前获取的信息，没有则重新获取。
 
@@ -167,7 +168,7 @@ class Note:
             return await self.get_info()
         return self.__info
 
-    async def get_private_note_info(self) -> dict:
+    async def get_private_note_info(self) -> dict[str, Any]:
         """
         获取私有笔记信息。
 
@@ -184,7 +185,7 @@ class Note:
         self.__info = resp
         return resp
 
-    async def get_public_note_info(self) -> dict:
+    async def get_public_note_info(self) -> dict[str, Any]:
         """
         获取公有笔记信息。
 
@@ -202,7 +203,7 @@ class Note:
         cache_pool.article_is_note.set(self.__cvid, True)
         return resp
 
-    async def get_images_raw_info(self) -> list["dict"]:
+    async def get_images_raw_info(self) -> list["dict[str, Any]"]:
         """
         获取笔记所有图片原始信息
 
@@ -229,7 +230,7 @@ class Note:
 
         return await load_pictures(await self.get_images_raw_info())
 
-    async def get_all(self) -> tuple[dict, InitialDataType]:
+    async def get_all(self) -> tuple[dict[str, Any], InitialDataType]:
         """
         (仅供公开笔记)
 
@@ -241,7 +242,7 @@ class Note:
         raise_for_statement(self.__type == NoteType.PUBLIC)
         return await get_initial_state(f"https://www.bilibili.com/read/cv{self.__cvid}")
 
-    async def set_like(self, status: bool = True) -> dict:
+    async def set_like(self, status: bool = True) -> dict[str, Any]:
         """
         (仅供公开笔记)
 
@@ -261,7 +262,7 @@ class Note:
         data = {"id": self.__cvid, "type": 1 if status else 2}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def set_favorite(self, status: bool = True) -> dict:
+    async def set_favorite(self, status: bool = True) -> dict[str, Any]:
         """
         (仅供公开笔记)
 
@@ -282,7 +283,7 @@ class Note:
         data = {"id": self.__cvid}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def add_coins(self) -> dict:
+    async def add_coins(self) -> dict[str, Any]:
         """
         (仅供公开笔记)
 
@@ -307,7 +308,7 @@ class Note:
         该返回不会返回任何值，调用该方法后请再调用 `self.markdown()` 或 `self.json()` 来获取你需要的值。
         """
 
-        async def parse_note(data: list[dict]):
+        async def parse_note(data: list[dict[str, Any]]):
             """
             将笔记内容 JSON 逐字段解析为节点树，追加到 self.__children。
 
@@ -390,7 +391,7 @@ class Note:
         content = f"---\n{meta_yaml}\n---\n\n{content}"
         return content
 
-    def json(self) -> dict:
+    def json(self) -> dict[str, Any]:
         """
         转换为 JSON 数据
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 import binascii
 import re
 import time
-from typing import cast
+from typing import Any, cast
 import urllib.parse
 import uuid
 
@@ -101,7 +101,7 @@ class Credential(BaseModel):
         for key, value in kwargs.items():
             setattr(self, key, value)
 
-    def get_cookies(self) -> dict:
+    def get_cookies(self) -> dict[str, Any]:
         """
         获取请求 Cookies 字典
 
@@ -129,7 +129,7 @@ class Credential(BaseModel):
             cookies.pop("proxy")
         return cookies
 
-    async def get_buvid_cookies(self) -> dict:
+    async def get_buvid_cookies(self) -> dict[str, Any]:
         """
         获取请求 Cookies 字典，自动补充 buvid 字段
 
@@ -273,7 +273,7 @@ class Credential(BaseModel):
         self.ac_time_value = new_cred.ac_time_value
 
     @staticmethod
-    def from_cookies(cookies: dict | None = None) -> "Credential":
+    def from_cookies(cookies: dict[str, Any] | None = None) -> "Credential":
         """
         从 cookies 新建 Credential
 
@@ -389,7 +389,7 @@ async def _refresh_cookies(credential: Credential) -> Credential:
     if resp.code != 200:
         raise CookiesRefreshException("刷新 Cookies 失败")
     # 刷新接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    resp_json = cast(dict, resp.json())
+    resp_json = cast(dict[str, Any], resp.json())
     if resp_json["code"] != 0:
         raise CookiesRefreshException("刷新 Cookies 失败")
     new_credential = Credential(

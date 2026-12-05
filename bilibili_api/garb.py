@@ -5,7 +5,7 @@ bilibili_api.garb
 """
 
 from enum import Enum
-from typing import cast
+from typing import Any, cast
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api
@@ -44,7 +44,9 @@ class GarbSortType(Enum):
     LATEST = 2
 
 
-async def search_garb_dlc_raw(keyword: str, pn: int = 1, ps: int = 20, credential: Credential | None = None) -> dict:
+async def search_garb_dlc_raw(
+    keyword: str, pn: int = 1, ps: int = 20, credential: Credential | None = None
+) -> dict[str, Any]:
     """
     搜索装扮/收藏集
 
@@ -107,7 +109,7 @@ class DLC:
         """
         self.__init__(act_id=act_id, credential=self.credential)
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取收藏集信息
 
@@ -136,7 +138,7 @@ class DLC:
         # get_info() 保证 __lottery_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点
         return cast(int, self.__lottery_id)
 
-    async def get_detail(self) -> dict:
+    async def get_detail(self) -> dict[str, Any]:
         """
         获取收藏集详情
 
@@ -187,7 +189,7 @@ class Garb:
         """
         self.__init__(item_id=item_id, credential=self.credential)
 
-    async def get_detail(self) -> dict:
+    async def get_detail(self) -> dict[str, Any]:
         """
         获取装扮详细
 
@@ -232,7 +234,7 @@ async def search_garb_dlc_obj(
 
 async def search_garb_dlc(
     keyword: str, pn: int = 1, ps: int = 20, credential: Credential | None = None
-) -> list[tuple[dict, DLC | Garb]]:
+) -> list[tuple[dict[str, Any], DLC | Garb]]:
     """
     搜索装扮/收藏集
 
@@ -247,7 +249,7 @@ async def search_garb_dlc(
     """
     credential = credential if credential else Credential()
     res = await search_garb_dlc_raw(keyword=keyword, pn=pn, ps=ps, credential=credential)
-    ret: list[tuple[dict, DLC | Garb]] = []
+    ret: list[tuple[dict[str, Any], DLC | Garb]] = []
     for obj in res["list"]:
         if obj["item_id"] == 0:
             act_id = int(obj["properties"]["dlc_act_id"])
@@ -264,7 +266,7 @@ async def get_garb_dlc_items_raw(
     pn: int = 1,
     ps: int = 20,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     装扮/收藏集列表
 
@@ -329,7 +331,7 @@ async def get_garb_dlc_items(
     pn: int = 1,
     ps: int = 20,
     credential: Credential | None = None,
-) -> list[tuple[dict, "DLC | Garb"]]:
+) -> list[tuple[dict[str, Any], "DLC | Garb"]]:
     """
     装扮/收藏集列表
 
@@ -345,7 +347,7 @@ async def get_garb_dlc_items(
     """
     credential = credential if credential else Credential()
     res = await get_garb_dlc_items_raw(type_=type_, sort=sort, pn=pn, ps=ps, credential=credential)
-    ret: list[tuple[dict, DLC | Garb]] = []
+    ret: list[tuple[dict[str, Any], DLC | Garb]] = []
     for obj in res["list"]:
         if obj["item_id"] == 0:
             act_id = int(obj["properties"]["dlc_act_id"])

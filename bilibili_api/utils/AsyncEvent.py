@@ -7,6 +7,7 @@ bilibili_api.utils.AsyncEvent
 import asyncio
 from collections.abc import Callable, Coroutine
 import logging
+from typing import Any
 
 
 class AsyncEvent:
@@ -21,9 +22,9 @@ class AsyncEvent:
         self.__ignore_events = []
         self.__tasks = set()
         # 任务事件名映射：替代直接向 Task 挂动态属性
-        self.__task_event_names: dict[asyncio.Task, str] = {}
+        self.__task_event_names: dict[asyncio.Task[Any], str] = {}
 
-    def add_event_listener(self, name: str, handler: Callable | Coroutine) -> None:
+    def add_event_listener(self, name: str, handler: Callable[..., Any] | Coroutine[Any, Any, Any]) -> None:
         """
         注册事件监听器。
 
@@ -36,7 +37,7 @@ class AsyncEvent:
             self.__handlers[name] = []
         self.__handlers[name].append(handler)
 
-    def on(self, event_name: str) -> Callable:
+    def on(self, event_name: str) -> Callable[..., Any]:
         """
         装饰器注册事件监听器。
 
@@ -44,7 +45,7 @@ class AsyncEvent:
             event_name (str): 事件名。
         """
 
-        def decorator(func: Callable | Coroutine):
+        def decorator(func: Callable[..., Any] | Coroutine[Any, Any, Any]):
             self.add_event_listener(event_name, func)
             return func
 
@@ -56,7 +57,7 @@ class AsyncEvent:
         """
         self.__handlers = {}
 
-    def remove_event_listener(self, name: str, handler: Callable | Coroutine) -> bool:
+    def remove_event_listener(self, name: str, handler: Callable[..., Any] | Coroutine[Any, Any, Any]) -> bool:
         """
         移除事件监听函数。
 
@@ -90,7 +91,7 @@ class AsyncEvent:
         """
         self.__ignore_events = []
 
-    def __on_task_done(self, task: asyncio.Task) -> None:
+    def __on_task_done(self, task: asyncio.Task[Any]) -> None:
         """
         asyncio.Task完成后的回调函数
         1、立刻从self.__tasks中移除任务
@@ -117,7 +118,7 @@ class AsyncEvent:
             if logger and hasattr(logger, "error"):
                 logger.error(f"an error occurred while handling task exception: {ee}", exc_info=ee)
 
-    def dispatch(self, name: str, *args, **kwargs) -> None:
+    def dispatch(self, name: str, *args: Any, **kwargs: Any) -> None:
         """
         异步发布事件。
 
@@ -132,7 +133,8 @@ class AsyncEvent:
         if name in self.__ignore_events:
             return
         if len(args) == 0 and len(kwargs.keys()) == 0:
-            args = [{}]
+            # 元组而非列表：args 为 *args 形参（tuple），解包调用语义与列表版逐位一致
+            args = ({},)
 
         if name in self.__handlers:
             for callableorcoroutine in self.__handlers[name]:

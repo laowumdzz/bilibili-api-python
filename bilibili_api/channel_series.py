@@ -5,7 +5,7 @@ bilibili_api.channel_series
 """
 
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api, raise_for_statement
@@ -126,7 +126,7 @@ class ChannelSeries:
         """
         return self.id_
 
-    async def get_meta(self) -> dict:
+    async def get_meta(self) -> dict[str, Any]:
         """
         获取元数据
 
@@ -148,7 +148,7 @@ class ChannelSeries:
             await self.__fetch_meta()
         return self.owner
 
-    async def get_videos(self, sort: ChannelOrder = ChannelOrder.DEFAULT, pn: int = 1, ps: int = 100) -> dict:
+    async def get_videos(self, sort: ChannelOrder = ChannelOrder.DEFAULT, pn: int = 1, ps: int = 100) -> dict[str, Any]:
         """
         获取合集视频
         Args:
@@ -175,7 +175,7 @@ async def create_channel_series(
     keywords: list[str] | None = None,
     description: str = "",
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     新建一个视频列表 (旧版合集)
 
@@ -212,7 +212,7 @@ async def create_channel_series(
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def del_channel_series(series_id: int, credential: Credential) -> dict:
+async def del_channel_series(series_id: int, credential: Credential) -> dict[str, Any]:
     """
     删除视频列表(旧版合集)
 
@@ -247,7 +247,7 @@ async def del_channel_series(series_id: int, credential: Credential) -> dict:
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def add_aids_to_series(series_id: int, aids: list[int], credential: Credential) -> dict:
+async def add_aids_to_series(series_id: int, aids: list[int], credential: Credential) -> dict[str, Any]:
     """
     添加视频至视频列表(旧版合集)
 
@@ -275,7 +275,7 @@ async def add_aids_to_series(series_id: int, aids: list[int], credential: Creden
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def del_aids_from_series(series_id: int, aids: list[int], credential: Credential) -> dict:
+async def del_aids_from_series(series_id: int, aids: list[int], credential: Credential) -> dict[str, Any]:
     """
     从视频列表(旧版合集)删除视频
 
@@ -303,7 +303,9 @@ async def del_aids_from_series(series_id: int, aids: list[int], credential: Cred
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def set_follow_channel_season(season_id: int, status: bool = True, credential: Credential | None = None) -> dict:
+async def set_follow_channel_season(
+    season_id: int, status: bool = True, credential: Credential | None = None
+) -> dict[str, Any]:
     """
     设置是否订阅合集(新版)
 

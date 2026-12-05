@@ -254,7 +254,7 @@ class Picture:
         self.url = "file://" + path
         return self
 
-    def to_json(self) -> list[dict]:
+    def to_json(self) -> list[dict[str, Any]]:
         """
         转换为 bilibili api 中的 json 格式，提供图片链接/长宽/大小
 
@@ -271,7 +271,7 @@ class Picture:
         ]
 
 
-async def load_pictures(images_raw_info: list[dict]) -> list[Picture]:
+async def load_pictures(images_raw_info: list[dict[str, Any]]) -> list[Picture]:
     """
     根据图片原始信息列表批量加载图片并转为 Picture 类。
 

@@ -5,6 +5,7 @@ bilibili_api.opus
 """
 
 import html
+from typing import Any
 
 import yaml
 
@@ -85,7 +86,7 @@ class Opus:
         """
         return dynamic.Dynamic(dynamic_id=self.__id, credential=self.credential)
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取图文基本信息
 
@@ -173,7 +174,7 @@ class Opus:
         content = f"---\n{meta_yaml}\n---\n\n{markdown}"
         return content
 
-    async def get_images_raw_info(self) -> list[dict]:
+    async def get_images_raw_info(self) -> list[dict[str, Any]]:
         """
         获取图文所有图片原始信息
 
@@ -205,7 +206,7 @@ class Opus:
         """
         return await load_pictures(await self.get_images_raw_info())
 
-    async def set_like(self, status: bool) -> dict:
+    async def set_like(self, status: bool) -> dict[str, Any]:
         """
         设置图文点赞状态
 
@@ -217,7 +218,7 @@ class Opus:
         """
         return await self.turn_to_dynamic().set_like(status)
 
-    async def set_favorite(self, status: bool = True) -> dict:
+    async def set_favorite(self, status: bool = True) -> dict[str, Any]:
         """
         设置图文收藏状态
 
@@ -229,7 +230,7 @@ class Opus:
         """
         return await self.turn_to_dynamic().set_favorite(status)
 
-    async def add_coins(self) -> dict:
+    async def add_coins(self) -> dict[str, Any]:
         """
         给专栏投币，目前只能投一个
 
@@ -238,7 +239,7 @@ class Opus:
         """
         return await (await self.turn_to_article()).add_coins()
 
-    async def get_reaction(self, offset: str = "") -> dict:
+    async def get_reaction(self, offset: str = "") -> dict[str, Any]:
         """
         获取点赞、转发
 

@@ -9,17 +9,17 @@ from datetime import datetime
 import json
 import os
 import random
-from typing import TypeVar
+from typing import Any, TypeVar
 from urllib.parse import quote
 
 from ..exceptions import ApiException, ArgsException, StatementException
 
 # get_api 的模块级缓存：field -> 已解析的 JSON 文件内容。
 # API 定义文件为静态只读数据，首次加载后复用，避免每次调用重复磁盘 I/O 与 JSON 解析。
-_api_cache: dict[str, dict] = {}
+_api_cache: dict[str, dict[str, Any]] = {}
 
 
-def get_api(field: str, *args) -> dict:
+def get_api(field: str, *args: Any) -> dict[str, Any]:
     """
     获取 API。
 
@@ -146,7 +146,7 @@ def crack_uid(crc32: str):
         ht ^= snum >> ((3 - i) * 8)
         i -= 1
     # 初始化以覆盖循环零执行的推断路径（实际 range 恒非空，运行时不触发默认值）
-    deepCheckData: list = [0]
+    deepCheckData: list[Any] = [0]
     for i in range(10000000):
         lastindex = __crc32lastindex(i)
         if lastindex == __index[3]:
@@ -158,7 +158,7 @@ def crack_uid(crc32: str):
     return str(i) + str(deepCheckData[1])
 
 
-def join(seperator: str, array: list):
+def join(seperator: str, array: list[Any]):
     """
     用指定字符连接数组
 
@@ -234,7 +234,7 @@ def raise_for_statement(statement: bool, msg: str = "未满足条件") -> None:
         raise StatementException(msg=msg)
 
 
-def to_form_urlencoded(data: dict) -> str:
+def to_form_urlencoded(data: dict[str, Any]) -> str:
     temp = []
     for [k, v] in data.items():
         temp.append(f"{k}={quote(str(v)).replace('/', '%2F')}")

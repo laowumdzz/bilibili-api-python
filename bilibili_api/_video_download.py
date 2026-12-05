@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum
 from functools import cmp_to_key
-from typing import cast
+from typing import Any, cast
 
 
 class VideoQuality(Enum):
@@ -176,7 +176,7 @@ class VideoDownloadURLDataDetecter:
       - 番剧/课程试看视频流
     """
 
-    def __init__(self, data: dict):
+    def __init__(self, data: dict[str, Any]):
         """
         Args:
             data (dict): `Video.get_download_url` 返回的结果

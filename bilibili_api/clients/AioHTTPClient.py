@@ -5,7 +5,7 @@ AioHTTPClient 实现
 """
 
 import os
-from typing import cast
+from typing import Any, cast
 
 import aiohttp  # pylint: disable=E0401
 
@@ -43,7 +43,7 @@ class AioHTTPClient(BiliAPIClient):
 
         Note: 仅当用户只提供 `session` 参数且用户中途未调用 `set_xxx` 函数才使用用户提供的 `session`。
         """
-        self.__args: dict = {
+        self.__args: dict[str, Any] = {
             "proxy": proxy,
             "timeout": timeout,
             "verify_ssl": verify_ssl,
@@ -165,11 +165,11 @@ class AioHTTPClient(BiliAPIClient):
         self,
         method: str = "",
         url: str = "",
-        params: dict | None = None,
-        data: dict | str | bytes | None = None,
+        params: dict[str, Any] | None = None,
+        data: dict[str, Any] | str | bytes | None = None,
         files: dict[str, BiliAPIFile] | None = None,
-        headers: dict | None = None,
-        cookies: dict | None = None,
+        headers: dict[str, Any] | None = None,
+        cookies: dict[str, Any] | None = None,
         allow_redirects: bool = True,
         proxy: str | None = None,
     ) -> BiliAPIResponse:
@@ -208,7 +208,7 @@ class AioHTTPClient(BiliAPIClient):
             if isinstance(data, str):
                 raise NotImplementedError
             # files 场景下 data 契约上为表单字段字典（唯一收窄点）
-            data = cast(dict, data)
+            data = cast(dict[str, Any], data)
             for key, value in data.items():
                 form.add_field(name=key, value=value)
             for key, value in files.items():
@@ -219,7 +219,7 @@ class AioHTTPClient(BiliAPIClient):
                     content_type=value.mime_type,
                     filename=os.path.basename(value.path),
                 )
-            request_data: dict | str | bytes | aiohttp.FormData = form
+            request_data: dict[str, Any] | str | bytes | aiohttp.FormData = form
         else:
             request_data = data
         if self.__use_args:
@@ -271,7 +271,7 @@ class AioHTTPClient(BiliAPIClient):
     async def download_create(
         self,
         url: str = "",
-        headers: dict | None = None,
+        headers: dict[str, Any] | None = None,
     ) -> int:
         """
         开始下载文件
@@ -347,7 +347,9 @@ class AioHTTPClient(BiliAPIClient):
             {"id": cnt},
         )
 
-    async def ws_create(self, url: str = "", params: dict | None = None, headers: dict | None = None) -> int:
+    async def ws_create(
+        self, url: str = "", params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None
+    ) -> int:
         """
         创建 WebSocket 连接
 

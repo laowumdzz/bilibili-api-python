@@ -8,6 +8,7 @@ import copy
 from enum import Enum
 import json
 import os
+from typing import Any
 
 from .utils.network import Api
 from .utils.utils import get_api
@@ -33,7 +34,7 @@ class ArticleOrder(Enum):
     FAVORITES = 4
 
 
-def get_category_info_by_id(id: int) -> tuple[dict | None, dict | None]:
+def get_category_info_by_id(id: int) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """
     获取专栏分类信息
 
@@ -59,7 +60,7 @@ def get_category_info_by_id(id: int) -> tuple[dict | None, dict | None]:
         return None, None
 
 
-def get_category_info_by_name(name: str) -> tuple[dict | None, dict | None]:
+def get_category_info_by_name(name: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """
     获取专栏分类信息
 
@@ -85,7 +86,7 @@ def get_category_info_by_name(name: str) -> tuple[dict | None, dict | None]:
         return None, None
 
 
-def get_categories_list() -> list[dict]:
+def get_categories_list() -> list[dict[str, Any]]:
     """
     获取所有的分类的数据
 
@@ -109,7 +110,7 @@ def get_categories_list() -> list[dict]:
     return categories_list
 
 
-def get_categories_list_sub() -> dict:
+def get_categories_list_sub() -> dict[str, Any]:
     """
     获取所有分区的数据
 
@@ -130,7 +131,7 @@ async def get_category_recommend_articles(
     order: ArticleOrder = ArticleOrder.DEFAULT,
     page_num: int = 1,
     page_size: int = 20,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取指定分区的推荐文章
 

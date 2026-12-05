@@ -4,7 +4,7 @@ bilibili_api.video_tag
 视频标签相关，部分的标签的 id 与同名的频道的 id 一模一样。
 """
 
-from typing import cast
+from typing import Any, cast
 
 from .exceptions import ArgsException
 from .utils.network import Api, Credential
@@ -64,7 +64,7 @@ class Tag:
         # get_tag_info() 保证 __tag_name 已赋值；await 之后属性收窄失效，此处为唯一收窄点
         return cast(str, self.__tag_name)
 
-    async def get_tag_info(self) -> dict:
+    async def get_tag_info(self) -> dict[str, Any]:
         """
         获取标签信息。
 
@@ -85,7 +85,7 @@ class Tag:
             self.__tag_name = res["tag_name"]
         return res
 
-    async def get_similar_tags(self) -> dict:
+    async def get_similar_tags(self) -> dict[str, Any]:
         """
         获取相关的标签
 
@@ -118,7 +118,7 @@ class Tag:
     #     params = {"topic_id": await self.get_tag_id(), "offset_dynamic_id": offset_dynamic_id}
     #     return await Api(**api).update_params(**params).result_dict()
 
-    async def subscribe_tag(self) -> dict:
+    async def subscribe_tag(self) -> dict[str, Any]:
         """
         关注标签。
 
@@ -133,7 +133,7 @@ class Tag:
         data = {"tag_id": await self.get_tag_id()}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def unsubscribe_tag(self) -> dict:
+    async def unsubscribe_tag(self) -> dict[str, Any]:
         """
         取关标签。
 

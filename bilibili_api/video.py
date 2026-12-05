@@ -120,7 +120,7 @@ class Video:
         self.credential: Credential = Credential() if credential is None else credential
 
         # 用于存储视频信息，避免接口依赖视频信息时重复调用
-        self.__info: dict | None = None
+        self.__info: dict[str, Any] | None = None
 
     def set_bvid(self, bvid: str) -> None:
         """
@@ -180,7 +180,7 @@ class Video:
             return await cast(Awaitable[int], res)
         return res
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取视频信息。
 
@@ -229,7 +229,7 @@ class Video:
         epid = int(url.parts[3][2:])
         return Episode(epid=epid)
 
-    async def get_detail(self) -> dict:
+    async def get_detail(self) -> dict[str, Any]:
         """
         获取视频详细信息
 
@@ -245,7 +245,7 @@ class Video:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def __get_info_cached(self) -> dict:
+    async def __get_info_cached(self) -> dict[str, Any]:
         """
         获取视频信息，如果已获取过则使用之前获取的信息，没有则重新获取。
 
@@ -278,7 +278,7 @@ class Video:
         info = await self.__get_info_cached()
         return info["owner"]["mid"]
 
-    async def get_tags(self, page_index: int | None = 0, cid: int | None = None) -> list[dict]:
+    async def get_tags(self, page_index: int | None = 0, cid: int | None = None) -> list[dict[str, Any]]:
         """
         获取视频标签。
 
@@ -303,7 +303,7 @@ class Video:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_list()
 
-    async def get_chargers(self) -> dict:
+    async def get_chargers(self) -> dict[str, Any]:
         """
         获取视频充电用户。
 
@@ -320,7 +320,7 @@ class Video:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_pages(self) -> list[dict]:
+    async def get_pages(self) -> list[dict[str, Any]]:
         """
         获取分 P 信息。
 
@@ -359,7 +359,7 @@ class Video:
         cid: int | None = None,
         json_index: bool = False,
         pvideo: bool = True,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取视频快照(视频各个时间段的截图拼图)
 
@@ -402,7 +402,7 @@ class Video:
         page_index: int | None = None,
         cid: int | None = None,
         html5: bool = False,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取视频下载信息。
 
@@ -445,7 +445,7 @@ class Video:
             params["high_quality"] = "1"
         return await Api(**api, credential=self.credential, wbi=True).update_params(**params).result_dict()
 
-    async def get_related(self) -> dict:
+    async def get_related(self) -> dict[str, Any]:
         """
         获取相关视频信息。
 
@@ -456,7 +456,7 @@ class Video:
         params = {"aid": await self.__get_aid(), "bvid": await self.__get_bvid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_relation(self) -> dict:
+    async def get_relation(self) -> dict[str, Any]:
         """
         获取用户与视频的关系
 
@@ -521,7 +521,7 @@ class Video:
             "forbid_note_entrance"
         ]
 
-    async def get_private_notes_list(self) -> list:
+    async def get_private_notes_list(self) -> list[Any]:
         """
         获取稿件私有笔记列表。
 
@@ -534,7 +534,7 @@ class Video:
         params = {"oid": await self.__get_aid(), "oid_type": 0}
         return (await Api(**api, credential=self.credential).update_params(**params).result_dict())["noteIds"]
 
-    async def get_public_notes_list(self, pn: int, ps: int) -> dict:
+    async def get_public_notes_list(self, pn: int, ps: int) -> dict[str, Any]:
         """
         获取稿件公开笔记列表。
 
@@ -556,7 +556,7 @@ class Video:
         cid: int | None = None,
         page_index: int | None = None,
         up_mid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取稿件 AI 总结结果。
 
@@ -588,7 +588,7 @@ class Video:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_danmaku_view(self, page_index: int | None = None, cid: int | None = None) -> dict:
+    async def get_danmaku_view(self, page_index: int | None = None, cid: int | None = None) -> dict[str, Any]:
         """
         获取弹幕设置、特殊弹幕、弹幕数量、弹幕分段等信息。
 
@@ -795,7 +795,7 @@ class Video:
         page_index: int | None = None,
         ids: list[int] | None = None,
         cid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         是否已点赞弹幕。
 
@@ -829,7 +829,7 @@ class Video:
         page_index: int | None = None,
         danmaku: Danmaku | None = None,
         cid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         发送弹幕。
 
@@ -904,7 +904,7 @@ class Video:
         dmid: int | None = None,
         status: bool | None = True,
         cid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         点赞弹幕。
 
@@ -942,7 +942,7 @@ class Video:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def get_online(self, cid: int | None = None, page_index: int | None = 0) -> dict:
+    async def get_online(self, cid: int | None = None, page_index: int | None = 0) -> dict[str, Any]:
         """
         获取实时在线人数
 
@@ -964,7 +964,7 @@ class Video:
         dmids: list[int] | None = None,
         cid: int | None = None,
         type_: DanmakuOperatorType | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         操作弹幕
 
@@ -1007,7 +1007,7 @@ class Video:
 
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def like(self, status: bool = True) -> dict:
+    async def like(self, status: bool = True) -> dict[str, Any]:
         """
         点赞视频。
 
@@ -1024,7 +1024,7 @@ class Video:
         data = {"aid": await self.__get_aid(), "like": 1 if status else 2}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def pay_coin(self, num: int = 1, like: bool = False) -> dict:
+    async def pay_coin(self, num: int = 1, like: bool = False) -> dict[str, Any]:
         """
         投币。
 
@@ -1067,7 +1067,7 @@ class Video:
         # 端点 data 恒为 int（分享后的分享总数），此处为唯一收窄点
         return cast(int, await Api(**api, credential=self.credential).update_data(**data).result)
 
-    async def triple(self) -> dict:
+    async def triple(self) -> dict[str, Any]:
         """
         给阿婆主送上一键三连
 
@@ -1078,7 +1078,7 @@ class Video:
         data = {"bvid": await self.__get_bvid(), "aid": await self.__get_aid()}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def add_tag(self, name: str) -> dict:
+    async def add_tag(self, name: str) -> dict[str, Any]:
         """
         添加标签。
 
@@ -1099,7 +1099,7 @@ class Video:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def delete_tag(self, tag_id: int) -> dict:
+    async def delete_tag(self, tag_id: int) -> dict[str, Any]:
         """
         删除标签。
 
@@ -1145,7 +1145,7 @@ class Video:
 
     async def set_favorite(
         self, add_media_ids: list[int] | None = None, del_media_ids: list[int] | None = None
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         设置视频收藏状况。
 
@@ -1179,7 +1179,7 @@ class Video:
     async def get_subtitle(
         self,
         cid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取字幕信息
 
@@ -1193,13 +1193,13 @@ class Video:
             raise ArgsException("需要 cid")
 
         # 声明 dict；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点
-        return cast(dict, (await self.get_player_info(cid=cid)).get("subtitle"))
+        return cast(dict[str, Any], (await self.get_player_info(cid=cid)).get("subtitle"))
 
     async def get_player_info(
         self,
         cid: int | None = None,
         epid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取视频上一次播放的记录，字幕和地区信息。需要分集的 cid, 返回数据中含有json字幕的链接
 
@@ -1230,12 +1230,12 @@ class Video:
     async def submit_subtitle(
         self,
         lan: str,
-        data: dict,
+        data: dict[str, Any],
         submit: bool,
         sign: bool,
         page_index: int | None = None,
         cid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         上传字幕
 
@@ -1311,7 +1311,7 @@ class Video:
 
         return await Api(**api, credential=self.credential).update_data(**payload).result_dict()
 
-    async def get_danmaku_snapshot(self) -> dict:
+    async def get_danmaku_snapshot(self) -> dict[str, Any]:
         """
         获取弹幕快照
 
@@ -1329,7 +1329,7 @@ class Video:
         page_index: int | None = None,
         dmid: int = 0,
         cid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         撤回弹幕
 
@@ -1356,7 +1356,7 @@ class Video:
 
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def get_pbp(self, page_index: int | None = None, cid: int | None = None) -> dict:
+    async def get_pbp(self, page_index: int | None = None, cid: int | None = None) -> dict[str, Any]:
         """
         获取高能进度条
 
@@ -1377,9 +1377,11 @@ class Video:
         api = API["info"]["pbp"]
         params = {"cid": cid}
         # raw=True 时 request() 按契约返回完整 JSON 响应体（本端点恒为 JSON 对象），此处为唯一收窄点
-        return cast(dict, await Api(**api, credential=self.credential).update_params(**params).request(raw=True))
+        return cast(
+            dict[str, Any], await Api(**api, credential=self.credential).update_params(**params).request(raw=True)
+        )
 
-    async def add_to_toview(self) -> dict:
+    async def add_to_toview(self) -> dict[str, Any]:
         """
         添加视频至稍后再看列表
 
@@ -1394,7 +1396,7 @@ class Video:
         }
         return await Api(**api, credential=self.credential).update_data(**datas).result_dict()
 
-    async def delete_from_toview(self) -> dict:
+    async def delete_from_toview(self) -> dict[str, Any]:
         """
         从稍后再看列表删除视频
 
@@ -1407,7 +1409,9 @@ class Video:
         datas = {"viewed": "false", "aid": await self.__get_aid()}
         return await Api(**api, credential=self.credential).update_data(**datas).result_dict()
 
-    async def report_watch_history(self, progress: int = 0, page_index: int | None = 0, cid: int | None = None) -> dict:
+    async def report_watch_history(
+        self, progress: int = 0, page_index: int | None = 0, cid: int | None = None
+    ) -> dict[str, Any]:
         """
         上报观看历史
         Args:
@@ -1433,9 +1437,9 @@ class Video:
             "csrf": self.credential.bili_jct,
         }
         # raw=True 时 request() 按契约返回完整 JSON 响应体（本端点恒为 JSON 对象），此处为唯一收窄点
-        return cast(dict, await Api(**api, credential=self.credential).update_data(**data).request(raw=True))
+        return cast(dict[str, Any], await Api(**api, credential=self.credential).update_data(**data).request(raw=True))
 
-    async def report_start_watching(self, page_index: int | None = 0) -> dict:
+    async def report_start_watching(self, page_index: int | None = 0) -> dict[str, Any]:
         """
         上报开始观看
         该接口亦被用于计算播放量, 播放量更新不是实时的
@@ -1462,4 +1466,4 @@ class Video:
             "csrf": self.credential.bili_jct,
         }
         # raw=True 契约收窄（同上）
-        return cast(dict, await Api(**api, credential=self.credential).update_data(**data).request(raw=True))
+        return cast(dict[str, Any], await Api(**api, credential=self.credential).update_data(**data).request(raw=True))

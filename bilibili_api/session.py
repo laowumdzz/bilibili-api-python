@@ -33,7 +33,7 @@ async def fetch_session_msgs(
     credential: Credential,
     session_type: int = 1,
     begin_seqno: int = 0,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取指定用户的近三十条消息
 
@@ -62,7 +62,7 @@ async def fetch_session_msgs(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def new_sessions(credential: Credential, begin_ts: int | None = None) -> dict:
+async def new_sessions(credential: Credential, begin_ts: int | None = None) -> dict[str, Any]:
     """
     获取新消息
 
@@ -87,7 +87,7 @@ async def new_sessions(credential: Credential, begin_ts: int | None = None) -> d
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_sessions(credential: Credential, session_type: int = 4) -> dict:
+async def get_sessions(credential: Credential, session_type: int = 4) -> dict[str, Any]:
     """
     获取已有消息
 
@@ -114,7 +114,7 @@ async def get_sessions(credential: Credential, session_type: int = 4) -> dict:
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_session_detail(credential: Credential, talker_id: int, session_type: int = 1) -> dict:
+async def get_session_detail(credential: Credential, talker_id: int, session_type: int = 1) -> dict[str, Any]:
     """
     获取会话详情
 
@@ -140,7 +140,7 @@ async def get_replies(
     credential: Credential,
     last_reply_id: int | None = None,
     reply_time: int | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取收到的回复
 
@@ -159,7 +159,7 @@ async def get_replies(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_likes(credential: Credential, last_id: int | None = None, like_time: int | None = None) -> dict:
+async def get_likes(credential: Credential, last_id: int | None = None, like_time: int | None = None) -> dict[str, Any]:
     """
     获取收到的赞
 
@@ -180,7 +180,7 @@ async def get_likes(credential: Credential, last_id: int | None = None, like_tim
 
 async def get_at(
     credential: Credential, last_uid: int | None = None, at_time: int | None = None, last_id: int | None = None
-) -> dict:
+) -> dict[str, Any]:
     """
     获取收到的 AT
 
@@ -201,7 +201,7 @@ async def get_at(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_unread_messages(credential: Credential) -> dict:
+async def get_unread_messages(credential: Credential) -> dict[str, Any]:
     """
     获取未读的信息
 
@@ -215,7 +215,7 @@ async def get_unread_messages(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_system_messages(credential: Credential) -> dict:
+async def get_system_messages(credential: Credential) -> dict[str, Any]:
     """
     获取系统信息
 
@@ -229,7 +229,7 @@ async def get_system_messages(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_session_settings(credential: Credential) -> dict:
+async def get_session_settings(credential: Credential) -> dict[str, Any]:
     """
     获取消息设置
 
@@ -291,7 +291,7 @@ class Event:
     timestamp: int
     content: str | int | Picture | Video
 
-    def __init__(self, data: dict, self_uid: int):
+    def __init__(self, data: dict[str, Any], self_uid: int):
         """
         信息事件类型
 
@@ -335,7 +335,7 @@ class Event:
         """
         更新消息内容
         """
-        content: dict = json.loads(self.content)  # type: ignore
+        content: dict[str, Any] = json.loads(self.content)  # type: ignore
         mt = self.msg_type
 
         if mt == EventType.TEXT.value:
@@ -366,7 +366,7 @@ async def send_msg(
     receiver_id: int,
     msg_type: EventType,
     content: str | Picture,
-) -> dict:
+) -> dict[str, Any]:
     """
     给用户发送私聊信息。目前仅支持纯文本。
 
@@ -473,7 +473,7 @@ class Session(AsyncEvent):
             handler.setFormatter(logging.Formatter("[%(asctime)s][%(levelname)s]: %(message)s", "%Y-%m-%d %H:%M:%S"))
             self.logger.addHandler(handler)
 
-    def on(self, event_name: EventType | str | None = None, **kwargs: Any) -> Callable:
+    def on(self, event_name: EventType | str | None = None, **kwargs: Any) -> Callable[..., Any]:
         """
         重载装饰器注册事件监听器
 
@@ -539,7 +539,7 @@ class Session(AsyncEvent):
             next_run_time=datetime.datetime.now(),
         )
         async def query():
-            js: dict = await new_sessions(self.credential, self.maxTs)
+            js: dict[str, Any] = await new_sessions(self.credential, self.maxTs)
             if js.get("session_list") is None:
                 return
 
@@ -561,7 +561,7 @@ class Session(AsyncEvent):
             while pending:
                 done, pending = await asyncio.wait(pending)
                 for done_task in done:
-                    result: dict = await done_task
+                    result: dict[str, Any] = await done_task
                     if result is None or result.get("messages") is None:
                         continue
                     for message in result.get("messages", [])[::-1]:
@@ -601,7 +601,7 @@ class Session(AsyncEvent):
         if self.get_status() == 2:
             self.__status = 3
 
-    async def reply(self, event: Event, content: str | Picture) -> dict:  # type: ignore
+    async def reply(self, event: Event, content: str | Picture) -> dict[str, Any]:  # type: ignore
         """
         快速回复消息
 

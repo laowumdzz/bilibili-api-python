@@ -29,8 +29,8 @@ if TYPE_CHECKING:
 API = get_api("live")
 
 
-def parse_user_info(bt6: bytes) -> dict:
-    def parse_base(bt7: bytes) -> dict:
+def parse_user_info(bt6: bytes) -> dict[str, Any]:
+    def parse_base(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -75,7 +75,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["name_color_str"] = br7.string()
         return ret7
 
-    def parse_level(bt7: bytes) -> dict:
+    def parse_level(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -122,7 +122,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["user_receive_count"] = br7.varint()
         return ret7
 
-    def parse_wealth(bt7: bytes) -> dict:
+    def parse_wealth(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -133,7 +133,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["dm_icon_key"] = br7.string()
         return ret7
 
-    def parse_title(bt7: bytes) -> dict:
+    def parse_title(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -144,7 +144,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["title_css_id"] = br7.string()
         return ret7
 
-    def parse_guard(bt7: bytes) -> dict:
+    def parse_guard(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -155,7 +155,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["expired_str"] = br7.string()
         return ret7
 
-    def parse_user_head_frame(bt7: bytes) -> dict:
+    def parse_user_head_frame(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -166,7 +166,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["frame_img"] = br7.string()
         return ret7
 
-    def parse_guard_leader(bt7: bytes) -> dict:
+    def parse_guard_leader(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -198,8 +198,8 @@ def parse_user_info(bt6: bytes) -> dict:
     return ret6
 
 
-def parse_interact_word_v2(bt: bytes) -> dict:
-    def parse_fans_medal_info(bt2: bytes) -> dict:
+def parse_interact_word_v2(bt: bytes) -> dict[str, Any]:
+    def parse_fans_medal_info(bt2: bytes) -> dict[str, Any]:
         ret2: dict[str, Any] = {}
         br2 = BytesReader(stream=bt2)
         while not br2.has_end():
@@ -232,7 +232,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret2["score"] = br2.varint()
         return ret2
 
-    def parse_contribution_info(bt3: bytes) -> dict:
+    def parse_contribution_info(bt3: bytes) -> dict[str, Any]:
         ret3: dict[str, Any] = {}
         br3 = BytesReader(stream=bt3)
         while not br3.has_end():
@@ -241,7 +241,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret3["grade"] = br3.varint()
         return ret3
 
-    def parse_contribution_info_v2(bt4: bytes) -> dict:
+    def parse_contribution_info_v2(bt4: bytes) -> dict[str, Any]:
         ret4: dict[str, Any] = {}
         br4 = BytesReader(stream=bt4)
         while not br4.has_end():
@@ -254,7 +254,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret4["text"] = br4.string()
         return ret4
 
-    def parse_group_medal_brief(bt5: bytes) -> dict:
+    def parse_group_medal_brief(bt5: bytes) -> dict[str, Any]:
         ret5: dict[str, Any] = {}
         br5 = BytesReader(stream=bt5)
         while not br5.has_end():
@@ -267,7 +267,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret5["is_lighted"] = br5.varint()
         return ret5
 
-    def parse_user_anchor_relation(bt8: bytes) -> dict:
+    def parse_user_anchor_relation(bt8: bytes) -> dict[str, Any]:
         ret8: dict[str, Any] = {}
         br8 = BytesReader(stream=bt8)
         while not br8.has_end():
@@ -335,8 +335,8 @@ def parse_interact_word_v2(bt: bytes) -> dict:
     return ret
 
 
-def parse_online_rank_v3(bt: bytes) -> dict:
-    def parse_gold_rank_broadcast_item(ht: bytes) -> dict:
+def parse_online_rank_v3(bt: bytes) -> dict[str, Any]:
+    def parse_gold_rank_broadcast_item(ht: bytes) -> dict[str, Any]:
         item: dict[str, Any] = {}
         reader = BytesReader(stream=ht)
         while not reader.has_end():
@@ -611,7 +611,7 @@ class LiveDanmaku(AsyncEvent):
         # 连接直播间
         self.logger.debug("准备连接直播间")
         self.__client = get_client()
-        available_hosts: list[dict] = conf["host_list"][::-1]
+        available_hosts: list[dict[str, Any]] = conf["host_list"][::-1]
         retry = self.max_retry
         host = None
 

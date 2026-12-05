@@ -5,6 +5,7 @@ from enum import Enum
 import json
 import logging
 import struct
+from typing import Any
 
 from .exceptions import ArgsException
 from .utils.aid_bvid_transformer import bvid2aid
@@ -189,7 +190,7 @@ class VideoOnlineMonitor(AsyncEvent):
             elif flag == BiliWsMsgType.CLOSED:
                 break
 
-    async def __handle_data(self, data: list[dict]):
+    async def __handle_data(self, data: list[dict[str, Any]]):
         """
         处理数据。
 

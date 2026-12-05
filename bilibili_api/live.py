@@ -6,7 +6,7 @@ bilibili_api.live
 
 from enum import Enum
 import time
-from typing import cast
+from typing import Any, cast
 
 # re-export：以下导入为公共 API 的一部分，__all__ 保护其不被 F401 移除
 from ._live_danmaku import (
@@ -139,7 +139,7 @@ class LiveRoom:
         self.__ruid = None
         self.__real_id = None
 
-    async def start(self, area_id: int) -> dict:
+    async def start(self, area_id: int) -> dict[str, Any]:
         """
         开始直播
 
@@ -160,7 +160,7 @@ class LiveRoom:
         resp = await Api(**api, credential=self.credential).update_data(**data).result_dict()
         return resp
 
-    async def stop(self) -> dict:
+    async def stop(self) -> dict[str, Any]:
         """
         关闭直播
 
@@ -175,7 +175,7 @@ class LiveRoom:
         resp = await Api(**api, credential=self.credential).update_data(**data).result_dict()
         return resp
 
-    async def get_room_play_info(self) -> dict:
+    async def get_room_play_info(self) -> dict[str, Any]:
         """
         获取房间信息（真实房间号，封禁情况等）
 
@@ -193,7 +193,7 @@ class LiveRoom:
         self.__real_id = resp["room_id"]
         return resp
 
-    async def get_emoticons(self) -> dict:
+    async def get_emoticons(self) -> dict[str, Any]:
         """
         获取本房间可用表情包
 
@@ -240,7 +240,7 @@ class LiveRoom:
         """
         return await self.__get_ruid()
 
-    async def get_danmu_info(self) -> dict:
+    async def get_danmu_info(self) -> dict[str, Any]:
         """
         获取聊天弹幕服务器配置信息(websocket)
 
@@ -251,7 +251,7 @@ class LiveRoom:
         params = {"id": await self.get_room_id(), "type": 0, "web_location": "444.8"}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_room_info(self) -> dict:
+    async def get_room_info(self) -> dict[str, Any]:
         """
         获取直播间信息（标题，简介等）
 
@@ -267,7 +267,7 @@ class LiveRoom:
         page_num: int = 1,
         target_id: int | None = None,
         roomId: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取自己的粉丝勋章信息
 
@@ -298,7 +298,7 @@ class LiveRoom:
             params["target_id"] = target_id
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_user_info_in_room(self) -> dict:
+    async def get_user_info_in_room(self) -> dict[str, Any]:
         """
         获取自己在直播间的信息（粉丝勋章等级，直播用户等级等）
 
@@ -311,7 +311,7 @@ class LiveRoom:
         params = {"room_id": self.room_display_id}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_popular_ticket_num(self) -> dict:
+    async def get_popular_ticket_num(self) -> dict[str, Any]:
         """
         获取自己在直播间的人气票数量（付费人气票已赠送的量，免费人气票的持有量）
 
@@ -327,7 +327,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def send_popular_ticket(self) -> dict:
+    async def send_popular_ticket(self) -> dict[str, Any]:
         """
         赠送自己在直播间的所有免费人气票
 
@@ -344,7 +344,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_dahanghai(self, page: int = 1) -> dict:
+    async def get_dahanghai(self, page: int = 1) -> dict[str, Any]:
         """
         获取大航海列表
 
@@ -363,7 +363,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_gaonengbang(self, page: int = 1) -> dict:
+    async def get_gaonengbang(self, page: int = 1) -> dict[str, Any]:
         """
         获取高能榜列表
 
@@ -382,7 +382,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_seven_rank(self) -> dict:
+    async def get_seven_rank(self) -> dict[str, Any]:
         """
         获取七日榜
 
@@ -396,7 +396,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_fans_medal_rank(self) -> dict:
+    async def get_fans_medal_rank(self) -> dict[str, Any]:
         """
         获取粉丝勋章排行
 
@@ -407,7 +407,7 @@ class LiveRoom:
         params = {"roomid": self.room_display_id, "ruid": await self.__get_ruid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_black_list(self, page: int = 1) -> dict:
+    async def get_black_list(self, page: int = 1) -> dict[str, Any]:
         """
         获取黑名单列表
 
@@ -419,7 +419,9 @@ class LiveRoom:
 
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_room_play_url(self, screen_resolution: ScreenResolution = ScreenResolution.ORIGINAL) -> dict:
+    async def get_room_play_url(
+        self, screen_resolution: ScreenResolution = ScreenResolution.ORIGINAL
+    ) -> dict[str, Any]:
         """
         获取房间直播流列表
 
@@ -445,7 +447,7 @@ class LiveRoom:
         live_format: LiveFormat = LiveFormat.DEFAULT,
         live_codec: LiveCodec = LiveCodec.DEFAULT,
         live_qn: ScreenResolution = ScreenResolution.ORIGINAL,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取房间信息及可用清晰度列表
 
@@ -473,7 +475,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def ban_user(self, uid: int, hour: int = -1) -> dict:
+    async def ban_user(self, uid: int, hour: int = -1) -> dict[str, Any]:
         """
         封禁用户
 
@@ -497,7 +499,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def unban_user(self, uid: int) -> dict:
+    async def unban_user(self, uid: int) -> dict[str, Any]:
         """
         解封用户
 
@@ -516,7 +518,9 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def send_danmaku(self, danmaku: Danmaku, room_id: int | None = None, reply_mid: int | None = None) -> dict:
+    async def send_danmaku(
+        self, danmaku: Danmaku, room_id: int | None = None, reply_mid: int | None = None
+    ) -> dict[str, Any]:
         """
         直播间发送弹幕
 
@@ -547,7 +551,7 @@ class LiveRoom:
             data["reply_mid"] = reply_mid
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def send_emoticon(self, emoticon: Danmaku, room_id: int | None = None) -> dict:
+    async def send_emoticon(self, emoticon: Danmaku, room_id: int | None = None) -> dict[str, Any]:
         """
         直播间发送表情包
 
@@ -576,7 +580,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def sign_up_dahanghai(self, task_id: int = 1447) -> dict:
+    async def sign_up_dahanghai(self, task_id: int = 1447) -> dict[str, Any]:
         """
         大航海签到
 
@@ -604,7 +608,7 @@ class LiveRoom:
         gift_num: int,
         storm_beat_id: int = 0,
         price: int = 0,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         赠送包裹中的礼物，获取包裹信息可以使用 get_self_bag 方法
 
@@ -643,7 +647,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def receive_reward(self, receive_type: int = 2) -> dict:
+    async def receive_reward(self, receive_type: int = 2) -> dict[str, Any]:
         """
         领取自己在某个直播间的航海日志奖励
 
@@ -662,7 +666,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def get_general_info(self, act_id: int = 100061) -> dict:
+    async def get_general_info(self, act_id: int = 100061) -> dict[str, Any]:
         """
         获取自己在该房间的大航海信息, 比如是否开通, 等级等
 
@@ -682,7 +686,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def update_news(self, content: str) -> dict:
+    async def update_news(self, content: str) -> dict[str, Any]:
         """
         更新公告
 
@@ -702,7 +706,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_gift_common(self) -> dict:
+    async def get_gift_common(self) -> dict[str, Any]:
         """
         获取当前直播间内的普通礼物列表
 
@@ -731,7 +735,7 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_gift_special(self, tab_id: int) -> dict:
+    async def get_gift_special(self, tab_id: int) -> dict[str, Any]:
         """
         注：此 API 已失效，请使用 live.get_gift_config
 
@@ -768,7 +772,9 @@ class LiveRoom:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def send_gift_gold(self, uid: int, gift_id: int, gift_num: int, price: int, storm_beat_id: int = 0) -> dict:
+    async def send_gift_gold(
+        self, uid: int, gift_id: int, gift_num: int, price: int, storm_beat_id: int = 0
+    ) -> dict[str, Any]:
         """
         赠送金瓜子礼物
 
@@ -815,7 +821,7 @@ class LiveRoom:
         gift_num: int,
         price: int,
         storm_beat_id: int = 0,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         赠送银瓜子礼物
 
@@ -856,7 +862,7 @@ class LiveRoom:
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
 
-async def get_self_info(credential: Credential) -> dict:
+async def get_self_info(credential: Credential) -> dict[str, Any]:
     """
     获取自己直播等级、排行等信息
 
@@ -869,7 +875,7 @@ async def get_self_info(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_self_live_info(credential: Credential) -> dict:
+async def get_self_live_info(credential: Credential) -> dict[str, Any]:
     """
     获取自己的粉丝牌、大航海等信息
 
@@ -883,7 +889,9 @@ async def get_self_live_info(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_self_dahanghai_info(page: int = 1, page_size: int = 10, credential: Credential | None = None) -> dict:
+async def get_self_dahanghai_info(
+    page: int = 1, page_size: int = 10, credential: Credential | None = None
+) -> dict[str, Any]:
     """
     获取自己开通的大航海信息
 
@@ -914,7 +922,7 @@ async def get_self_dahanghai_info(page: int = 1, page_size: int = 10, credential
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_bag(credential: Credential) -> dict:
+async def get_self_bag(credential: Credential) -> dict[str, Any]:
     """
     获取自己的直播礼物包裹信息
 
@@ -959,7 +967,7 @@ async def get_gift_config(
     return await Api(**api).update_params(**params).result
 
 
-async def get_area_info() -> list[dict]:
+async def get_area_info() -> list[dict[str, Any]]:
     """
     获取所有分区信息
 
@@ -970,7 +978,7 @@ async def get_area_info() -> list[dict]:
     return await Api(**api).result_list()
 
 
-async def get_live_followers_info(need_recommend: bool = True, credential: Credential | None = None) -> dict:
+async def get_live_followers_info(need_recommend: bool = True, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取关注列表中正在直播的直播间信息，包括房间直播热度，房间名称及标题，清晰度，是否官方认证等信息。
 
@@ -990,7 +998,9 @@ async def get_live_followers_info(need_recommend: bool = True, credential: Crede
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_unlive_followers_info(page: int = 1, page_size: int = 30, credential: Credential | None = None) -> dict:
+async def get_unlive_followers_info(
+    page: int = 1, page_size: int = 30, credential: Credential | None = None
+) -> dict[str, Any]:
     """
     获取关注列表中未在直播的直播间信息，包括上次开播时间，上次开播的类别，直播间公告，是否有录播等。
 
@@ -1015,7 +1025,7 @@ async def get_unlive_followers_info(page: int = 1, page_size: int = 30, credenti
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def create_live_reserve(title: str, start_time: int, credential: Credential) -> dict:
+async def create_live_reserve(title: str, start_time: int, credential: Credential) -> dict[str, Any]:
     """
     创建直播预约
 
@@ -1040,7 +1050,7 @@ async def create_live_reserve(title: str, start_time: int, credential: Credentia
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def get_self_live_watching_history(credential: Credential) -> dict:
+async def get_self_live_watching_history(credential: Credential) -> dict[str, Any]:
     """
     获取用户直播观看记录
 

@@ -4,6 +4,8 @@ bilibili_api.festival
 节日专门页相关
 """
 
+from typing import Any
+
 from .utils.initial_state import get_initial_state
 from .utils.network import Credential
 
@@ -26,7 +28,7 @@ class Festival:
         self.fes_id = fes_id
         self.credential: Credential = credential if credential else Credential()
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取节日信息
 

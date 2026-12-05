@@ -5,6 +5,7 @@ bilibili_api.black_room
 """
 
 from enum import Enum
+from typing import Any
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api
@@ -159,7 +160,7 @@ async def get_blocked_list(
     type_: BlackType = BlackType.ALL,
     pn: int = 1,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取小黑屋中的违规列表
 
@@ -198,7 +199,7 @@ class BlackRoom:
         self.__id = black_room_id
         self.credential: Credential = credential if credential else Credential()
 
-    async def get_details(self) -> dict:
+    async def get_details(self) -> dict[str, Any]:
         """
         获取小黑屋详细信息
 
@@ -252,7 +253,7 @@ class JuryCase:
         self.case_id = case_id
         self.credential: Credential = credential
 
-    async def get_details(self) -> dict:
+    async def get_details(self) -> dict[str, Any]:
         """
         获取案件详细信息
 
@@ -263,7 +264,7 @@ class JuryCase:
         params = {"case_id": self.case_id}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_opinions(self, pn: int = 1, ps: int = 20) -> dict:
+    async def get_opinions(self, pn: int = 1, ps: int = 20) -> dict[str, Any]:
         """
         获取案件的观点列表
 
@@ -285,7 +286,7 @@ class JuryCase:
         is_insider: bool,
         is_anonymous: bool,
         reason: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         进行仲裁投票
 
@@ -329,7 +330,7 @@ async def get_next_jury_case(credential: Credential) -> JuryCase:
     return JuryCase((await Api(**api, credential=credential).result_dict())["case_id"], credential)
 
 
-async def get_jury_case_raw(credential: Credential, pn: int = 1, ps: int = 20) -> dict:
+async def get_jury_case_raw(credential: Credential, pn: int = 1, ps: int = 20) -> dict[str, Any]:
     """
     获取仲裁案件列表
 

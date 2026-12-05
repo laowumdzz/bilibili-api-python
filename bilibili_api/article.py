@@ -8,7 +8,7 @@ from copy import copy
 from enum import Enum
 import html
 import re
-from typing import TYPE_CHECKING, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, TypeVar, cast, overload
 from urllib.parse import unquote
 
 from bs4 import BeautifulSoup, Tag, element
@@ -123,7 +123,7 @@ class ArticleList:
         """
         return self.__rlid
 
-    async def get_content(self) -> dict:
+    async def get_content(self) -> dict[str, Any]:
         """
         获取专栏文集文章列表
 
@@ -157,7 +157,7 @@ class Article:
         self.__meta = None
         self.__cvid = cvid
         self.__has_parsed: bool = False
-        self.__get_all_data: dict | None = None
+        self.__get_all_data: dict[str, Any] | None = None
 
     async def turn_to_dynamic(self) -> "dynamic.Dynamic":
         """
@@ -253,7 +253,7 @@ class Article:
         content = f"---\n{meta_yaml}\n---\n\n{content}"
         return content
 
-    def json(self) -> dict:
+    def json(self) -> dict[str, Any]:
         """
         转换为 JSON 数据
 
@@ -567,7 +567,7 @@ class Article:
         self.__children = await parse(cast(Tag, document.find("div")))
         self.__has_parsed = True
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取专栏信息
 
@@ -579,7 +579,7 @@ class Article:
         params = {"id": self.__cvid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_detail(self) -> dict:
+    async def get_detail(self) -> dict[str, Any]:
         """
         获取专栏详细信息
 
@@ -591,7 +591,7 @@ class Article:
         params = {"id": self.__cvid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_all(self) -> dict:
+    async def get_all(self) -> dict[str, Any]:
         """
         一次性获取专栏尽可能详细数据，包括原始内容、标签、发布时间、标题、相关专栏推荐等
 
@@ -610,7 +610,7 @@ class Article:
             )
         return self.__get_all_data
 
-    async def set_like(self, status: bool = True) -> dict:
+    async def set_like(self, status: bool = True) -> dict[str, Any]:
         """
         设置专栏点赞状态
 
@@ -626,7 +626,7 @@ class Article:
         data = {"id": self.__cvid, "type": 1 if status else 2}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def set_favorite(self, status: bool = True) -> dict:
+    async def set_favorite(self, status: bool = True) -> dict[str, Any]:
         """
         设置专栏收藏状态
 
@@ -643,7 +643,7 @@ class Article:
         data = {"id": self.__cvid}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def add_coins(self) -> dict:
+    async def add_coins(self) -> dict[str, Any]:
         """
         给专栏投币，目前只能投一个
 
@@ -673,7 +673,7 @@ class Node:
         pass
 
     @overload
-    def json(self) -> dict:  # type: ignore
+    def json(self) -> dict[str, Any]:  # type: ignore
         """将节点转换为 JSON 数据。"""
         pass
 

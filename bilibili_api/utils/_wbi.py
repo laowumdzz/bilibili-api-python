@@ -9,7 +9,7 @@ import asyncio
 from functools import reduce
 import hashlib
 import time
-from typing import ClassVar, cast
+from typing import Any, ClassVar, cast
 import urllib.parse
 
 from ._credential import Credential
@@ -75,7 +75,7 @@ class WbiManager:
     @classmethod
     async def get_end_result(
         cls,
-        params: dict,
+        params: dict[str, Any],
         credential: Credential | None = None,
     ) -> dict[str, str | int]:
         """
@@ -146,7 +146,7 @@ class WbiManager:
                 cookies=credential.get_cookies(),
             )
             # nav 接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-            nav_data: dict = cast(dict, nav_resp.json())["data"]
+            nav_data: dict[str, Any] = cast(dict[str, Any], nav_resp.json())["data"]
             img_key: str = nav_data["wbi_img"]["img_url"].rsplit("/", 1)[1].split(".")[0]
             sub_key: str = nav_data["wbi_img"]["sub_url"].rsplit("/", 1)[1].split(".")[0]
             cls._img_key = img_key

@@ -22,6 +22,7 @@ try:
     from ...utils.utils import restricted_eval
 except ImportError:  # 以脚本方式直接运行时回退到绝对导入
     from bilibili_api.utils.utils import restricted_eval
+from typing import Any
 
 
 class InteractiveVariable:
@@ -376,7 +377,7 @@ class MPlayer:
         self.current_node = 0
         self.variables: list[InteractiveVariable] = []
         self.state_log = []
-        self.graph: dict = {}
+        self.graph: dict[str, Any] = {}
         self.choice_buttons: list[Button] = []
         self.choice_labels: list[ButtonLabel] = []
 

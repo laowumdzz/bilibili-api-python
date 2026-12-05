@@ -165,10 +165,10 @@ class Api:
     json_body: bool = False
     ignore_code: bool = False
     sign: bool = False
-    data: dict = field(default_factory=dict)
-    params: dict = field(default_factory=dict)
+    data: dict[str, Any] = field(default_factory=dict)
+    params: dict[str, Any] = field(default_factory=dict)
     files: dict[str, BiliAPIFile] = field(default_factory=dict)
-    headers: dict = field(default_factory=dict)
+    headers: dict[str, Any] = field(default_factory=dict)
     credential: Credential = field(default_factory=Credential)
 
     def __post_init__(self) -> None:
@@ -184,7 +184,7 @@ class Api:
         self.headers = dict(self.headers)
         self.credential = self.credential if self.credential else Credential()
 
-    def update_data(self, **kwargs) -> "Api":
+    def update_data(self, **kwargs: Any) -> "Api":
         """
         更新 data
 
@@ -194,7 +194,7 @@ class Api:
         self.data = kwargs
         return self
 
-    def update_params(self, **kwargs) -> "Api":
+    def update_params(self, **kwargs: Any) -> "Api":
         """
         更新 params
 
@@ -204,7 +204,7 @@ class Api:
         self.params = kwargs
         return self
 
-    def update_files(self, **kwargs) -> "Api":
+    def update_files(self, **kwargs: Any) -> "Api":
         """
         更新 files
 
@@ -214,7 +214,7 @@ class Api:
         self.files = kwargs
         return self
 
-    def update_headers(self, **kwargs) -> "Api":
+    def update_headers(self, **kwargs: Any) -> "Api":
         """
         更新 headers
 
@@ -224,7 +224,7 @@ class Api:
         self.headers = kwargs
         return self
 
-    async def _prepare_request(self) -> dict:
+    async def _prepare_request(self) -> dict[str, Any]:
         # 归一化：输出仅含可编码标量（反爬层见到的 params / data 恒为标量）
         new_params, new_data = {}, {}
         for key, value in self.params.items():
@@ -299,7 +299,7 @@ class Api:
 
         return config
 
-    def _process_response(self, resp: BiliAPIResponse, raw: bool = False) -> int | str | dict | None:
+    def _process_response(self, resp: BiliAPIResponse, raw: bool = False) -> int | str | dict[str, Any] | None:
         # 检查状态码
         if resp.code != 200:
             raise NetworkException(resp.code, resp.utf8_text())
@@ -308,7 +308,7 @@ class Api:
         if content_length and int(content_length) == 0:
             return None
         # 提取 json（直接解析原始 bytes，省去先全量解码为 str 的中间串）
-        resp_data: dict
+        resp_data: dict[str, Any]
         if "callback" in self.params:
             # JSONP 请求
             jsonp_match = _JSONP_RE.match(resp.raw)
@@ -346,20 +346,20 @@ class Api:
 
     async def _request_pair(
         self, raw: bool = False, byte: bool = False, request_id: int | None = None
-    ) -> tuple[int | str | dict | bytes | None, dict]:
+    ) -> tuple[int | str | dict[str, Any] | bytes | None, dict[str, Any]]:
         api_id = request_id if request_id is not None else next(_api_request_id)
         request_log.dispatch(
             "API_REQUEST",
             "Api 发起请求",
             {**self.__dict__, "id": api_id},
         )
-        config: dict = await self._prepare_request()
+        config: dict[str, Any] = await self._prepare_request()
         client: BiliAPIClient = get_client()
         # 第三方自定义客户端可能未实现 proxy 参数，不支持时降级为沿用客户端配置的代理
         if not _client_request_supports_proxy(client):
             config.pop("proxy", None)
         resp: BiliAPIResponse = await client.request(**config)
-        ret: int | str | dict | bytes | None
+        ret: int | str | dict[str, Any] | bytes | None
         if byte:
             ret = resp.raw
         else:
@@ -373,13 +373,13 @@ class Api:
 
     async def _request(
         self, raw: bool = False, byte: bool = False, request_id: int | None = None
-    ) -> int | str | dict | bytes | None:
+    ) -> int | str | dict[str, Any] | bytes | None:
         ret, _ = await self._request_pair(raw=raw, byte=byte, request_id=request_id)
         return ret
 
     async def _request_with_retry(
         self, raw: bool = False, byte: bool = False
-    ) -> tuple[int | str | dict | bytes | None, dict]:
+    ) -> tuple[int | str | dict[str, Any] | bytes | None, dict[str, Any]]:
         times = request_settings.get_wbi_retry_times()
         loop = times
         # 同一逻辑请求的所有重试尝试共享同一请求 id，便于日志按 id 关联配对
@@ -403,7 +403,7 @@ class Api:
                 raise
         raise WbiRetryTimesExceedException()
 
-    async def request(self, raw: bool = False, byte: bool = False) -> int | str | dict | bytes | None:
+    async def request(self, raw: bool = False, byte: bool = False) -> int | str | dict[str, Any] | bytes | None:
         """
         向接口发送请求。
 
@@ -417,7 +417,9 @@ class Api:
         ret, _ = await self._request_with_retry(raw=raw, byte=byte)
         return ret
 
-    async def request_with_cookies(self, raw: bool = False) -> tuple[int | str | dict | bytes | None, dict]:
+    async def request_with_cookies(
+        self, raw: bool = False
+    ) -> tuple[int | str | dict[str, Any] | bytes | None, dict[str, Any]]:
         """
         向接口发送请求，并在返回处理结果的同时携带本响应由服务端下发的 Cookie。
 
@@ -440,7 +442,7 @@ class Api:
         """
         return await self._request_with_retry(raw=raw)
 
-    async def result_dict(self) -> dict:
+    async def result_dict(self) -> dict[str, Any]:
         """
         获取请求结果并收窄为 dict 类型返回。
 
@@ -468,9 +470,9 @@ class Api:
         # 透传 None，与既有 request() 行为一致。收窄用 cast 而非 isinstance 抛错，
         # 保持零运行时变更；若未来端点普查证实可升级为显式异常，须按行为变更
         # 单独评估（research.md R2 备选项 ③）。
-        return cast(dict, cast(object, result))
+        return cast(dict[str, Any], cast(object, result))
 
-    async def result_list(self) -> list:
+    async def result_list(self) -> list[Any]:
         """
         获取请求结果并收窄为 list 类型返回。
 
@@ -490,10 +492,10 @@ class Api:
             return result
         # 中心收窄点（全局唯一批量豁口，research.md R2）：与 result_dict 同理，
         # 按"声明返回 list 的端点契约"收窄，保持零运行时变更
-        return cast(list, cast(object, result))
+        return cast(list[Any], cast(object, result))
 
     @property
-    async def result(self) -> int | str | dict | bytes | None:
+    async def result(self) -> int | str | dict[str, Any] | bytes | None:
         """
         获取请求结果
         """

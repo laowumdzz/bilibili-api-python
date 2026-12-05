@@ -8,6 +8,7 @@ bilibili_api.creative_center
 
 from datetime import datetime
 from enum import Enum
+from typing import Any
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api
@@ -297,7 +298,7 @@ class DanmakuType(Enum):
     PROTECT = 2
 
 
-async def get_compare(credential: Credential) -> dict:
+async def get_compare(credential: Credential) -> dict[str, Any]:
     """
     获取对比数据。
 
@@ -315,7 +316,7 @@ async def get_graph(
     credential: Credential,
     period: GraphPeriod = GraphPeriod.WEEK,
     graph_type: GraphType = GraphType.PLAY,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取统计图表数据。
 
@@ -338,7 +339,7 @@ async def get_graph(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_overview(credential: Credential, period: GraphPeriod = GraphPeriod.WEEK) -> dict:
+async def get_overview(credential: Credential, period: GraphPeriod = GraphPeriod.WEEK) -> dict[str, Any]:
     """
     获取概览数据。
 
@@ -356,7 +357,7 @@ async def get_overview(credential: Credential, period: GraphPeriod = GraphPeriod
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_video_survey(credential: Credential) -> dict:
+async def get_video_survey(credential: Credential) -> dict[str, Any]:
     """
     获取视频各分区中占比排行。
 
@@ -371,7 +372,7 @@ async def get_video_survey(credential: Credential) -> dict:
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_video_playanalysis(credential: Credential, copyright: Copyright = Copyright.ALL) -> dict:
+async def get_video_playanalysis(credential: Credential, copyright: Copyright = Copyright.ALL) -> dict[str, Any]:
     """
     获取稿件播放完成率对比。
 
@@ -388,7 +389,7 @@ async def get_video_playanalysis(credential: Credential, copyright: Copyright = 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_video_source(credential: Credential) -> dict:
+async def get_video_source(credential: Credential) -> dict[str, Any]:
     """
     获取稿件播放来源分布。
 
@@ -403,7 +404,7 @@ async def get_video_source(credential: Credential) -> dict:
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_fan_overview(credential: Credential, period: FanGraphPeriod = FanGraphPeriod.WEEK) -> dict:
+async def get_fan_overview(credential: Credential, period: FanGraphPeriod = FanGraphPeriod.WEEK) -> dict[str, Any]:
     """
     获取粉丝概览数据。
 
@@ -424,7 +425,7 @@ async def get_fan_graph(
     credential: Credential,
     period: FanGraphPeriod = FanGraphPeriod.WEEK,
     graph_type: FanGraphType = FanGraphType.ALL_FANS,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取粉丝图表数据。
 
@@ -443,7 +444,7 @@ async def get_fan_graph(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_article_overview(credential: Credential) -> dict:
+async def get_article_overview(credential: Credential) -> dict[str, Any]:
     """
     获取文章概览数据。
 
@@ -457,7 +458,9 @@ async def get_article_overview(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_article_graph(credential: Credential, graph_type: ArticleInfoType = ArticleInfoType.READ) -> dict:
+async def get_article_graph(
+    credential: Credential, graph_type: ArticleInfoType = ArticleInfoType.READ
+) -> dict[str, Any]:
     """
     获取文章图表数据。
 
@@ -475,7 +478,7 @@ async def get_article_graph(credential: Credential, graph_type: ArticleInfoType 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_article_rank(credential: Credential, rank_type: ArticleInfoType = ArticleInfoType.READ) -> dict:
+async def get_article_rank(credential: Credential, rank_type: ArticleInfoType = ArticleInfoType.READ) -> dict[str, Any]:
     """
     获取文章排行数据。
 
@@ -493,7 +496,7 @@ async def get_article_rank(credential: Credential, rank_type: ArticleInfoType = 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_article_source(credential: Credential) -> dict:
+async def get_article_source(credential: Credential) -> dict[str, Any]:
     """
     获取文章阅读终端数据
 
@@ -515,7 +518,7 @@ https://member.bilibili.com/platform/upload-manager
 """
 
 
-async def get_video_draft_upload_manager_info(credential: Credential) -> dict:
+async def get_video_draft_upload_manager_info(credential: Credential) -> dict[str, Any]:
     """
     获取内容管理视频草稿信息
 
@@ -538,7 +541,7 @@ async def get_video_upload_manager_info(
     order: UploadManagerOrder = UploadManagerOrder.CLICK,
     tid: VideoZoneTypes | int | None = None,
     status: UploadManagerStatus = UploadManagerStatus.ALL,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取内容管理视频信息
 
@@ -578,7 +581,7 @@ async def get_article_upload_manager_info(
     status: UploadManagerArticleStatus = UploadManagerArticleStatus.ALL,
     sort: UploadManagerSort = UploadManagerSort.CREATED_TIME,
     pn: int = 1,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取内容管理文章信息
 
@@ -600,7 +603,7 @@ async def get_article_upload_manager_info(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_article_list_upload_manager_info(credential: Credential) -> dict:
+async def get_article_list_upload_manager_info(credential: Credential) -> dict[str, Any]:
     """
     获取内容管理文章信息
 
@@ -632,7 +635,7 @@ async def get_comments(
     pn: int = 1,
     ps: int = 10,
     charge_plus_filter: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取评论
 
@@ -718,7 +721,7 @@ https://member.bilibili.com/platform/inter-active/danmu
 """
 
 
-async def get_recently_danmakus(credential: Credential, pn: int = 1, ps: int = 50) -> dict:
+async def get_recently_danmakus(credential: Credential, pn: int = 1, ps: int = 50) -> dict[str, Any]:
     """
     最近弹幕
 
@@ -758,7 +761,7 @@ async def get_danmakus(
     pn: int = 1,
     ps: int = 50,
     cp_filter: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     """
     弹幕搜索
 
@@ -834,7 +837,7 @@ async def get_danmakus(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def del_danmaku(credential: Credential, oid: int, dmids: int | list[int]) -> dict:
+async def del_danmaku(credential: Credential, oid: int, dmids: int | list[int]) -> dict[str, Any]:
     """
     删除弹幕
 
@@ -852,7 +855,7 @@ async def edit_danmaku_state(
     oid: int,
     dmids: int | list[int],
     state: int | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     操作弹幕状态
 
@@ -882,7 +885,7 @@ async def edit_danmaku_pool(
     oid: int,
     dmids: int | list[int],
     is_subtitle: bool = True,
-) -> dict:
+) -> dict[str, Any]:
     """
     操作弹幕池
 
@@ -915,7 +918,7 @@ from: https://github.com/SocialSisterYi/bilibili-API-collect/issues/1285
 """
 
 
-async def get_archive_edits(video: Video) -> dict:
+async def get_archive_edits(video: Video) -> dict[str, Any]:
     """
     获取自己的单个稿件的编辑记录
 
@@ -930,7 +933,7 @@ async def get_archive_edits(video: Video) -> dict:
     return await Api(**api, credential=video.credential).update_params(**params).result_dict()
 
 
-async def get_archive_parts(video: Video) -> dict:
+async def get_archive_parts(video: Video) -> dict[str, Any]:
     """
     获取自己的单个稿件的分 P 信息
 

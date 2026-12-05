@@ -10,7 +10,7 @@ import json
 import os
 import tempfile
 import time
-from typing import cast
+from typing import Any, cast
 
 from Cryptodome.Cipher import PKCS1_v1_5
 from Cryptodome.PublicKey import RSA
@@ -33,7 +33,7 @@ def encrypt(_hash, key, password) -> str:
     return str(base64.b64encode(encryptor.encrypt(bytes(_hash + password, "utf-8"))), "utf-8")
 
 
-def _json_object(resp: BiliAPIResponse) -> dict:
+def _json_object(resp: BiliAPIResponse) -> dict[str, Any]:
     """
     将响应体解析为 JSON 对象（dict）。
 
@@ -47,7 +47,7 @@ def _json_object(resp: BiliAPIResponse) -> dict:
     Returns:
         dict: 解析后的 JSON 对象。
     """
-    return cast(dict, resp.json())
+    return cast(dict[str, Any], resp.json())
 
 
 async def login_with_password(username: str, password: str, geetest: Geetest) -> "Credential | LoginCheck":
@@ -115,7 +115,7 @@ async def login_with_password(username: str, password: str, geetest: Geetest) ->
 captcha_id = None
 
 
-def get_countries_list() -> list[dict]:
+def get_countries_list() -> list[dict[str, Any]]:
     """
     获取国际地区代码列表
 
@@ -136,7 +136,7 @@ def get_countries_list() -> list[dict]:
     return countries
 
 
-def search_countries(keyword: str) -> list[dict]:
+def search_countries(keyword: str) -> list[dict[str, Any]]:
     """
     搜索一个地区及其国际地区代码
 
@@ -520,7 +520,7 @@ class QrCodeLogin:
                 await Api(credential=Credential(), **api).update_params(**params).request_with_cookies()
             )
             # poll 的 data 字段恒为 JSON 对象（含 code / refresh_token 等），此处统一收窄为 dict
-            events = cast(dict, events_raw)
+            events = cast(dict[str, Any], events_raw)
             code = events["code"]
             if code == 86101:
                 return QrCodeLoginEvents.SCAN
@@ -545,7 +545,7 @@ class QrCodeLogin:
             data = {"auth_code": self.__qr_key, "ts": int(time.time()), "local_id": 0}
             events_raw = await Api(credential=Credential(), no_csrf=True, **api).update_data(**data).request(raw=True)
             # TV 轮询响应体恒为 JSON 对象（含 code 与 data.cookie_info），此处统一收窄为 dict
-            events = cast(dict, events_raw)
+            events = cast(dict[str, Any], events_raw)
             code = events["code"]
             if code == 86039:
                 return QrCodeLoginEvents.SCAN
@@ -575,7 +575,7 @@ class LoginCheck:
         self.__id = self.__yarl.query.get("request_id")
         self.__captcha_key: str | None = None
 
-    async def fetch_info(self) -> dict:
+    async def fetch_info(self) -> dict[str, Any]:
         """
         获取验证信息
 

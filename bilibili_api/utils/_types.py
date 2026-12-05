@@ -12,7 +12,7 @@ from .utils import get_api
 
 class RequestSettings:
     def __init__(self):
-        self.__settings: dict = {
+        self.__settings: dict[str, Any] = {
             "proxy": "",
             "timeout": 30.0,
             "verify_ssl": True,
@@ -187,7 +187,7 @@ class RequestSettings:
         """
         self.__enable_bili_ticket = enable_bili_ticket
 
-    def get_all(self) -> dict:
+    def get_all(self) -> dict[str, Any]:
         """
         获取目前所有的设置项
 
@@ -228,8 +228,8 @@ class BiliAPIResponse:
     """
 
     code: int
-    headers: dict
-    cookies: dict
+    headers: dict[str, Any]
+    cookies: dict[str, Any]
     raw: bytes
     url: str
 

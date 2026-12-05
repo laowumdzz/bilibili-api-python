@@ -8,7 +8,7 @@ bilibili_api.watchroom
 
 from enum import Enum
 import time
-from typing import cast
+from typing import Any, cast
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api
@@ -127,7 +127,9 @@ class WatchRoom:
 
     async def __fetch_meta(self) -> None:
         params = {"room_id": self.get_room_id(), "platform": "web"}
-        info: dict = await Api(credential=self.credential, **API["info"]["info"]).update_params(**params).result_dict()
+        info: dict[str, Any] = (
+            await Api(credential=self.credential, **API["info"]["info"]).update_params(**params).result_dict()
+        )
         self.set_season_id(info["status"]["season_id"])
         self.set_episode_id(info["status"]["episode_id"])
 
@@ -182,7 +184,7 @@ class WatchRoom:
         """
         return self.__room_id
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取放映室信息，播放进度等
 
@@ -242,7 +244,7 @@ class WatchRoom:
         # 声明返回 None，无需返回 API 结果
         await Api(credential=self.credential, no_csrf=True, **api).update_data(**data).result
 
-    async def join(self, token: str = "") -> dict:
+    async def join(self, token: str = "") -> dict[str, Any]:
         """
         加入放映室
 
@@ -265,7 +267,7 @@ class WatchRoom:
         self.set_episode_id(res["episode_id"])
         return res
 
-    async def send(self, msg: Message) -> dict:
+    async def send(self, msg: Message) -> dict[str, Any]:
         """
         发送消息
 
@@ -287,7 +289,7 @@ class WatchRoom:
         api = API["operate"]["send"]
         return await Api(credential=self.credential, no_csrf=True, **api).update_data(**data).result_dict()
 
-    async def kickout(self, uid: int) -> dict:
+    async def kickout(self, uid: int) -> dict[str, Any]:
         """
         踢出放映室
 

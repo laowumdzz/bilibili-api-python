@@ -17,7 +17,7 @@ async def bilibili_api_web(
     request: Request,
     response: Response,
     path: str,
-) -> dict:
+) -> dict[str, Any]:
     """
     网络接口
 

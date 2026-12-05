@@ -81,7 +81,7 @@ async def _name2uid(uname: str, credential: Credential) -> int:
     global uname2uid
     if uname2uid.get(uname) is None:
         # name2uid 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
-        resp = cast(dict, await user.name2uid(uname, credential=credential))["uid_list"]
+        resp = cast(dict[str, Any], await user.name2uid(uname, credential=credential))["uid_list"]
         if len(resp) == 0:
             return 0
         if resp[0]["name"] != uname:
@@ -132,7 +132,7 @@ async def _parse_at(text: str, credential: Credential) -> tuple[str, str, str]:
     return text, at_uids, json.dumps(ctrl, ensure_ascii=False)
 
 
-async def _get_text_data(text: str, credential: Credential) -> dict:
+async def _get_text_data(text: str, credential: Credential) -> dict[str, Any]:
     """
     获取文本动态请求参数
 
@@ -156,7 +156,7 @@ async def _get_text_data(text: str, credential: Credential) -> dict:
     return data
 
 
-async def upload_image(image: Picture, credential: Credential, data: dict | None = None) -> dict:
+async def upload_image(image: Picture, credential: Credential, data: dict[str, Any] | None = None) -> dict[str, Any]:
     """
     上传动态图片
 
@@ -203,11 +203,11 @@ class BuildDynamic:
         """
         构建动态内容
         """
-        self.contents: list = []
+        self.contents: list[Any] = []
         self.pics: list[Picture] = []
-        self.attach_card: dict | None = None
-        self.topic: dict | None = None
-        self.options: dict = {}
+        self.attach_card: dict[str, Any] | None = None
+        self.topic: dict[str, Any] | None = None
+        self.options: dict[str, Any] = {}
         self.time: datetime | None = None
 
     @staticmethod
@@ -335,7 +335,7 @@ class BuildDynamic:
             text (str): 文本内容
         """
 
-        def _get_ats(text: str) -> list:
+        def _get_ats(text: str) -> list[Any]:
             text += " "
             pattern = re.compile(r"(?<=@).*?(?=\s)")
             match_result = re.finditer(pattern, text)
@@ -359,7 +359,7 @@ class BuildDynamic:
                 )
             return data
 
-        def _get_emojis(text: str) -> list:
+        def _get_emojis(text: str) -> list[Any]:
             pattern = re.compile(r"(?<=\[).*?(?=\])")
             match_result = re.finditer(pattern, text)
             emotes = []
@@ -384,8 +384,8 @@ class BuildDynamic:
 
         all_at_and_emoji = _get_ats(text) + _get_emojis(text)
 
-        def split_text_to_plain_at_and_emoji(text: str, at_and_emoji: list):
-            def base_split(texts: list[str], at_and_emoji: list, last_length: int):
+        def split_text_to_plain_at_and_emoji(text: str, at_and_emoji: list[Any]):
+            def base_split(texts: list[str], at_and_emoji: list[Any], last_length: int):
                 if len(at_and_emoji) == 0:
                     return texts
                 last_piece_of_text = texts.pop(-1)
@@ -489,7 +489,7 @@ class BuildDynamic:
             return SendDynamicType.IMAGE
         return SendDynamicType.TEXT
 
-    async def get_contents(self, credential: Credential) -> list:
+    async def get_contents(self, credential: Credential) -> list[Any]:
         """
         获取动态内容，通过请求完善字段后返回
 
@@ -527,7 +527,7 @@ class BuildDynamic:
             contents[idx]["biz_id"] = str(contents[idx]["biz_id"])
         return contents
 
-    def get_pics(self) -> list:
+    def get_pics(self) -> list[Any]:
         """
         获取动态图片
 
@@ -536,7 +536,7 @@ class BuildDynamic:
         """
         return self.pics
 
-    def get_attach_card(self) -> dict | None:
+    def get_attach_card(self) -> dict[str, Any] | None:
         """
         获取动态预约
 
@@ -545,7 +545,7 @@ class BuildDynamic:
         """
         return self.attach_card
 
-    def get_topic(self) -> dict | None:
+    def get_topic(self) -> dict[str, Any] | None:
         """
         获取动态话题
 
@@ -554,7 +554,7 @@ class BuildDynamic:
         """
         return self.topic
 
-    def get_options(self) -> dict:
+    def get_options(self) -> dict[str, Any]:
         """
         获取动态选项
 
@@ -622,7 +622,7 @@ async def send_dynamic(info: BuildDynamic, credential: Credential):
 # 定时动态操作
 
 
-async def get_schedules_list(credential: Credential) -> dict:
+async def get_schedules_list(credential: Credential) -> dict[str, Any]:
     """
     获取待发送定时动态列表
 
@@ -638,7 +638,7 @@ async def get_schedules_list(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def send_schedule_now(draft_id: int, credential: Credential) -> dict:
+async def send_schedule_now(draft_id: int, credential: Credential) -> dict[str, Any]:
     """
     立即发送定时动态
 
@@ -657,7 +657,7 @@ async def send_schedule_now(draft_id: int, credential: Credential) -> dict:
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def delete_schedule(draft_id: int, credential: Credential) -> dict:
+async def delete_schedule(draft_id: int, credential: Credential) -> dict[str, Any]:
     """
     删除定时动态
 
@@ -703,7 +703,7 @@ class Dynamic:
         """
         return self.__dynamic_id
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取动态信息
 
@@ -811,7 +811,7 @@ class Dynamic:
         """
         info = await self.get_info()
 
-        def parse_module_dynamic(module: dict):
+        def parse_module_dynamic(module: dict[str, Any]):
             if module["major"] is None:
                 # 转发动态
                 nodes = module["desc"]["rich_text_nodes"]
@@ -897,7 +897,7 @@ class Dynamic:
         content = f"---\n{meta_yaml}\n---\n\n{content}"
         return content
 
-    async def get_reaction(self, offset: str = "") -> dict:
+    async def get_reaction(self, offset: str = "") -> dict[str, Any]:
         """
         获取点赞、转发
 
@@ -912,7 +912,7 @@ class Dynamic:
         params = {"web_location": "333.1369", "offset": offset, "id": self.__dynamic_id}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_reposts(self, offset: str = "0") -> dict:
+    async def get_reposts(self, offset: str = "0") -> dict[str, Any]:
         """
         获取动态转发列表
 
@@ -937,7 +937,7 @@ class Dynamic:
         """
         return int((await self.get_info())["item"]["basic"]["rid_str"])
 
-    async def get_likes(self, pn: int = 1, ps: int = 30) -> dict:
+    async def get_likes(self, pn: int = 1, ps: int = 30) -> dict[str, Any]:
         """
         获取动态点赞列表
 
@@ -953,7 +953,7 @@ class Dynamic:
         params = {"dynamic_id": self.__dynamic_id, "pn": pn, "ps": ps}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def set_like(self, status: bool = True) -> dict:
+    async def set_like(self, status: bool = True) -> dict[str, Any]:
         """
         设置动态点赞状态
 
@@ -978,7 +978,7 @@ class Dynamic:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def delete(self) -> dict:
+    async def delete(self) -> dict[str, Any]:
         """
         删除动态
 
@@ -991,7 +991,7 @@ class Dynamic:
         data = {"dynamic_id": self.__dynamic_id}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def repost(self, text: str = "转发动态") -> dict:
+    async def repost(self, text: str = "转发动态") -> dict[str, Any]:
         """
         转发动态
 
@@ -1008,7 +1008,7 @@ class Dynamic:
         data["dynamic_id"] = self.__dynamic_id
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def set_favorite(self, status: bool = True) -> dict:
+    async def set_favorite(self, status: bool = True) -> dict[str, Any]:
         """
         设置动态（图文）收藏状态
 
@@ -1041,7 +1041,7 @@ class Dynamic:
         }
         return await Api(**api, credential=self.credential).update_params(**params).update_data(**data).result_dict()
 
-    async def get_lottery_info(self) -> dict:
+    async def get_lottery_info(self) -> dict[str, Any]:
         """
         获取动态抽奖信息
 
@@ -1060,7 +1060,7 @@ class Dynamic:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def set_top(self) -> dict:
+    async def set_top(self) -> dict[str, Any]:
         """
         置顶动态
 
@@ -1077,7 +1077,7 @@ class Dynamic:
         data = {"dyn_str": str(self.get_dynamic_id())}
         return await Api(**api, credential=self.credential).update_params(**params).update_data(**data).result_dict()
 
-    async def remove_top(self) -> dict:
+    async def remove_top(self) -> dict[str, Any]:
         """
         取消置顶动态
 
@@ -1095,7 +1095,7 @@ class Dynamic:
         return await Api(**api, credential=self.credential).update_params(**params).update_data(**data).result_dict()
 
 
-async def get_new_dynamic_users(credential: Credential | None = None) -> dict:
+async def get_new_dynamic_users(credential: Credential | None = None) -> dict[str, Any]:
     """
     获取更新动态的关注者
 
@@ -1111,7 +1111,7 @@ async def get_new_dynamic_users(credential: Credential | None = None) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_live_users(size: int = 10, credential: Credential | None = None) -> dict:
+async def get_live_users(size: int = 10, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取正在直播的关注者
 
@@ -1130,7 +1130,7 @@ async def get_live_users(size: int = 10, credential: Credential | None = None) -
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_dynamic_page_UPs_info(credential: Credential) -> dict:
+async def get_dynamic_page_UPs_info(credential: Credential) -> dict[str, Any]:
     """
     获取动态页 UP 主列表
 
@@ -1151,7 +1151,7 @@ async def get_dynamic_page_info(
     features: str = "itemOpusStyle",
     pn: int = 1,
     offset: int | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取动态页动态信息
 

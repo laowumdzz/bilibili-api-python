@@ -365,11 +365,11 @@ class NoneBotClient(BiliAPIClient):
         self,
         method: str = "",
         url: str = "",
-        params: dict | None = None,
-        data: dict | str | bytes | None = None,
+        params: dict[str, Any] | None = None,
+        data: dict[str, Any] | str | bytes | None = None,
         files: dict[str, BiliAPIFile] | None = None,
-        headers: dict | None = None,
-        cookies: dict | None = None,
+        headers: dict[str, Any] | None = None,
+        cookies: dict[str, Any] | None = None,
         allow_redirects: bool = True,
         proxy: str | None = None,
     ) -> BiliAPIResponse:
@@ -401,7 +401,7 @@ class NoneBotClient(BiliAPIClient):
         request_files: dict[str, Any] | None = None
         opened_files: list[IO[bytes]] = []
         content: str | bytes | None = None
-        form: dict | None = None
+        form: dict[str, Any] | None = None
         if files:
             if isinstance(data, str):
                 raise NotImplementedError("data 为 str 时不支持同时上传 files")
@@ -449,7 +449,7 @@ class NoneBotClient(BiliAPIClient):
             url=str(request.url),
         )
 
-    async def download_create(self, url: str = "", headers: dict | None = None) -> int:
+    async def download_create(self, url: str = "", headers: dict[str, Any] | None = None) -> int:
         """
         开始流式下载。
 
@@ -554,7 +554,9 @@ class NoneBotClient(BiliAPIClient):
             with suppress(Exception):
                 await handle.closable.aclose()
 
-    async def ws_create(self, url: str = "", params: dict | None = None, headers: dict | None = None) -> int:
+    async def ws_create(
+        self, url: str = "", params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None
+    ) -> int:
         """
         创建 WebSocket 连接。
 

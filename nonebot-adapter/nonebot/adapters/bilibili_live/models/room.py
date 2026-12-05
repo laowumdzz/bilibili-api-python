@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from enum import IntEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -92,7 +93,7 @@ class StudioInfo(BaseModel):
 
     status: int
     """工作室状态"""
-    master_list: list = Field(default_factory=list)
+    master_list: list[Any] = Field(default_factory=list)
     """主播列表"""
 
 

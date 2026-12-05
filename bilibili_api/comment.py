@@ -144,7 +144,7 @@ class Comment:
         self.__type = type_
         self.credential: Credential = credential if credential else Credential()
 
-    def __get_data(self, status: bool) -> dict:
+    def __get_data(self, status: bool) -> dict[str, Any]:
         """
         获取通用请求载荷。
 
@@ -188,7 +188,7 @@ class Comment:
         """
         return self.__oid
 
-    async def like(self, status: bool = True) -> dict:
+    async def like(self, status: bool = True) -> dict[str, Any]:
         """
         点赞评论。
 
@@ -205,7 +205,7 @@ class Comment:
         api = API["comment"]["like"]
         return await Api(**api, credential=self.credential).update_data(**self.__get_data(status)).result_dict()
 
-    async def hate(self, status: bool = True) -> dict:
+    async def hate(self, status: bool = True) -> dict[str, Any]:
         """
         点踩评论。
 
@@ -222,7 +222,7 @@ class Comment:
         api = API["comment"]["hate"]
         return await Api(**api, credential=self.credential).update_data(**self.__get_data(status)).result_dict()
 
-    async def pin(self, status: bool = True) -> dict:
+    async def pin(self, status: bool = True) -> dict[str, Any]:
         """
         置顶评论。
 
@@ -238,7 +238,7 @@ class Comment:
         api = API["comment"]["pin"]
         return await Api(**api, credential=self.credential).update_data(**self.__get_data(status)).result_dict()
 
-    async def delete(self) -> dict:
+    async def delete(self) -> dict[str, Any]:
         """
         删除评论。
 
@@ -253,7 +253,7 @@ class Comment:
         del data["action"]
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def get_sub_comments(self, page_index: int = 1, page_size: int = 10) -> dict:
+    async def get_sub_comments(self, page_index: int = 1, page_size: int = 10) -> dict[str, Any]:
         """
         获取子评论。即评论下的评论。
 
@@ -278,7 +278,7 @@ class Comment:
 
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def report(self, report_reason: ReportReason, content: str | None = None) -> dict:
+    async def report(self, report_reason: ReportReason, content: str | None = None) -> dict[str, Any]:
         """
         举报评论
 
@@ -333,7 +333,7 @@ async def send_comment(
     parent: int | None = None,
     credential: Credential | None = None,
     pic: Picture | list[Picture] | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     通用发送评论 API。
 
@@ -420,7 +420,7 @@ async def get_comments(
     page_index: int = 1,
     order: OrderType = OrderType.TIME,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取资源评论列表。
 
@@ -455,7 +455,7 @@ async def get_comments_lazy(
     offset: str = "",
     order: OrderType = OrderType.TIME,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     新版获取资源评论列表。
 

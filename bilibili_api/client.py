@@ -4,13 +4,15 @@ bilibili_api.client
 IP 终端相关
 """
 
+from typing import Any
+
 from .utils.network import Api
 from .utils.utils import get_api
 
 API = get_api("client")
 
 
-async def get_zone() -> dict:
+async def get_zone() -> dict[str, Any]:
     """
     通过 IP 获取地理位置
 
@@ -32,7 +34,7 @@ async def get_zone() -> dict:
 #     return await Api(**api).result_dict()
 
 
-async def get_zone_live() -> dict:
+async def get_zone_live() -> dict[str, Any]:
     """
     通过 IP 获取地理位置 (直播接口)
 

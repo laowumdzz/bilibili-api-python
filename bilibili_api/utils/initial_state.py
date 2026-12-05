@@ -6,7 +6,7 @@ bilibili_api.utils.initial_state
 
 from enum import Enum
 import json
-from typing import Literal, cast, overload
+from typing import Any, Literal, cast, overload
 from urllib.parse import unquote
 
 from ..exceptions import InitialStateException
@@ -40,7 +40,7 @@ def find_json(content: str) -> tuple[int, InitialDataType] | tuple[Literal[-1], 
     return -1, None
 
 
-def _parse_detected_content(detected_content: str) -> dict:
+def _parse_detected_content(detected_content: str) -> dict[str, Any]:
     """
     解析检测出的 JSON 内容，兼容 percent-encoding 场景。
     """
@@ -60,7 +60,7 @@ def _parse_detected_content(detected_content: str) -> dict:
 @overload
 async def get_initial_state(
     url: str, credential: Credential | None = ..., strict: Literal[True] = ...
-) -> tuple[dict, InitialDataType]: ...
+) -> tuple[dict[str, Any], InitialDataType]: ...
 
 
 @overload
@@ -71,7 +71,7 @@ async def get_initial_state(
 
 async def get_initial_state(
     url: str, credential: Credential | None = None, strict: bool = True
-) -> tuple[dict, InitialDataType] | tuple[None, None]:
+) -> tuple[dict[str, Any], InitialDataType] | tuple[None, None]:
     """
     异步获取初始化信息
 

@@ -8,6 +8,7 @@ import copy
 import enum
 import json
 import os
+from typing import Any
 
 from .exceptions import ArgsException
 from .utils.network import Api, Credential
@@ -16,7 +17,7 @@ from .utils.utils import get_api
 API = get_api("video_zone")
 
 
-def get_zone_info_by_tid(tid: int) -> tuple[dict | None, dict | None]:
+def get_zone_info_by_tid(tid: int) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """
     根据 tid 获取分区信息。
 
@@ -46,7 +47,7 @@ def get_zone_info_by_tid(tid: int) -> tuple[dict | None, dict | None]:
         return None, None
 
 
-def get_zone_info_by_name(name: str) -> tuple[dict | None, dict | None]:
+def get_zone_info_by_name(name: str) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """
     根据分区名称获取分区信息。
 
@@ -70,7 +71,7 @@ def get_zone_info_by_name(name: str) -> tuple[dict | None, dict | None]:
         return None, None
 
 
-async def get_zone_top10(tid: int, day: int = 7, credential: Credential | None = None) -> dict:
+async def get_zone_top10(tid: int, day: int = 7, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取分区前十排行榜。
 
@@ -94,7 +95,7 @@ async def get_zone_top10(tid: int, day: int = 7, credential: Credential | None =
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-def get_zone_list() -> list[dict]:
+def get_zone_list() -> list[dict[str, Any]]:
     """
     获取所有分区的数据
 
@@ -116,7 +117,7 @@ def get_zone_list() -> list[dict]:
     return channel_list
 
 
-def get_zone_list_sub() -> dict:
+def get_zone_list_sub() -> dict[str, Any]:
     """
     获取所有分区的数据
     含父子关系（即一层次只有主分区）
@@ -129,7 +130,7 @@ def get_zone_list_sub() -> dict:
     return channel
 
 
-async def get_zone_videos_count_today(credential: Credential | None = None) -> dict:
+async def get_zone_videos_count_today(credential: Credential | None = None) -> dict[str, Any]:
     """
     获取每个分区当日最新投稿数量
 
@@ -144,7 +145,7 @@ async def get_zone_videos_count_today(credential: Credential | None = None) -> d
     return (await Api(**api, credential=credential).result_dict())["region_count"]
 
 
-async def get_zone_new_videos(tid: int, page_num: int = 1, page_size: int = 10) -> dict:
+async def get_zone_new_videos(tid: int, page_num: int = 1, page_size: int = 10) -> dict[str, Any]:
     """
     获取分区最新投稿
 
@@ -163,7 +164,7 @@ async def get_zone_new_videos(tid: int, page_num: int = 1, page_size: int = 10) 
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_zone_hot_tags(tid: int) -> dict:
+async def get_zone_hot_tags(tid: int) -> dict[str, Any]:
     """
     获取分区热门标签
 

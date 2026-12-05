@@ -7,6 +7,7 @@ bilibili_api.ass
 import json
 import os
 from tempfile import mkstemp
+from typing import Any
 
 from .bangumi import Episode
 from .cheese import CheeseVideo
@@ -19,7 +20,7 @@ from .video import Video
 class AssSubtitleObject:
     def __init__(
         self,
-        json_lan_list: list[dict],
+        json_lan_list: list[dict[str, Any]],
         obj: Video | Episode,
         lan_set: str | None = None,
     ):
@@ -32,7 +33,7 @@ class AssSubtitleObject:
             lan_set (str | None): 设置默认字幕语言,如果为None,则自动获取可获取语言
         """
         self.__json_lan_list = json_lan_list
-        self.__json_subtitle_data: dict | None = None
+        self.__json_subtitle_data: dict[str, Any] | None = None
         self.__obj = obj
         self.__lan_set = lan_set
         self.__data_string = None
@@ -52,7 +53,7 @@ class AssSubtitleObject:
                 ret_lan_doc.append(lan.get("lan_doc"))
         return ret_lan_code, ret_lan_doc
 
-    async def request_ass_data_json(self, lan_set: str | None = None) -> list[dict]:
+    async def request_ass_data_json(self, lan_set: str | None = None) -> list[dict[str, Any]]:
         """
         获取对应语言的字幕
 
@@ -196,7 +197,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         return self.__data_string
 
-    def to_simple_json(self) -> list[dict]:
+    def to_simple_json(self) -> list[dict[str, Any]]:
         """
         获取简化后的JSON数据
 
