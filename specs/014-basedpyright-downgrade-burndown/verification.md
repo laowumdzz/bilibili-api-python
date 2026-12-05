@@ -108,3 +108,20 @@
 - 变异验证：向根配置临时加入伪造条目 `reportFakeProbeRule = "hint"` → 配置守卫
   失败（1 failed）；还原后恢复通过（1 passed）。
 
+### B0 后测与成对退役（T008，2026-12-05）
+
+### MeasurementRecord（B0-post）
+
+- batch: B0-post | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前置变化：开发依赖 PyQt6 / fastapi 就位 + player.py 两处签名真修（T004 / T005）
+- `reportFunctionMemberAccess`：0 / 0（启动时即为 0 的"死条目"）
+- `reportUntypedBaseClass`：0 / 0（开发依赖就位后由 1 → 0，research.md R4 预期一致）
+- totals: 目标规则 12,660（较 B0-start 13,240 下降 580：reportUntypedBaseClass 1 +
+  PyQt6 类型信息就位消解的未知类型诊断 579）｜非目标 error 级诊断 0
+- 退役动作：`reportUntypedBaseClass`、`reportFunctionMemberAccess` 从根
+  `pyproject.toml` 与 `nonebot-adapter/pyproject.toml` 同时移除，守卫常量同步
+  （RETIRED_RULES 记 B0）；两处条目数 37 → 35 一致。
+- 拦截验证：守卫探针对两条新退役规则在 base / adapter 两单元均报出标记行
+  （`pytest tests/test_offline_type_gate.py` 7 passed）。
+
+
