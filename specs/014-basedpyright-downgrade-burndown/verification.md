@@ -191,3 +191,49 @@
   等价，规格 FR-010）。
 - 备注：B1 提交期间曾因 game.py 嵌套 cast 未过 ruff format 使首次提交被
   pre-commit 拦截，格式修正后按原定拆分重新提交（无内容差异）。
+
+## B2（地基：容器类型参数 + 请求链路签名，2026-12-05）
+
+### MeasurementRecord（B2 前测 / 后测）
+
+- batch: B2 | checker: 1.40.2 | command: `uv run python scripts/type_gate_audit.py`
+- 前测：目标规则合计 **12,626**；`reportMissingTypeArgument` 646（base 631 / adapter 15），
+  逐文件分布 68 个文件（摘录：user.py 54、video.py 41、live.py 39、video_uploader.py 39、
+  dynamic.py 36……）。
+- 后测：目标规则合计 **1,893**（较前测下降 10,733，约 −85%）；`reportMissingTypeArgument`
+  **0 / 0**；非目标 error 级诊断 **0**。
+- 级联消退（research.md R1 预判兑现）：地基后未退役规则中 reportUnknownArgumentType/
+  reportUnknownMemberType/reportUnknownVariableType 等大幅回落（裸 `dict` 参数化后
+  Unknown 级联消失）；保留规则合计由 879 升至 8,539（reportAny / reportExplicitAny 随
+  `dict[str, Any]` 注解的诚实呈现而上升——这两条为规格明示例外，不计入目标合计，
+  research.md R2 已预期该形态）。
+- 被掩盖诊断显形（R7）：计划内的 `utils/danmaku2ass.py` 连锁（约 36 条）**实测未显形**
+  ——该文件在审计口径下现为零诊断（`reportAttributeAccessIssue` 0、
+  `reportFunctionMemberAccess` 0）；`reportAssignmentType` 新显形 1 处
+  （utils/AsyncEvent.py:136 的 `args = [{}]` 赋 list 给 tuple 形参）已就地真修为
+  `args = ({},)`（解包调用语义逐位一致，零运行时变化）；audip_uploader 的
+  Task 参数化补回 `| None` 后 0 error。`tests/test_offline_danmaku2ass.py` 回归快照
+  随全量离线测试通过。
+- 改写方式：仓库外临时 AST 工具按 UTF-8 字节偏移改写注解语境与 cast 首参
+  （research.md R14），仅触碰类型表达式；请求链路源头签名（get_api / Api.update_* /
+  request* / result* / AsyncEvent.dispatch，共 16 处）逐处手改。
+- 兼容性（S3）：doc_gen 再生零漂移（docs/modules 的参数表类型源自 docstring 而非
+  注解）；对外签名快照与 B1 差集为**空**（1,598 函数 / 15 dataclass 逐位一致）；
+  `uv run pytest -m "not integration"` 541 passed。
+
+### B2 收尾（S4–S7 / T029）
+
+- 中间态断言核对：条目 28 → 27（两处一致）；目标规则合计 12,626 → 1,893 下降；
+  `reportMissingTypeArgument` 0 / 0 后成对退役（RETIRED_RULES 记 B2）；非目标
+  error 级诊断 0；已退役规则（B0/B1 共 9 条）恒为 0。
+- 未退役规则计数回升登记（US2 场景 3）：`reportUnusedCallResult` 152 → 163
+  （+11，地基后被掩盖调用结果显形，处置批次 **B6**）；`reportMissingParameterType`
+  100 → 93、`reportUnusedParameter` 18 → 18（规划预估的回升未发生，实测以
+  计数下降呈现——被掩盖参数缺注解显形的同时，源头签名补全消解了更多），
+  处置批次维持 B3 / B6 不变；`reportUntypedFunctionDecorator` 等 9 处维持原值。
+- 负向抽测（落在**基础包**检查单元）：向 `bilibili_api/emoji.py` 注入裸
+  `-> dict:` 注解 → lint 非零退出（exit 1），精确报出
+  `emoji.py:91:24 - error: "dict" 泛型类应有类型参数 (reportMissingTypeArgument)`；
+  还原后恢复全绿。该规则已入守卫探针集（9 + 1 = 10 条已退役规则探针
+  base / adapter 双单元报出）。
+- 门禁：`uv run python scripts/lint.py` 全绿（exit 0）；离线测试全绿。
