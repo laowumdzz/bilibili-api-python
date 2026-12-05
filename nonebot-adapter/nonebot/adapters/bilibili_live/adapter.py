@@ -86,8 +86,8 @@ class Adapter(BaseAdapter):
 
     def setup(self) -> None:
         """挂接启动与关闭钩子。"""
-        self.on_ready(self.startup)
-        self.driver.on_shutdown(self.shutdown)
+        _ = self.on_ready(self.startup)
+        _ = self.driver.on_shutdown(self.shutdown)
 
     async def startup(self) -> None:
         """
@@ -123,7 +123,7 @@ class Adapter(BaseAdapter):
             ops=self,
             persist_credential=self._persist_credential,
         )
-        self._scheduler.subscribe_from_config()
+        _ = self._scheduler.subscribe_from_config()
         declared_rooms = sum(len(bot.room_ids) for bot in config.bots)
         if declared_rooms > len(self._scheduler.subscriptions):
             log(
@@ -174,7 +174,7 @@ class Adapter(BaseAdapter):
         """
         if self._store is None:
             raise ArgsException("凭据存储尚未初始化，无法写回刷新后的凭据")
-        await self._store.add_credential(uid, credential)
+        _ = await self._store.add_credential(uid, credential)
 
     async def _normalize_rooms(self, config: NoneBotLiveConfig) -> None:
         """
@@ -198,7 +198,7 @@ class Adapter(BaseAdapter):
                     f"房间 {subscription.room_display_id} 归一失败（V-07），已跳过：{type(e).__name__}",
                 )
                 subscription.state = RoomState.CLOSED
-                self._scheduler.subscriptions.pop(subscription.room_display_id, None)
+                _ = self._scheduler.subscriptions.pop(subscription.room_display_id, None)
                 continue
             real_id = int(info["room_id"])
             subscription.room_real_id = real_id
@@ -214,7 +214,7 @@ class Adapter(BaseAdapter):
                     + f"归一后同为 {real_id}，已去重（保留先声明者）",
                 )
                 subscription.state = RoomState.CLOSED
-                self._scheduler.subscriptions.pop(subscription.room_display_id, None)
+                _ = self._scheduler.subscriptions.pop(subscription.room_display_id, None)
                 continue
             seen[real_id] = subscription
         config.check_room_scale(len(seen))
@@ -516,7 +516,7 @@ class Adapter(BaseAdapter):
         current = asyncio.current_task()
         tasks = [task for task in subscription.tasks if task is not current]
         for task in tasks:
-            task.cancel()
+            _ = task.cancel()
         for task in tasks:
             with suppress(asyncio.CancelledError, Exception):
                 await task

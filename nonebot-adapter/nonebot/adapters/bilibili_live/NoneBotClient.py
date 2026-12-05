@@ -679,7 +679,7 @@ class NoneBotClient(BiliAPIClient):
         with suppress(Exception):
             await handle.websocket.close(1000, "")
         with suppress(asyncio.TimeoutError):
-            await asyncio.wait_for(handle.lock.acquire(), timeout=5)
+            _ = await asyncio.wait_for(handle.lock.acquire(), timeout=5)
             handle.lock.release()
         with suppress(Exception):
             await handle.stack.aclose()

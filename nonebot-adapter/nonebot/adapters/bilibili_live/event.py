@@ -1746,7 +1746,7 @@ def packet_to_event(packet: Packet, room_id: int) -> Event:
         if (pb := COMMAND_TO_PB.get(cmd)) is not None:
             # https://github.com/SocialSisterYi/bilibili-API-collect/issues/1332
             message = pb()
-            message.parse(base64.b64decode(data["data"]["pb"]))
+            _ = message.parse(base64.b64decode(data["data"]["pb"]))
             # cast 依据：betterproto Message.to_dict 的 JSON 序列化契约恒返回字典，
             # 但其存根返回裸 `dict`（类型参数缺失）；经最小协议收窄一次。
             data["data"] = cast(_ProtoMessageToDict, message).to_dict(

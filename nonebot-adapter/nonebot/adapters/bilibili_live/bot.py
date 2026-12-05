@@ -139,7 +139,7 @@ class WebBot(Bot):
             "fontsize": 25,
             "reply_mid": reply_mid,
         }
-        await Api(**api, credential=self.credential).update_data(**data).result_dict()
+        _ = await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
     async def get_room_info(self, room_id: int) -> Room:
         """
@@ -230,7 +230,7 @@ class WebBot(Bot):
             "hour": hour,
             "visit_id": visit_id,
         }
-        await Api(**api, credential=self.credential).update_data(**data).result_dict()
+        _ = await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
     async def get_silent_user_list(self, room_id: int, ps: int = 1, visit_id: str = "") -> SilentUserListData:
         """
@@ -280,7 +280,7 @@ class WebBot(Bot):
             "id": str(silent_id),
             "visit_id": visit_id,
         }
-        await Api(**api, credential=self.credential).update_data(**data).result_dict()
+        _ = await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
     @override
     async def send(

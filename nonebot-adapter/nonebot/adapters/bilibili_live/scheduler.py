@@ -225,10 +225,10 @@ class ConnectionScheduler:
             subscription for subscription in self.subscriptions.values() if subscription.policy is ConnectionPolicy.ON
         ]
         if on_rooms:
-            await asyncio.gather(*(self.connect(subscription) for subscription in on_rooms))
-            self._spawn(self._retry_loop())
+            _ = await asyncio.gather(*(self.connect(subscription) for subscription in on_rooms))
+            _ = self._spawn(self._retry_loop())
         if any(subscription.policy is ConnectionPolicy.AUTO for subscription in self.subscriptions.values()):
-            self._spawn(self._auto_loop())
+            _ = self._spawn(self._auto_loop())
 
     def _spawn(self, coroutine: Awaitable[None]) -> asyncio.Task[Any]:
         """
@@ -358,7 +358,7 @@ class ConnectionScheduler:
         if slot is None:
             return False
         try:
-            await self.pool.ensure_usable(uid, self._persist)
+            _ = await self.pool.ensure_usable(uid, self._persist)
         except Exception:
             return False
         return True
@@ -464,7 +464,7 @@ class ConnectionScheduler:
     async def _auto_loop(self) -> None:
         """AUTO 轮询主循环：每轮之后等待 `poll_interval`。"""
         while not self._closed:
-            await self.poll_once()
+            _ = await self.poll_once()
             await self._sleep(self.config.poll_interval)
 
     async def _retry_loop(self) -> None:
@@ -511,14 +511,14 @@ class ConnectionScheduler:
             return
         self._closed = True
         for task in list(self._background):
-            task.cancel()
+            _ = task.cancel()
         for task in list(self._background):
             with suppress(asyncio.CancelledError):
                 await task
         self._background.clear()
         for subscription in self.subscriptions.values():
             for task in list(subscription.tasks):
-                task.cancel()
+                _ = task.cancel()
             subscription.tasks.clear()
             if subscription.state is not RoomState.CLOSED:
                 with suppress(Exception):
