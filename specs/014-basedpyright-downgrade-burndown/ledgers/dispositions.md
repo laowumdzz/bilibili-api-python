@@ -15,3 +15,4 @@
 | reportCallInDefaultInitializer | session.py:66、utils/danmaku.py:67 | defect | 行为修复（fix 提交）+ 回归用例 tests/test_offline_default_eval_time.py：默认值改为 None 哨兵并在调用时求值 | 行为修复：缺省调用从"导入时刻的同一时间戳"恢复为按次取当前时间；签名默认值表示 int → None（快照差集已登记） | B1 |
 | reportUnusedImport | tools/ivitools/__main__.py:35 | design | 入账（suppressions.md 对应行）：PyQt6 可用性探测导入属有意设计 | 无 | B1 |
 | n/a（随批暴露） | bilibili_api/vote.py:60 | defect | 行为修复（B3 refactor(types) 同批独立说明；回归用例 tests/test_offline_vote_choices.py）：remove_choice(index) 误用 list.remove(value)，运行时必抛 ValueError，修正为 del choices[index] | 行为修复：按索引移除从"必抛异常"恢复为按 docstring 语义工作 | B3 |
+| reportUnusedFunction（R10 前置查证，诊断处置归 T055） | bilibili_api/utils/_anti_spider.py:439,461 | design | 查证结论（T052 登记）：`_enc_dm` / `_enc_sign` 在 `bilibili_api/utils/_api.py:257,280,282` 实际使用（dm 风控字段补全与 APP sign 签名链路），reportUnusedFunction 的报出与实际使用相悖——检查器未把跨模块使用点计入，属分析盲区而非死代码；T055 须按工具限制逐处忽略（suppressions.md `category = third-party`），MUST NOT 删除函数 | 无 | B5 |
