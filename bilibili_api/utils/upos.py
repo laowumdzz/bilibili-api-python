@@ -220,7 +220,7 @@ class UposFileUploader:
             resp = await self._session.request(
                 method="PUT",
                 url=self._upload_url,
-                data=chunk,  # type: ignore
+                data=chunk,
                 params=params,
                 headers={"x-upos-auth": self.preupload["auth"]},
             )
@@ -264,7 +264,7 @@ class UposFileUploader:
         resp = await self._session.request(
             method="POST",
             url=self._upload_url,
-            data=json.dumps(data),  # type: ignore
+            data=json.dumps(data),
             headers={
                 "x-upos-auth": self.preupload["auth"],
                 "content-type": "application/json; charset=UTF-8",

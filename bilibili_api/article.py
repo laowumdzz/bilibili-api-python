@@ -298,7 +298,7 @@ class Article:
             """
             node_list: list[Node] = []
 
-            for e in el.contents:  # type: ignore
+            for e in el.contents:
                 if type(e) is element.NavigableString:
                     # 文本节点
                     node = TextNode(e)
@@ -352,14 +352,14 @@ class Article:
                             node_list += await parse(e)
 
                     elif "class" in e.attrs:
-                        className: str = e.attrs["class"][0]
+                        className = e.attrs["class"][0]
 
                         if "font-size" in className:
                             # 字体大小
                             node = FontSizeNode()
                             node_list.append(node)
 
-                            font_size_text: str = re.search(r"font-size-(\d\d)", className)[1]  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中
+                            font_size_text = int(cast(str, re.search(r"font-size-(\d\d)", className)[1]))  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中；typeshed __getitem__ 返回 str | Any 的单点收窄
                             node.size = int(font_size_text)
                             node.children = await parse(e)
 
@@ -368,7 +368,7 @@ class Article:
                             node = ColorNode()
                             node_list.append(node)
 
-                            color_match: str = re.search("color-(.*);?", className)[1]  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中
+                            color_match = cast(str, re.search("color-(.*);?", className)[1])  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中；typeshed __getitem__ 返回 str | Any 的单点收窄
                             node.color = ARTICLE_COLOR_MAP[color_match]
 
                             node.children = await parse(e)
@@ -462,11 +462,11 @@ class Article:
 
                                     node.url = str(e.find("img").attrs["data-src"])  # pyright: ignore[reportOptionalMemberAccess]  # 既有运行形态：img 缺失时沿 At 的链式取值短路（bs4 find 返回 Tag | None）
 
-                                    figcaption_el: BeautifulSoup = e.find("figcaption")  # type: ignore
+                                    figcaption_el: Tag | None = e.find("figcaption")
 
                                     if figcaption_el:
                                         if figcaption_el.contents:
-                                            node.alt = figcaption_el.contents[0]  # type: ignore
+                                            node.alt = figcaption_el.contents[0]  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
                             else:
                                 # 图片节点
                                 node = ImageNode()
@@ -478,14 +478,14 @@ class Article:
 
                                 if figcaption_el:
                                     if figcaption_el.contents:
-                                        node.alt = figcaption_el.contents[0]  # type: ignore
+                                        node.alt = figcaption_el.contents[0]  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
 
                         elif "code-box" in className:
                             # 代码块
                             node = CodeNode()
                             node_list.append(node)
 
-                            pre_el: BeautifulSoup = e.find("pre")  # type: ignore
+                            pre_el: BeautifulSoup = e.find("pre")  # pyright: ignore[reportAssignmentType]  # 解析产物形态宽于节点属性声明的既有形态
                             node.lang = str(pre_el.attrs["data-lang"]).split("@")[0].lower()
                             node.code = unquote(str(pre_el.attrs["codecontent"]))
 
@@ -540,20 +540,20 @@ class Article:
                         node_list.append(node)
 
                         node.url = str(e.attrs["href"])
-                        node.text = e.contents[0]  # type: ignore
+                        node.text = e.contents[0]  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
 
                 elif e.name == "img":
-                    className: list[str] | str = e.attrs.get("class") or []
+                    img_class_name: list[str] | str = e.attrs.get("class") or []
 
-                    if "latex" in className:
+                    if "latex" in img_class_name:
                         # 公式
                         node = LatexNode()
-                        node.code = unquote(e["alt"])  # type: ignore
+                        node.code = unquote(e["alt"])  # pyright: ignore[reportArgumentType]  # 解析产物直传的既有形态
                         node_list.append(node)
                     else:
                         # 图片
                         node = ImageNode()
-                        node.url = e.attrs.get("data-src")  # type: ignore
+                        node.url = e.attrs.get("data-src")  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
                         node_list.append(node)
 
                 elif e.name == "div":
@@ -670,12 +670,12 @@ class Node:
         pass
 
     @overload
-    def markdown(self) -> str:  # type: ignore
+    def markdown(self) -> str:  # pyright: ignore[reportInconsistentOverload, reportNoOverloadImplementation]  # 重载联合收窄的既有运行形态
         """将节点转换为 Markdown 文本。"""
         pass
 
     @overload
-    def json(self) -> dict[str, Any]:  # type: ignore
+    def json(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportInconsistentOverload, reportNoOverloadImplementation]  # Any 载荷直传的既有运行形态
         """将节点转换为 JSON 数据。"""
         pass
 

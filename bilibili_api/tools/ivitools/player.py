@@ -143,7 +143,7 @@ class InteractiveButton:
         return self.__text
 
     def get_align(self) -> int:
-        return self.__align  # type: ignore
+        return self.__align
 
     def get_pos(self) -> tuple[int, int]:
         return self.__pos
@@ -230,7 +230,7 @@ class InteractiveJumpingCommand:
             var_new_value_calc = restricted_eval(var_new_value)
             for var in self.__vars:
                 if var.get_id() == var_name_:
-                    var._InteractiveVariable__var_value = var_new_value_calc  # type: ignore
+                    var._InteractiveVariable__var_value = var_new_value_calc  # pyright: ignore[reportAttributeAccessIssue]  # Qt Designer 生成部件的动态属性形态
         return self.__vars
 
 

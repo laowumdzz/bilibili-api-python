@@ -193,12 +193,17 @@ typeCheckingMode = "recommended"
 # basedpyright 默认档即为 recommended；显式写出以便审计与后续版本对照
 # （澄清会话 2026-11-29 锁定）。
 include = ["bilibili_api"]
-exclude = ["**/tests/**", "**/docs/**", "**/scripts/**"]
+exclude = ["**/tests/**", "**/docs/**", "**/scripts/**", "bilibili_api/utils/danmaku2ass.py"]
 # FR-003：受检范围与迁移前等价（排除目录经 include 已天然隔离，显式保留以防
 # include 未来扩展时范围失守）。
-enableTypeIgnoreComments = true
-# 承接存量 110 处裸 `# type: ignore` 的行级抑制语义（与迁移前检查器等价行为，
-# research.md R4）；后续如逐处转换为规则级注记，方可考虑关闭本项。
+# danmaku2ass.py 为上游 vendored 脚本（m13253/danmaku2ass，文件头声明
+# "update to the latest version"），迁移前即持文件级裸 `# type: ignore`
+# ——其"受检"自始为零诊断的等效不检查；B7 关闭行级忽略总开关后按有效
+# 范围等价原则显式排除（运行时行为由 tests/test_offline_danmaku2ass.py
+# 回归快照保护），详见 specs/014-.../verification.md B7 节。
+enableTypeIgnoreComments = false
+# B7 收编后关闭行级忽略总开关（FR-011 / research.md R8）：全部存量裸
+# `# type: ignore` 已逐处转换为规则级注记并入账，裸注记形态完全失效。
 
 # —— 较轻规则降 hint（澄清会话口径："较轻者降为 hint 不阻断"）——
 # 以下 28 条为 recommended 档实测 fire 的 warning 级规则（2026-11-29 /

@@ -951,8 +951,8 @@ class VideoUploader(AsyncEvent):
                 {
                     "title": page.title,
                     "desc": page.description,
-                    "filename": data["filename"],  # type: ignore
-                    "cid": data["cid"],  # type: ignore
+                    "filename": data["filename"],
+                    "cid": data["cid"],
                 }
             )
 
@@ -963,7 +963,7 @@ class VideoUploader(AsyncEvent):
         self.dispatch(VideoUploaderEvents.COMPLETED.value, result)
         return result
 
-    async def start(self) -> dict[str, Any]:  # type: ignore
+    async def start(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportReturnType]  # 同上：上传链联合返回的既有形态
         """
         开始上传
 
@@ -1115,7 +1115,7 @@ class VideoUploader(AsyncEvent):
             resp = await session.request(
                 method="PUT",
                 url=url,
-                data=chunk,  # type: ignore
+                data=chunk,
                 params=params,
                 headers={"x-upos-auth": preupload["auth"]},
             )
@@ -1184,7 +1184,7 @@ class VideoUploader(AsyncEvent):
         resp = await session.request(
             method="POST",
             url=url,
-            data=json.dumps(data),  # type: ignore
+            data=json.dumps(data),
             headers={
                 "x-upos-auth": preupload["auth"],
                 "content-type": "application/json; charset=UTF-8",
@@ -1461,7 +1461,7 @@ class VideoEditor(AsyncEvent):
         self.dispatch(VideoEditorEvents.COMPLETED.value)
         return {"bvid": self.bvid}
 
-    async def start(self) -> dict[str, Any]:  # type: ignore
+    async def start(self) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportReturnType]  # 同上：上传链联合返回的既有形态
         """
         开始更改
 

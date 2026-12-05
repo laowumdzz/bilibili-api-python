@@ -201,7 +201,7 @@ def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable[..., Any]:
                 cache.set(key, result)
             return result
 
-        wrapper.cache = cache  # type: ignore[attr-defined]
+        wrapper.cache = cache  # pyright: ignore[reportAttributeAccessIssue]  # 经 setattr 语义在包装函数上挂缓存引用（调用方经 wrapper.cache 访问），functools.wraps 产物的动态属性形态
         return wrapper
 
     return decorator

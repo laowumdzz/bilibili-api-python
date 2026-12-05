@@ -52,7 +52,7 @@ class GeetestMeta:
 
 class DocHandler(http.server.BaseHTTPRequestHandler):
     # urlhandler 由 ServerThread 在启动时以 staticmethod 注入（运行时契约见 ServerThread.__init__）
-    urlhandler: Callable[[str, str], str]
+    urlhandler: Callable[[str, str], str]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态类属性注入（ServerThread 启动时赋值），有意设计
 
     def do_GET(self):
         """Process a request from an HTML browser.
@@ -77,14 +77,14 @@ class DocHandler(http.server.BaseHTTPRequestHandler):
 
 class DocServer(http.server.HTTPServer):
     # base / handler 由 ServerThread.run 在启动时注入（等价 http.server.HTTPServer 组装形态）
-    base: type[http.server.HTTPServer]
-    handler: type[http.server.BaseHTTPRequestHandler]
+    base: type[http.server.HTTPServer]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态类属性注入（ServerThread.run 赋值），有意设计
+    handler: type[http.server.BaseHTTPRequestHandler]  # pyright: ignore[reportUninitializedInstanceVariable]  # 同上：动态类属性注入，有意设计
 
     def __init__(self, host: str, port: int, callback: Callable[["DocServer"], None]):  # pyright: ignore[reportMissingSuperCall]  # 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行
         self.host: str = host
         self.address: tuple[str, int] = (self.host, port)
         self.callback: Callable[["DocServer"], None] = callback
-        self.base.__init__(self, self.address, self.handler)  # type: ignore
+        self.base.__init__(self, self.address, self.handler)
         self.quit: bool = False
 
     def serve_until_quit(self):
@@ -96,7 +96,7 @@ class DocServer(http.server.HTTPServer):
 
     @override
     def server_activate(self):
-        self.base.server_activate(self)  # type: ignore
+        self.base.server_activate(self)
         if self.callback:  # pyright: ignore[reportUnnecessaryComparison]  # callback 为延迟赋值的回调钩子，运行时允许未就绪形态（声明为非可选的既有形态），保留
             self.callback(self)
 
@@ -114,10 +114,10 @@ class ServerThread(threading.Thread):
     def run(self):
         """Start the server."""
         try:
-            DocServer.base = http.server.HTTPServer  # type: ignore
-            DocServer.handler = DocHandler  # type: ignore
-            DocHandler.MessageClass = email.message.Message  # type: ignore
-            DocHandler.urlhandler = staticmethod(self.urlhandler)  # type: ignore
+            DocServer.base = http.server.HTTPServer
+            DocServer.handler = DocHandler
+            DocHandler.MessageClass = email.message.Message
+            DocHandler.urlhandler = staticmethod(self.urlhandler)
             docsvr = DocServer(self.host, self.port, self.ready)
             self.docserver: DocServer | None = docsvr  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
             docsvr.serve_until_quit()

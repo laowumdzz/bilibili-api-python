@@ -250,13 +250,13 @@ class PhoneNumber:
             country(str): 地区/地区码，如 +86
         """
         number = number.replace("-", "")
-        if not have_country(country):  # type: ignore
+        if not have_country(country):  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
             if not have_code(country):
                 raise ValueError("地区代码或地区名错误")
             else:
                 code = country if isinstance(country, int) else int(country.lstrip("+"))
         else:
-            code = get_code_by_country(country)  # type: ignore
+            code = get_code_by_country(country)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
         self.number: str = number
         self.code: int = code
         self.id_: int = get_id_by_code(self.code)

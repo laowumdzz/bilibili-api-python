@@ -186,7 +186,7 @@ class VideoOnlineMonitor(AsyncEvent):
             if flag == BiliWsMsgType.BINARY:
                 data = self.__unpack(data)
                 self.logger.debug(f"收到消息：{data}")
-                await self.__handle_data(data)  # type: ignore
+                await self.__handle_data(data)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
             elif flag == BiliWsMsgType.CLOSED:
                 break
 

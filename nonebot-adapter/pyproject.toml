@@ -40,8 +40,8 @@ exclude = ["**/tests/**", "**/docs/**", "**/scripts/**"]
 # 基础包源码位于父目录；workspace/editable 安装的 finder 不被检查器识别，
 # 显式给出导入根（迁移前检查器 search-path 的等价键）。
 extraPaths = [".."]
-enableTypeIgnoreComments = true
-# 承接裸 `# type: ignore` 的行级抑制语义（与根配置一致，research.md R4）。
+enableTypeIgnoreComments = false
+# B7 收编后关闭行级忽略总开关（FR-011 / research.md R8，与根配置一致）。
 
 # —— 较轻规则降 hint（与根配置同一张降档表，逐条一致；实测计数见根配置注释）——
 reportAny = "hint"

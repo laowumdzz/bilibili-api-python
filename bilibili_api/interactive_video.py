@@ -209,7 +209,7 @@ class InteractiveButton:
         Returns:
             int: 按钮文字布局
         """
-        return self.__align  # type: ignore
+        return self.__align
 
     def get_pos(self) -> tuple[int, int]:
         """
@@ -990,10 +990,10 @@ class InteractiveVideoDownloader(AsyncEvent):
                         "text": n.get_self_button().get_text(),
                         "align": n.get_self_button().get_align(),
                         "pos": n.get_self_button().get_pos(),
-                        "condition": n.get_jumping_condition().get_condition(),  # type: ignore
+                        "condition": n.get_jumping_condition().get_condition(),
                         "jump_type": await now_node.get_jumping_type(),
                         "is_default": n.is_default(),
-                        "command": n.get_jumping_command().get_command(),  # type: ignore
+                        "command": n.get_jumping_command().get_command(),
                     }
                 )
                 # # 所有可达顶点 ID 入队
@@ -1218,27 +1218,27 @@ class InteractiveVideoDownloader(AsyncEvent):
                     node_info_dict[cur_node.get_node_id()] = cur_node_info_class
                     for cur_node_child in cur_node_children:
                         script_label = ""
-                        if cur_node_child.get_jumping_condition().get_condition() != "":  # type: ignore
+                        if cur_node_child.get_jumping_condition().get_condition() != "":
                             script_label = (
                                 script_label
                                 + "Condition: ["
                                 + cur_node_child.get_jumping_condition().get_condition()
                                 + "]"
-                            )  # type: ignore
-                            if cur_node_child.get_jumping_command().get_command() != "":  # type: ignore
+                            )
+                            if cur_node_child.get_jumping_command().get_command() != "":
                                 script_label = (
                                     script_label
                                     + "\nNative Command: ["
                                     + cur_node_child.get_jumping_command().get_command()
                                     + "]"
-                                )  # type: ignore
-                        elif cur_node_child.get_jumping_command().get_command() != "":  # type: ignore
+                                )
+                        elif cur_node_child.get_jumping_command().get_command() != "":
                             script_label = (
                                 script_label
                                 + "\nNative Command: ["
                                 + cur_node_child.get_jumping_command().get_command()
                                 + "]"
-                            )  # type: ignore
+                            )
                         scripts.append(
                             {
                                 "from": cur_node.get_node_id(),
@@ -1373,10 +1373,10 @@ class InteractiveVideoDownloader(AsyncEvent):
                         "text": n.get_self_button().get_text(),
                         "align": n.get_self_button().get_align(),
                         "pos": n.get_self_button().get_pos(),
-                        "condition": n.get_jumping_condition().get_condition(),  # type: ignore
+                        "condition": n.get_jumping_condition().get_condition(),
                         "jump_type": await now_node.get_jumping_type(),
                         "is_default": n.is_default(),
-                        "command": n.get_jumping_command().get_command(),  # type: ignore
+                        "command": n.get_jumping_command().get_command(),
                     }
                 )
                 # # 所有可达顶点 ID 入队

@@ -332,7 +332,7 @@ class Event:
             else:
                 msg_type = "收到应援团"
 
-        return f"{msg_type} {user_id} 信息 {self.content}({self.timestamp})"  # type: ignore
+        return f"{msg_type} {user_id} 信息 {self.content}({self.timestamp})"
 
     def __content(self) -> None:
         """
@@ -342,10 +342,10 @@ class Event:
         mt = self.msg_type
 
         if mt == EventType.TEXT.value:
-            self.content = content.get("content")
+            self.content = str(content.get("content"))
 
         elif mt == EventType.WELCOME.value:
-            self.content = content.get("content") + str(content.get("group_id"))
+            self.content = str(content.get("content")) + str(content.get("group_id"))
 
         elif mt == EventType.WITHDRAW.value:
             self.content = str(content)
@@ -560,7 +560,7 @@ class Session(AsyncEvent):
                             session["talker_id"],
                             self.credential,
                             session["session_type"],
-                            self.maxSeqno.get(session["talker_id"]),  # type: ignore
+                            self.maxSeqno.get(session["talker_id"]),  # pyright: ignore[reportAny, reportArgumentType]  # 同上：content 多形态消息处理的既有形态
                         )
                     )
                 )
@@ -613,7 +613,7 @@ class Session(AsyncEvent):
         if self.get_status() == 2:
             self.__status = 3
 
-    async def reply(self, event: Event, content: str | Picture) -> dict[str, Any]:  # type: ignore
+    async def reply(self, event: Event, content: str | Picture) -> dict[str, Any]:  # pyright: ignore[reportExplicitAny, reportReturnType]  # 同上：content 多形态消息处理的既有形态
         """
         快速回复消息
 

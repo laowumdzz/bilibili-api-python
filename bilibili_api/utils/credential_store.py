@@ -22,7 +22,7 @@ class BaseCredentialStoreManager(ABC):
         instance = cls.__dict__.get("_instance")
         if instance is None:
             cls._instance = super().__new__(cls)
-        return cls._instance  # type: ignore[return-value]
+        return cls._instance  # pyright: ignore[reportReturnType]  # 单例缓存位：_instance 经 cls 侧写入，Self 收窄由调用形态保证
 
     def __init__(self) -> None:
         """

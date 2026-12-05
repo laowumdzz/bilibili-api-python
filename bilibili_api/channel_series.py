@@ -137,7 +137,7 @@ class ChannelSeries:
         """
         if not self.meta:
             await self.__fetch_meta()
-        return self.meta  # type: ignore
+        return self.meta  # pyright: ignore[reportReturnType]  # 联合返回的既有运行形态
 
     async def get_owner(self) -> "user.User":
         """

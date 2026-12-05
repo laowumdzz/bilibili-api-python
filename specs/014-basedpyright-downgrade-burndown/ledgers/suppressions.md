@@ -66,7 +66,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | kind | location | rules / 目标类型 | category | basis | origin |
 |---|---|---|---|---|---|
-| cast | bilibili_api/article.py:568 | Tag | narrow | 构造时内容包于 `<div>` 中，root 必存在 | legacy |
+| cast | bilibili_api/article.py:569 | Tag | narrow | 构造时内容包于 `<div>` 中，root 必存在 | legacy |
 
 
 | cast | bilibili_api/audio_uploader.py:559 | dict | narrow | 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点 | legacy |
@@ -189,13 +189,13 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/search.py:274 | dict | narrow | raw=True 契约收窄：该模式返回完整 JSON 对象而非提取 data 字段（唯一收窄点） | legacy |
 
 
-| cast | bilibili_api/session.py:407 | Picture | narrow | raise_for_statement 校验后 content 必为 Picture，该事实无法向类型层传导，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/session.py:408 | Picture | narrow | raise_for_statement 校验后 content 必为 Picture，该事实无法向类型层传导，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/utils/geetest.py:185 | GeetestType | narrow | test_generated() 为真即 test_type 已赋值，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/utils/geetest.py:192 | GeetestType | narrow | test_generated() 为真即 test_type 已赋值，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/utils/geetest.py:312 | str | narrow | 服务启动后 url 必已赋值；thread 属性收窄经布尔判定成立，此处为唯一收窄点 | legacy |
+| cast | bilibili_api/utils/geetest.py:319 | str | narrow | 服务启动后 url 必已赋值；thread 属性收窄经布尔判定成立，此处为唯一收窄点 | legacy |
 
 
 | cast | bilibili_api/utils/initial_state.py:87 | bytes | narrow | byte=True 契约收窄：该模式返回原始字节流（唯一收窄点） | legacy |
@@ -403,7 +403,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/session.py:293 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/session.py:530 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/session.py:531 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
 | suppress | bilibili_api/tools/ivitools/player.py:309 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -496,10 +496,10 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/utils/_api.py:20 | reportPrivateLocalImportUsage, reportPrivateUsage | design | 同上：反爬层内部私有符号使用为设计边界 | added |
 
 
-| suppress | bilibili_api/utils/geetest.py:76 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/utils/geetest.py:83 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/utils/geetest.py:115 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/utils/geetest.py:122 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
 | suppress | bilibili_api/video.py:135 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -519,7 +519,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | cast | bilibili_api/game.py:229 | object | narrow | 不重叠联合（request() 诚实联合类型）的 object 中转收窄，contracts/annotation-conventions.md 第 3 节写法（B1 随 reportInvalidCast 清零加入） | added |
 
-| cast | bilibili_api/session.py:539 | dict[Any, Event] | narrow | 撤回事件的 content 携带被撤回消息 msg_key（int / str 不定），与 str 键字典的既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变） | added |
+| cast | bilibili_api/session.py:540 | dict[Any, Event] | narrow | 撤回事件的 content 携带被撤回消息 msg_key（int / str 不定），与 str 键字典的既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变） | added |
 
 | suppress | bilibili_api/_video_appeal.py:53 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
 
@@ -579,9 +579,9 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | cast | bilibili_api/login_v2.py:557 | Callable[[str], str] | narrow | qrcode_terminal 无类型信息（research.md R5），qr_terminal_str(s) 运行时契约即 str → str；getattr 单点收窄（B4） | added |
 
-| cast | bilibili_api/session.py:582 | Callable[..., Any] | narrow | apscheduler 无类型信息（research.md R5），scheduled_job 运行时契约即 trigger 位置参数 + kwargs → 类装饰器；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/session.py:583 | Callable[..., Any] | narrow | apscheduler 无类型信息（research.md R5），scheduled_job 运行时契约即 trigger 位置参数 + kwargs → 类装饰器；getattr 单点收窄（B4） | added |
 
-| cast | bilibili_api/session.py:639 | Callable[[str], None] | narrow | 同 run() 的 scheduled_job（apscheduler 无类型信息），remove_job(job_id) 运行时契约；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/session.py:640 | Callable[[str], None] | narrow | 同 run() 的 scheduled_job（apscheduler 无类型信息），remove_job(job_id) 运行时契约；getattr 单点收窄（B4） | added |
 
 | cast | bilibili_api/utils/AsyncEvent.py:143 | Callable[..., Any] | narrow | 监听器契约即「可调用或协程对象」，协程对象运行时同样可调用（返回其自身），收窄为 Callable 统一调用形态（B4） | added |
 
@@ -607,7 +607,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:68 | reportMissingSuperCall | design | 开放平台形态未支持：__init__ 总是抛出 ArgsException，基类初始化为不可达路径 | added |
 
-| suppress | bilibili_api/utils/geetest.py:124 | reportMissingSuperCall | design | 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行 | added |
+| suppress | bilibili_api/utils/geetest.py:131 | reportMissingSuperCall | design | 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行 | added |
 
 | suppress | bilibili_api/utils/parse_link.py:79 | reportPrivateLocalImportUsage | design | 惰性导入架构：parse_link 被包 __init__ 急切导入，运行时经 ..user 转导入为既有加载时序设计（TYPE_CHECKING 块已真修为定义模块） | added |
 
@@ -650,7 +650,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/tools/ivitools/download.py:45 | reportUnusedParameter | design | 同上：下载事件分发协议占位参数 | added |
 | suppress | bilibili_api/tools/ivitools/player.py:399 | reportUnusedParameter | design | Qt timerEvent 覆写签名由 Qt 事件协议决定（*args / **kwargs 为协议占位，同注释行覆盖两条诊断） | added |
 | suppress | bilibili_api/tools/ivitools/player.py:633 | reportUnusedParameter | design | Qt Designer 生成的 retranslateUi 形参为生成器约定形态 | added |
-| suppress | bilibili_api/utils/geetest.py:246 | reportUnusedParameter | design | content_type 为本机验证服务器回调协议（ServerThread 要求 Callable[[str, str], str]）的固定形参，删除需更改回调协议 | added |
+| suppress | bilibili_api/utils/geetest.py:253 | reportUnusedParameter | design | content_type 为本机验证服务器回调协议（ServerThread 要求 Callable[[str, str], str]）的固定形参，删除需更改回调协议 | added |
 | suppress | bilibili_api/utils/_api.py:505 | reportUnusedParameter | design | 历史公开签名保留（移除即破坏兼容）；当前实现无简述展示形态，如需展示由调用方自行处理 | added |
 | suppress | bilibili_api/utils/parse_link.py:734 | reportUnusedParameter | design | 公开解析器的历史占位（无调用方；nianshizhiwang 链接已由 parse_bnj 识别），保留导出兼容 | added |
 
@@ -664,7 +664,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/bangumi.py:1240 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
 | suppress | bilibili_api/bangumi.py:1270 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
 | suppress | bilibili_api/bangumi.py:1283 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
-| suppress | bilibili_api/article.py:302 | reportUnnecessaryComparison | design | 精确类型判定（排除 Comment 等 NavigableString 子类被当作文本节点），bs4 无类型信息下的有意形态 | added |
+
 | suppress | bilibili_api/audio_uploader.py:478 | reportUnnecessaryComparison | design | SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，校验必须保留 | added |
 | suppress | bilibili_api/audio_uploader.py:479 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
 | suppress | bilibili_api/audio_uploader.py:482 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
@@ -672,8 +672,8 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/audio_uploader.py:505 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
 | suppress | bilibili_api/audio_uploader.py:507 | reportUnnecessaryComparison | design | 同上：SongMeta 结构化字典的运行时防呆校验 | added |
 | suppress | bilibili_api/channel_series.py:79 | reportUnnecessaryComparison | design | 运行时可选值的防呆校验（声明为非可选的既有形态），保留 | added |
-| suppress | bilibili_api/utils/geetest.py:93 | reportUnnecessaryComparison | design | callback 为延迟赋值的回调钩子，运行时允许未就绪形态（声明为非可选的既有形态），保留 | added |
-| suppress | bilibili_api/utils/geetest.py:194 | reportUnnecessaryComparison | design | key 运行时可能未就绪，is not None 为对外可验证的状态检查（声明为非可选），保留 | added |
+| suppress | bilibili_api/utils/geetest.py:100 | reportUnnecessaryComparison | design | callback 为延迟赋值的回调钩子，运行时允许未就绪形态（声明为非可选的既有形态），保留 | added |
+| suppress | bilibili_api/utils/geetest.py:201 | reportUnnecessaryComparison | design | key 运行时可能未就绪，is not None 为对外可验证的状态检查（声明为非可选），保留 | added |
 | suppress | bilibili_api/utils/parse_link.py:315 | reportUnnecessaryComparison | design | 解析产物元组元素的可空防御（各解析器返回形态不一），保留 | added |
 | suppress | bilibili_api/utils/parse_link.py:601 | reportUnnecessaryComparison | design | API 可能返回 null data 的防御检查（result_dict 声明非可选），保留 | added |
 | suppress | bilibili_api/video_uploader.py:452 | reportUnnecessaryComparison | design | 入参防呆：None 明确拒绝并给出 ValueError（None 非合法入参，注解不放宽） | added |
@@ -702,4 +702,63 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/search.py:238 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对运行时 str 形态的透传回退 | added |
 | suppress | bilibili_api/video_uploader.py:453 | reportUnreachable | design | tags 声明为非可选后按注解不可达；保留对运行时 None 形态的显式拒绝 | added |
 | suppress | bilibili_api/watchroom.py:95 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对注解外输入的显式拒绝 | added |
+
+| suppress | bilibili_api/_live_danmaku.py:584 | reportArgumentType | design | 接口载荷多形态直传的既有运行形态 | converted |
+| suppress | bilibili_api/_live_danmaku.py:621 | reportArgumentType | design | 接口载荷多形态直传的既有运行形态 | converted |
+| suppress | bilibili_api/_video_monitor.py:189 | reportArgumentType | design | 接口载荷多形态直传的既有运行形态 | converted |
+| suppress | bilibili_api/article.py:362 | reportOptionalSubscript | design | 既有运行形态（B7 收编） | converted |
+| suppress | bilibili_api/article.py:371 | reportOptionalSubscript | design | 既有运行形态（B7 收编） | converted |
+| suppress | bilibili_api/article.py:463 | reportOptionalMemberAccess | third-party | bs4 find 可返回 None，沿既有运行形态 | converted |
+| suppress | bilibili_api/article.py:469 | reportAttributeAccessIssue | third-party | bs4 无类型信息边界（find / attrs 取值）的既有运行形态 | converted |
+| suppress | bilibili_api/article.py:475 | reportOptionalMemberAccess | third-party | bs4 find 可返回 None，沿既有运行形态 | converted |
+| suppress | bilibili_api/article.py:481 | reportAttributeAccessIssue | third-party | bs4 无类型信息边界（find / attrs 取值）的既有运行形态 | converted |
+| suppress | bilibili_api/article.py:488 | reportAssignmentType | third-party | 解析产物形态宽于节点属性声明的既有形态 | converted |
+| suppress | bilibili_api/article.py:543 | reportAttributeAccessIssue | third-party | bs4 无类型信息边界（find / attrs 取值）的既有运行形态 | converted |
+| suppress | bilibili_api/article.py:551 | reportArgumentType | third-party | 解析产物直传的既有形态 | converted |
+| suppress | bilibili_api/article.py:556 | reportAttributeAccessIssue | third-party | bs4 无类型信息边界（find / attrs 取值）的既有运行形态 | converted |
+| suppress | bilibili_api/article.py:673 | reportInconsistentOverload, reportNoOverloadImplementation | design | 重载联合收窄的既有运行形态 | converted |
+| suppress | bilibili_api/article.py:678 | reportExplicitAny, reportInconsistentOverload, reportNoOverloadImplementation | design | Any 载荷直传的既有运行形态 | converted |
+| suppress | bilibili_api/ass.py:85 | reportAny | design | Any 载荷直传的既有运行形态 | converted |
+| suppress | bilibili_api/channel_series.py:140 | reportReturnType | design | 联合返回的既有运行形态 | converted |
+| suppress | bilibili_api/live.py:232 | reportReturnType | design | 联合返回的既有运行形态 | converted |
+| suppress | bilibili_api/login_v2.py:253 | reportArgumentType | design | 接口载荷多形态直传的既有运行形态 | converted |
+| suppress | bilibili_api/login_v2.py:259 | reportArgumentType | design | 接口载荷多形态直传的既有运行形态 | converted |
+| suppress | bilibili_api/session.py:294 | reportUninitializedInstanceVariable | design | 既有运行形态（B7 收编） | converted |
+| suppress | bilibili_api/session.py:563 | reportAny, reportArgumentType | design | content 多形态消息处理的既有形态 | converted |
+| suppress | bilibili_api/session.py:616 | reportExplicitAny, reportReturnType | design | content 多形态消息处理的既有形态 | converted |
+| suppress | bilibili_api/tools/ivitools/player.py:233 | reportAttributeAccessIssue | third-party | Qt Designer 生成部件的动态属性形态 | converted |
+| suppress | bilibili_api/utils/cache_pool.py:204 | reportAttributeAccessIssue | design | 动态属性的既有运行形态 | converted |
+| suppress | bilibili_api/utils/credential_store.py:25 | reportReturnType | design | 联合返回的既有运行形态 | converted |
+| suppress | bilibili_api/utils/geetest.py:55 | reportUninitializedInstanceVariable | design | 动态类属性注入（ServerThread 启动时赋值），有意设计 | added |
+| suppress | bilibili_api/utils/geetest.py:80 | reportUninitializedInstanceVariable | design | 动态类属性注入（ServerThread 启动时赋值），有意设计 | added |
+| suppress | bilibili_api/utils/geetest.py:81 | reportUninitializedInstanceVariable | design | 动态类属性注入（ServerThread 启动时赋值），有意设计 | added |
+| suppress | bilibili_api/utils/parse_link.py:228 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:244 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:251 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:254 | reportAttributeAccessIssue | design | 动态属性的既有运行形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:255 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:258 | reportAttributeAccessIssue | design | 动态属性的既有运行形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:259 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:262 | reportAttributeAccessIssue | design | 动态属性的既有运行形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:263 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:266 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:318 | reportAttributeAccessIssue | design | 动态属性的既有运行形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:319 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:339 | reportAny | design | Any 载荷直传的既有运行形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:340 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:372 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:375 | reportReturnType | design | 解析链联合返回的既有形态 | converted |
+| suppress | bilibili_api/utils/parse_link.py:614 | reportArgumentType | design | 地址段 str / int 双形态直传构造（历史解析形态） | converted |
+| suppress | bilibili_api/utils/parse_link.py:620 | reportArgumentType | design | 地址段 str / int 双形态直传构造（历史解析形态） | converted |
+| suppress | bilibili_api/utils/parse_link.py:623 | reportArgumentType | design | 地址段 str / int 双形态直传构造（历史解析形态） | converted |
+| suppress | bilibili_api/utils/parse_link.py:624 | reportArgumentType | design | 地址段 str / int 双形态直传构造（历史解析形态） | converted |
+| suppress | bilibili_api/utils/parse_link.py:630 | reportArgumentType | design | 地址段 str / int 双形态直传构造（历史解析形态） | converted |
+| suppress | bilibili_api/utils/parse_link.py:631 | reportArgumentType | design | 地址段 str / int 双形态直传构造（历史解析形态） | converted |
+| suppress | bilibili_api/utils/parse_link.py:730 | reportArgumentType | design | 地址段 str / int 双形态直传构造（历史解析形态） | converted |
+| suppress | bilibili_api/video_uploader.py:966 | reportExplicitAny, reportReturnType | design | 上传链联合返回的既有形态 | converted |
+| suppress | bilibili_api/video_uploader.py:1464 | reportExplicitAny, reportReturnType | design | 上传链联合返回的既有形态 | converted |
+| cast | bilibili_api/article.py:308 | Tag | narrow | NavigableString 已由上方分支 continue 排除，余下必为 Tag（bs4 PageElement 基类不携带 Tag 成员类型），单点收窄（B7） | added |
+| cast | bilibili_api/article.py:362 | str | narrow | typeshed re.Match.__getitem__ 返回 str \| Any 的不精确；前缀分支已判存在 search 必命中，单点收窄（B7） | added |
+| cast | bilibili_api/article.py:371 | str | narrow | 同上：typeshed __getitem__ 单点收窄（B7） | added |
+| cast | bilibili_api/ass.py:84 | dict[str, Any] | narrow | 字幕数据接口 raw=True 响应恒为 JSON 对象，client 层诚实返回联合，唯一收窄点（B7） | added |
 

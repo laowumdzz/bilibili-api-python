@@ -581,7 +581,7 @@ class LiveDanmaku(AsyncEvent):
             _ = self.__tasks.pop().cancel()
 
         self.__status = self.STATUS_CLOSED
-        await self.__client.ws_close(self.__ws)  # type: ignore
+        await self.__client.ws_close(self.__ws)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
 
         self.logger.info("连接已关闭")
 
@@ -618,7 +618,7 @@ class LiveDanmaku(AsyncEvent):
         async def on_timeout(ev: Any):  # pyright: ignore[reportUnusedParameter]  事件回调签名由弹幕连接的事件分发协议决定，占位参数必须保留
             # 连接超时
             self.err_reason = "心跳响应超时"
-            await self.__client.ws_close(self.__ws)  # type: ignore
+            await self.__client.ws_close(self.__ws)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
 
         while True:
             self.err_reason = ""

@@ -229,7 +229,7 @@ class LiveRoom:
         if self.__ruid is None:
             _ = await self.get_room_play_info()
 
-        return self.__ruid  # type: ignore
+        return self.__ruid  # pyright: ignore[reportReturnType]  # 联合返回的既有运行形态
 
     async def get_ruid(self) -> int:
         """

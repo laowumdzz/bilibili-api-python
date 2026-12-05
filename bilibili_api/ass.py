@@ -81,8 +81,8 @@ class AssSubtitleObject:
                 if isinstance(self.__obj, Episode) or "https:" not in url:
                     url = "https:" + url
 
-                self.__json_subtitle_data: dict[str, Any] = await Api(url=url, method="GET").request(raw=True)
-                return self.__json_subtitle_data["body"]  # type: ignore
+                self.__json_subtitle_data = cast("dict[str, Any]", await Api(url=url, method="GET").request(raw=True))
+                return self.__json_subtitle_data["body"]  # pyright: ignore[reportAny]  # 同上：Any 载荷直传的既有运行形态
 
         raise ArgsException("没有找到指定字幕")
 
@@ -647,7 +647,7 @@ async def make_ass_file_danmakus_xml(
             if cid is None:
                 if page is None:
                     raise ArgsException("page_index 和 cid 至少提供一个。")
-                cid = await v.get_cid(page)  # type: ignore
+                cid = await v.get_cid(page)
         try:
             info = await v.get_info()
         except Exception:
@@ -662,7 +662,7 @@ async def make_ass_file_danmakus_xml(
         if isinstance(obj, Episode):
             xml_content = await v.get_danmaku_xml()
         else:
-            xml_content = await v.get_danmaku_xml(cid=cid)  # type: ignore
+            xml_content = await v.get_danmaku_xml(cid=cid)
     elif isinstance(obj, CheeseVideo):  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：保留对注解外输入的显式拒绝路径
         stage_size = (1440, 1080)
         xml_content = await obj.get_danmaku_xml()
