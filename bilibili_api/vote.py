@@ -57,7 +57,7 @@ class VoteChoices:
         Args:
             index (int): 选项索引
         """
-        self.choices.remove(index)
+        del self.choices[index]
         return self
 
     def get_choices(self) -> dict[str, Any]:
