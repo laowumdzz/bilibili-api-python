@@ -730,3 +730,10 @@
 - `uv run python scripts/lint.py`：**全绿（退出码 0）**——ruff format / check、两检查单元 basedpyright 0 error / 0 warning / 0 notes、docs/modules 无漂移（非严格模式的 mypy 缓存提示为已知现象，见本节开头说明）、打包边界校验通过。
 - 账本逐位置核对（T078 扩展口径）：suppress 232 / cast 109，规则名不一致 0、位置差集 0。
 - T076（宪章 III 措辞修订）仍开放：维护者任务，直接提交在 `dev`，修订文案见「T069 宪章修订文案建议」节。
+
+### T069 / T076 宪章修订完成（v1.5.1，2026-12-06）
+
+- 维护者已在 `dev` 直接提交宪章修订（提交 c046662，独立提交且只含宪章文件，Sync Impact Report 按治理要求未入文件）：原则 III 第 2 段按「T069 宪章修订文案建议」改为行级忽略注记收编后的措辞（行级忽略注记经特性 014 全部收编为规则级 `# pyright: ignore[规则, …]` 并附理由，`enableTypeIgnoreComments` 已置 `false`，裸 `# type: ignore` 形态失效）；降档表表述同步为终态「仅余 3 条明示例外（`reportAny` / `reportExplicitAny` / `reportImportCycles`）、只减不增」；按 T074 裁决一并写入 vendored 第三方脚本范围边界（受检范围以两处配置 include / exclude 声明界定，当前仅 `bilibili_api/utils/danmaku2ass.py`，不计入豁免机制，运行时行为由离线回归快照保护）；原则 III Rationale 同步补 vendored 承接半句。
+- 版本定级 PATCH（v1.5.0 → v1.5.1）：措辞同步与 T074 既有裁决的成文化，零容忍语义不变、无原则增删；「T069 宪章修订文案建议」补充建议中「或因新增约束升为 MINOR」未采纳——该句未创设新许可，仅把已裁决的范围边界入宪。
+- 上一节末行「T076 仍开放」按本节更正理解；tasks.md 的 T069 / T076 复选框随本记录勾选（同一事项，不重复计工）。FR-012「合入前宪章原文与门禁配置不一致」缺口关闭：宪章 v1.5.1 与两处 `[tool.basedpyright]` 配置（`enableTypeIgnoreComments = false`、3 条保留例外、vendored exclude）一致。
+- dev 提交前门禁实测（dev 规范环境，dev lockfile 不含 PyQt6 / fastapi）：`uv run python scripts/lint.py` 全绿——ruff、basedpyright 0 error、docs/modules 无漂移、打包边界通过。测量备注：共享 `.venv` / `.mypy_cache` 的跨分支残留会产生伪信号——PyQt6 stub 令 dev 树在 `tools/ivitools/player.py` 报出特性 014 已修复的 2 处 error（`reportArgumentType` / `reportAttributeAccessIssue`），feature 状态的 mypy 缓存令 doc_gen 在 `Picture.to_biliapifile`（B5 新增公开别名）上崩溃；显式 `uv sync` 剔除孤儿包并按 lint 流程重建 mypy 缓存后全绿，两处均为环境残留而非 dev 树问题。
