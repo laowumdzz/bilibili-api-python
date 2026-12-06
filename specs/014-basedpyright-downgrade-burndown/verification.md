@@ -83,7 +83,7 @@
   `scripts/check_packaging.py` 通过（提交 6d44162）。
 - T005：删除 3 处 `reportMissingImports` 忽略注记并改述失真说明
   （ivitools/__main__.py:34、ivitools/player.py:13、parser/app.py:5；
-  提交 c828de1，含 R7 要求的就地真修——PyQt6 类型信息显形的 player.py 2 处
+  提交 2adfe2c，含 R7 要求的就地真修——PyQt6 类型信息显形的 player.py 2 处
   error 级签名问题：`ButtonLabel.__init__` parent 参数补 `| None`（纯注解）与
   `mouseReleaseEvent` 闭包对齐存根签名（补 None 早退守卫，Qt 实际不传入 None，
   运行时惰性））；`_pyinstaller/hook-bilibili_api.py:2` 的
@@ -298,6 +298,16 @@
 提交信息形如 `docs: amend constitution to v1.5.1 行级忽略注记收编后的原则 III 措辞同步`；
 评审期 Sync Impact Report 须在提交前移除；时点不晚于 B7 合入 `dev`。
 
+补充建议（2026-12-06，T074 裁决为保留排除）：原则 III 可在同次修订中写明 vendored
+第三方文件的范围边界，例如在类型零容忍条目末尾加一句：
+
+> 受检范围以两处配置的 include / exclude 声明界定；vendored 第三方脚本（文件头
+> 声明上游来源者）可经规格 Clarifications 裁决后显式排除，不计入豁免机制，其
+> 运行时行为由离线回归快照保护。当前仅 `bilibili_api/utils/danmaku2ass.py` 一处。
+
+是否纳入该句，以及纳入后的版本定级（仍为 PATCH，或因新增约束升为 MINOR），由
+维护者决定。
+
 ## B4（未知类型收尾，2026-12-05）
 
 ### MeasurementRecord（B4 前测 / 后测）
@@ -354,9 +364,9 @@
 - 修复手段概要：全库 151 处 `@override` 补标（typing_extensions.override，
   R6）；article.py（25）/ note.py（3）补 `super().__init__()`；伪枚举
   `_video_appeal` 23 个首参方法保留 cls 命名并逐处附依据
-  （b0cab95）；适配器异常层次多继承逐处复核后保留既有设计并入账
-  （8cf53d4）；反爬层 `_api` ←→ `_anti_spider` 私有签名导入按宪章
-  「反爬集中管理」逐行绑定双规则抑制（d6d7ca9，见下「修正」）。
+  （df15907）；适配器异常层次多继承逐处复核后保留既有设计并入账
+  （778aa2c）；反爬层 `_api` ←→ `_anti_spider` 私有签名导入按宪章
+  「反爬集中管理」逐行绑定双规则抑制（1f50af7，见下「修正」）。
 - 兼容性（S3）：`Picture.to_biliapifile()` 公开别名新增（T052，3 处
   内部调用点改走公开名）；签名快照 b5 与登记的公开 API 变更一致；
   `uv run pytest -m "not integration"` 542 passed。
@@ -366,10 +376,10 @@
 - doc_gen 漏掉 360 行：mypy 缓存把 `@override` / `@property` 方法序列化为
   Decorator 节点（装饰器名不保留、`is_overload` 键存在且为 False），旧分支
   仅按 FuncDef 处理。修复为 `is_overload is not True` 的 Decorator 分支
-  （ce02b2b）；文档先截断（cea29c9）后经 revert 链全量恢复（40f4917）。
+  （61e4642）；文档先截断（ffe3564）后经 revert 链全量恢复（199ec67）。
 - `_api` 多行导入的规则级忽略曾绑在语句行（不生效，假绿：hint 档在
-  outputjson 口径不可见），改为绑定符号引用行（45cf520）。
-- 台账修正（d6d7ca9）：HEAD 台账中 `_api.py` 的规则↔行号交叉错位
+  outputjson 口径不可见），改为绑定符号引用行（67b2018）。
+- 台账修正（1f50af7）：HEAD 台账中 `_api.py` 的规则↔行号交叉错位
   （19/21 uninitialized ↔ 179/180 privateLocal 写反）按源码实况纠正；
   同时将两行忽略扩为
   `[reportPrivateLocalImportUsage, reportPrivateUsage]`（退役前语句级
@@ -406,27 +416,27 @@
   （reportAny 7,927、reportExplicitAny 958、reportImportCycles 15）。
 - real_bugs（data-model.md Batch.real_bugs，均为独立提交 + 离线回归）：
   1. `User.get_user_fav_tag(pn, ps)` 分页参数被注释静默失效；端点
-     官方支持分页 → 恢复下发（提交 6d35581，回归
+     官方支持分页 → 恢复下发（提交 ecfdce4，回归
      tests/test_offline_unused_param_fixes.py）。
   2. `parse_episode` EP / SS 两路径丢弃调用方 credential（同模块其余
-     解析器均透传）→ 修复透传（提交 6d35581，回归同上）。
+     解析器均透传）→ 修复透传（提交 ecfdce4，回归同上）。
   3. `get_index_info` SCORE+ASC 非法组合校验失效（枚举与 `.value`
      字面值比较恒假，ValueError 从未触发）→ 修复为枚举比较（提交
-     4b73d10，回归 tests/test_offline_bangumi_index_guard.py）。
+     59713fa，回归 tests/test_offline_bangumi_index_guard.py）。
 - dead-private 删除（全仓检索确认零引用后各自独立提交）：
-  interactive_video.py 重复 var2dict（f56f8dc）、user.py
-  `__get_self_info` 连同 `__self_info` 缓存位（4c67be2）、
-  _anti_spider.py 嵌套 gen_b_lsid（b51d357）；`_enc_dm` / `_enc_sign`
-  按 R10 查证结论（dispositions.md B5 行）保留并逐处忽略（dc602a4）。
-- redundant 显式丢弃：135 处协议性返回值统一 `_ = f()`（fe8b828 基础包
-  116 处 / 7dec99a 适配器 19 处；逐处复核未发现真实缺陷与注解校正点，
+  interactive_video.py 重复 var2dict（a250a1b）、user.py
+  `__get_self_info` 连同 `__self_info` 缓存位（c80dc75）、
+  _anti_spider.py 嵌套 gen_b_lsid（6c61092）；`_enc_dm` / `_enc_sign`
+  按 R10 查证结论（dispositions.md B5 行）保留并逐处忽略（fae4a23）。
+- redundant 显式丢弃：135 处协议性返回值统一 `_ = f()`（f8f0d00 基础包
+  116 处 / dfa3b97 适配器 19 处；逐处复核未发现真实缺陷与注解校正点，
   dispositions.md B6 行汇总定性）。
 - annotation 签名如实化：article img_el → `Tag | None`、ass page ×2、
   video page_index ×2、user get_self_coins credential、upload_cover
   cover → `Picture | str`、message.py 或链冗余 isinstance 移除
-  （73dcea0 + docs 6780363）。
+  （a38f90a + docs 4eebf4b）。
 - design 守卫保留：39 + 2 处防御性判定逐处附依据入账；dynamic.py 两处
-  不可达分支移除（零行为变化，作用域说明注释就地补充）（89fd77b）。
+  不可达分支移除（零行为变化，作用域说明注释就地补充）（016d983）。
 - 兼容性（S3）：签名放宽均为非破坏性（接受更多输入形态）；doc_gen
   再生零漂移；`uv run pytest -m "not integration"` 545 passed
   （新增 5 个回归用例）。
@@ -475,7 +485,7 @@
   即此因）。总开关关闭后整文件 36 err + 735 warn 显形；按有效范围
   等价原则改由根配置 `exclude` 显式排除（运行时行为由
   tests/test_offline_danmaku2ass.py 回归快照保护），配置内附说明注释。
-- **清单内真修 12 行**（提交 bba1fd4 及批内修正，详见证
+- **清单内真修 12 行**（提交 8a5cedf；其中 video.py 行为修复为独立提交 41e6b8f；及批内修正，详见证
   ledgers/dispositions.md B7 行）：geetest 补 DocHandler.urlhandler /
   DocServer.base/.handler 类级注解（动态类属性注入）+ write 显式丢弃；
   video.py has_liked_danmaku 的 `",".join(ids)` 收 int 列表运行时必然
@@ -490,7 +500,7 @@
   集合 ⊆ 收编前清单）；53 处已无诊断的删除；mypy 规则名注记
   credential_store.py:25 → reportReturnType（转换）、cache_pool.py:161
   与 :204 → 一删一转（pyright 侧 :204 实有 reportAttributeAccessIssue）。
-- **收编尾差**（退役触发显形的二阶清理，提交 41bfac3）：规则退役后
+- **收编尾差**（退役触发显形的二阶清理，提交 92470b4）：规则退役后
   reportUnnecessaryTypeIgnoreComment 显形 12 处失效注记——其中
   bangumi:1375/1376、ass:85、geetest:83、parse_link:339 共 5 处确已无
   压制对象，注记与账本行一并删除；其余 7 处为该规则对"列表内个别
@@ -545,8 +555,9 @@
 
 - [x] 两处 `[tool.basedpyright]` 降档条目逐条一致，恰为 3 条保留例外
   （reportAny / reportExplicitAny / reportImportCycles）；
-- [x] 受检范围与排除项不变（include 两单元各自源码根；B7 新增的
-  danmaku2ass.py exclude 为有效范围等价化，见 B7 节）；
+- [x] 受检范围与排除项除 vendored 第三方文件 `danmaku2ass.py` 的明示排除外不变
+  （include 两单元各自源码根；该排除经规格 Clarifications 2026-12-06 裁定，见文末
+  「Phase 9 收敛处置」）；
 - [x] 无文件级严格度注释（受检源码无 `# pyright: strict` 等注释）；
 - [x] 无基线文件（`git status --short` 仅有本批治理文档改动与不入库的
   registry 嵌套仓库）；
@@ -606,3 +617,83 @@
 
 - 治理文档、变更记录、账本与源码一致；两处配置各恰 3 条明示例外；
   终态核对表 12 项全部勾选。
+
+## Phase 9 收敛处置（2026-12-06）
+
+`$speckit-converge` 核验结论与 Phase 9 任务（T074–T083，见 tasks.md）的处置记录；本节只追加，不改写上文各批次的历史记录。核验时已复现：审计脚本 34 条目标规则两单元均为 0、保留规则 7,932 / 964 / 15、`--unmasked` 口径差值 0；两检查单元 0 error / 0 warning / 0 notes；离线测试 545 passed；重建 mypy 缓存后 `DOCS_DRIFT_STRICT=1` 门禁全绿。注意：切分支后 mypy 缓存会因 mtime 变化而落后，`scripts/lint.py` 在非严格模式下只提示不失败，漂移校验实际只覆盖 docstring 级——本地验证文档相关结论须带 `DOCS_DRIFT_STRICT=1`。
+
+### T074 裁决：vendored 脚本的范围边界（路径 b）
+
+- 裁决人：维护者（2026-12-06）。处置：保留根配置 `exclude` 对 `bilibili_api/utils/danmaku2ass.py` 的显式排除，经规格 Clarifications（2026-12-06）明示为 vendored 第三方文件的范围边界，按范围边界而非豁免机制管理。规格 FR-002(c) / FR-004、边缘情形"范围缩水诱惑" / "修复引发连锁" / "裸忽略注记下的隐藏诊断"与 `contracts/type-gate-config.md` 终态配置、配置不变式 3 已同步（提交 e1c1972）；根配置的说明注释改为引用本次裁决，规则行与受检范围声明未变。
+- 依据复测：该文件的仓库外副本以真实配置检查报出 771 条诊断（36 error：`reportAttributeAccessIssue` 24、`reportFunctionMemberAccess` 9、`reportArgumentType` / `reportMissingTypeArgument` / `reportOptionalMemberAccess` 各 1；735 warning，其中 734 条落在 6 条已退役目标规则名下）。直接以显式路径检查仓库内的被排除文件会得到 0（显式路径并不绕过 exclude）。启动基线 13,240 条不含该文件（基线时即被文件级裸注记压制），SC-001 / SC-002 口径不变。
+- 记录更正：B2 节"计划内的 `utils/danmaku2ass.py` 连锁实测未显形"实为被文件级裸注记遮蔽，并非不存在；T027"就地真修"的前提由本次裁决取代，其勾选按裁决后的规格理解。T071 核对表"受检范围与排除项"一项已改为如实表述（T081 第 (1)(2) 项随之了结）。
+
+### T075 裁决：行为修复拆为独立提交（路径 a）
+
+- 裁决人：维护者（2026-12-06）。处置：改写功能分支历史，把两处混装于类型提交的行为修复拆为独立提交。拆分点（`b50b74f`）之前的 22 个提交对象未变；改写后 `dev` 之上共 66 个提交（原 64 + 拆出的 2 笔）；最终树与改写前相比仅新增 `tests/test_offline_has_liked_danmakus.py`。改写前的完整历史留存于本地引用 `backup/014-pre-split-20261206`（不入远端）。
+- `fix(vote)` d6d03b1：`VoteChoices.remove_choice` 按索引删除，附回归用例 `tests/test_offline_vote_choices.py`（在该提交的父提交上运行以 `ValueError` 失败，修复后通过）。原混装于 B3 声明补全提交（旧 ce66363 → 新 ba7a98b，仅余类型修复，保留原作者时间）。
+- `fix(video)` 41e6b8f：`Video.has_liked_danmakus` 的 `ids` 逐项 str 化，附回归用例 `tests/test_offline_has_liked_danmakus.py`（在父提交上两条用例均以 `TypeError` 失败，修复后通过）。原混装于 B7 隐藏诊断真修提交（旧 bba1fd4 → 新 8a5cedf，余下 11 处类型层真修）。
+- 提交引用已同步：本文件、`ledgers/dispositions.md`、`CHANGELOGS/UNRELEASED.md` 与 tasks.md 中仍开放的条目一律改引新 hash（行的定性未变）；tasks.md 的 T075 条目保留旧 hash，因其记述的是改写前的历史事实。
+- 记录更正：B7 节"`has_liked_danmaku` 回归见 `tests/test_offline_unused_param_fixes.py` 同批模式"不实（该文件由另一提交创建、不含此例），以 T077 为准。`CHANGELOGS/UNRELEASED.md`"批内行为修复"清单已改为与事实一致（T081 第 (5) 项随之了结）。
+
+### T077 回归用例
+
+- 新增 `tests/test_offline_has_liked_danmakus.py`（2 条，离线、不触网、不用凭据）：整数 id 列表下发的 `ids` 为 `"111,222,333"` 且 `oid` 取自 `cid`；int / str 混合形态拼接结果等价。随 `fix(video)` 41e6b8f 交付。
+
+### 改写后复验
+
+- `DOCS_DRIFT_STRICT=1 uv run python scripts/lint.py`：全绿（先以 `mypy==1.18.2` 的 stubgen 重建缓存），两检查单元 0 error / 0 warning / 0 notes，`docs/modules/` 无漂移，打包边界校验通过。
+- `uv run pytest -m "not integration"`：**547 passed**（545 + T077 新增 2 条），290 deselected。
+- `uv run python scripts/type_gate_audit.py`：34 条目标规则两单元均为 0；保留规则 7,932 / 964 / 15；非目标 error 级诊断 0。
+
+### 提交历史改写对照（旧 → 新）
+
+`b50b74f` 及更早的 22 个提交对象未变，不在此列。另：B0 节原引 `c828de1` 为早先一次变基遗留的失效引用（不在任何引用可达的历史内），按 patch-id 与作者时间对应现役提交 `2adfe2c`，一并更正。
+
+| 旧 hash | 新 hash | 提交 |
+|---|---|---|
+| （拆出） | d6d03b1 | fix(vote): VoteChoices.remove_choice 以索引误用 list.remove 导致必抛 ValueError |
+| ce66363 | ba7a98b（类型层余项）/ d6d03b1（行为修复） | refactor(types): B3 声明补全——类属性、实例变量、参数类型与无类型依赖包装 |
+| a545ba7 | 5f51da6 | docs(spec): B3 台账（前后测量、缺陷处置与账本核对） |
+| ea5592f | 43b6ae4 | build(types): B3 成对退役 5 条声明类规则条目 |
+| 275fc23 | 4a4cf2d | build(deps): 声明 typing-extensions>=4.6.0 为直接依赖 |
+| b0cab95 | df15907 | refactor(types): B5 设计约定处置——_video_appeal 伪枚举成员方法首参保留 |
+| 8cf53d4 | 778aa2c | refactor(types): B5 设计约定处置——适配器异常多继承逐处忽略 |
+| 0b32711 | ebe89e6 | docs(spec): 起草 T069 宪章修订文案与版本定级建议 |
+| c9db3d7 | ff13e4a | refactor(types): B4 未知类型收尾——四条规则两检查单元清零 |
+| f29c462 | ff9e84f | refactor(types): T045 存量 cast 收窄点复核——待复核条目清零 |
+| 8740208 | 5cddfa1 | build(types): B4 成对退役 4 条未知类型规则条目 |
+| 9b023c8 | a9aa983 | docs(spec): 勾选 B4 任务清单（T040-T046） |
+| 62507d3 | bc2aaeb | refactor(types): B5 覆写与设计约定——七条规则两检查单元清零 |
+| cea29c9 | ffe3564 | docs: B5 docstring 与公开别名变更后重新生成 API 文档 |
+| ce02b2b | 61e4642 | fix(scripts): doc_gen 支持非静态 Decorator 节点的文档生成 |
+| 40f4917 | 199ec67 | docs: B5 @override 补标与 Picture.to_biliapifile 后重新生成 API 文档 |
+| 45cf520 | 67b2018 | fix(types): _api 多行导入忽略注记绑定至符号引用行并同步台账 |
+| d6d7ca9 | 1f50af7 | fix(types): _api 私有签名导入补 reportPrivateUsage 抑制并纠正台账规则错位 |
+| 950045c | 92537f2 | build(types): B5 成对退役 7 条覆写与设计约定条目 |
+| 7d4b5bf | c0d6835 | docs(spec): B5 台账与验收记账，勾选任务清单（T047-T054） |
+| 217108a | 8debe59 | docs(spec): B5 处置账本登记 R10 查证结论（供 T055 使用） |
+| f56f8dc | a250a1b | refactor: 删除 interactive_video 未使用的重复 var2dict 定义 |
+| 4c67be2 | c80dc75 | refactor: 删除 User 未使用的私有缓存方法 __get_self_info |
+| b51d357 | 6c61092 | refactor: 删除 _anti_spider 未使用的 gen_b_lsid 嵌套函数 |
+| dc602a4 | fae4a23 | docs(spec): T055 台账补记——_enc 工具盲区忽略入账与删除后行号同步 |
+| 6d35581 | ecfdce4 | fix: 用户关注 Tag 分页参数与 parse_episode 凭据透传恢复生效 |
+| 718b34d | 781912b | refactor(types): B6 T056 未使用参数处置——缺陷修复入账与回调占位逐处忽略 |
+| fe8b828 | f8f0d00 | refactor(types): B6 T057 协议性返回值显式丢弃——基础包 116 处 |
+| 7dec99a | dfa3b97 | refactor(types): B6 T057 协议性返回值显式丢弃——适配器 19 处 |
+| 565fabe | e9a4cba | docs(spec): T057 处置记录——135 处协议性返回值定性为有意丢弃 |
+| 4b73d10 | 59713fa | fix: 番剧索引 SCORE+ASC 组合校验失效（枚举与字面值比较恒假） |
+| 73dcea0 | a38f90a | refactor(types): B6 T058 防御性 None 判定的签名如实化——6 处注解校正 |
+| 6780363 | 4eebf4b | docs: B6 签名如实化（page / page_index / credential 可空性）后重新生成 API 文档 |
+| 89fd77b | 016d983 | refactor(types): B6 T058 恒真判定处置与不可达守卫保留 |
+| d06c29b | faca110 | docs(spec): T058 台账与处置记录——比较 / isinstance / 不可达三分定性 |
+| d25deb1 | 4c676e3 | build(types): B6 成对退役 6 条可疑信号规则条目 |
+| f722d8a | 2f09fd1 | docs(spec): B6 验收记账与任务清单勾选（T055-T059） |
+| （拆出） | 41e6b8f | fix(video): has_liked_danmakus 的 ids 为整数列表时拼接必抛 TypeError |
+| bba1fd4 | 8a5cedf（类型层余项）/ 41e6b8f（行为修复） | fix(types): B7 裸忽略注记下的隐藏诊断真修——geetest 类属性声明、ids 序列化等 12 处 |
+| 1b83ba6 | ed1e47f | refactor(types): B7 收编——裸忽略注记转规则级注记并关闭行级忽略总开关 |
+| 41bfac3 | 92470b4 | build(types): B7 成对退役最后 2 条忽略注记规则条目（条目 5 -> 3） |
+| 77ce075 | a167678 | docs(spec): B7 验收记账与任务清单勾选（T060-T066） |
+| 5a2ebf7 | 6d686bc | docs: B8 终态治理——保留条目注释、AGENTS.md、变更记录与终态核对表 |
+| 95f54ca | e741c05 | docs(spec): 追加 Phase 9 收敛任务（T074–T083） |
+| c828de1 | 2adfe2c | 早先变基遗留的失效引用，按 patch-id 对应现役提交 |
