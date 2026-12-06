@@ -198,9 +198,9 @@ exclude = ["**/tests/**", "**/docs/**", "**/scripts/**", "bilibili_api/utils/dan
 # include 未来扩展时范围失守）。
 # danmaku2ass.py 为上游 vendored 脚本（m13253/danmaku2ass，文件头声明
 # "update to the latest version"），迁移前即持文件级裸 `# type: ignore`
-# ——其"受检"自始为零诊断的等效不检查；B7 关闭行级忽略总开关后按有效
-# 范围等价原则显式排除（运行时行为由 tests/test_offline_danmaku2ass.py
-# 回归快照保护），详见 specs/014-.../verification.md B7 节。
+# ——其"受检"自始为零诊断的等效不检查；B7 关闭行级忽略总开关后显式排除，
+# 经规格 Clarifications（2026-12-06）裁定为 vendored 第三方文件的范围边界而
+# 非豁免机制（运行时行为由 tests/test_offline_danmaku2ass.py 回归快照保护）。
 enableTypeIgnoreComments = false
 # B7 收编后关闭行级忽略总开关（FR-011 / research.md R8）：全部存量裸
 # `# type: ignore` 已逐处转换为规则级注记并入账，裸注记形态完全失效。

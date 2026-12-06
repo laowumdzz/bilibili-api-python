@@ -17,7 +17,8 @@ SC-001 / SC-002 / SC-003 的可执行化表述。实体与状态机见
 # 升级版本 = 显式变更，须用 scripts/type_gate_audit.py 重跑实测并复核保留条目。
 typeCheckingMode = "recommended"
 include = ["bilibili_api"]
-exclude = ["**/tests/**", "**/docs/**", "**/scripts/**"]
+# vendored 第三方脚本的明示范围边界（规格 Clarifications 2026-12-06，见配置不变式 3）
+exclude = ["**/tests/**", "**/docs/**", "**/scripts/**", "bilibili_api/utils/danmaku2ass.py"]
 enableTypeIgnoreComments = false
 # 行级忽略注记已全部收编为 `# pyright: ignore[规则]`；关闭本开关后裸 `# type: ignore`
 # 不再产生任何抑制效果。
@@ -38,7 +39,10 @@ reportImportCycles = "hint"  # <终态实测>：循环导入为有意架构，�
    `reportImportCycles`。每条行尾注释 MUST 载明终态实测计数与保留理由。
 2. 两处配置的规则行**逐条一致**（同进同退）。
 3. `typeCheckingMode`、`include`、`exclude`、`extraPaths` 与特性 013 交付
-   终态一致；MUST NOT 以排除文件 / 目录的方式缩小受检范围。
+   终态一致，唯一例外是 vendored 第三方文件 `bilibili_api/utils/danmaku2ass.py`
+   （规格 Clarifications 2026-12-06：在根配置 `exclude` 中显式声明并附理由注释，
+   适配器配置不变）；MUST NOT 以排除文件 / 目录的方式缩小受检范围，vendored
+   第三方文件经 Clarifications 裁决者除外。
 4. 源码中 MUST NOT 出现文件级严格度注释（如 `# pyright: basic` 或
    `# pyright: reportXxx=false`）或目录级 `executionEnvironments` 规则关闭。
 5. MUST NOT 存在 basedpyright 基线文件（`--writebaseline` 产物）或任何计数
