@@ -889,7 +889,8 @@ class LiveDanmaku(AsyncEvent):
                     break
             if timeout_at is None and now >= next_send_at:
                 self.logger.debug("发送 WebSocket 心跳包")
-                # 心跳任务仅在连接建立（__ws 已创建）后启动，跨方法时序类型层不可见
+                # reportArgumentType：ws_send 形参存根为 int 连接编号，__ws 声明为 int | None（建连前为 None）；
+                # 心跳任务仅在连接建立（__ws 已创建）后启动，None 形态运行时不可达，跨方法时序类型层不可见
                 await self.__client.ws_send(self.__ws, HEARTBEAT)  # pyright: ignore[reportArgumentType]
                 sent_at = loop.time()
                 timeout_at = sent_at + 30.0
@@ -909,7 +910,8 @@ class LiveDanmaku(AsyncEvent):
         """
         data = self.__pack(data, protocol_version, datapack_type)
         self.logger.debug(f"发送原始数据：{data}")
-        # __send 仅在 ws_create 之后被调用，__ws 必已创建，跨方法时序类型层不可见
+        # reportArgumentType：ws_send 形参存根为 int 连接编号，__ws 声明为 int | None（建连前为 None）；
+        # __send 仅在 ws_create 之后被调用，__ws 必已创建，None 形态运行时不可达，跨方法时序类型层不可见
         await self.__client.ws_send(self.__ws, data)  # pyright: ignore[reportArgumentType]
 
     @staticmethod

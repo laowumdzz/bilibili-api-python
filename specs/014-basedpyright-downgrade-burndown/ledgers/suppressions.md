@@ -6,51 +6,56 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 核对口径（B0 建立）：源码中 `# pyright: ignore` 出现 16 处、`cast(` 调用 91 处
 （检索命中 92 处，剔除 `GoldRankBroadcast(` 的非调用命中 1 处）。
 
+核对口径（2026-12-06，T078 扩展）：终态实测 suppress 232 处 / cast 109 处
+（`cast(` 以 tokenize 识别调用位置计数，检索式计数含非调用命中不可用）；核对
+不止于位置集合与条数——逐位置比对注记规则名与账本 `rules` 列一致（一行多
+规则按集合比对）。2026-12-06 按此口径复跑核对通过（更正过程见文末更正节）。
+
 ## 规则级忽略注记（kind = suppress）
 
 | kind | location | rules / 目标类型 | category | basis | origin |
 |---|---|---|---|---|---|
-| suppress | bilibili_api/bangumi.py:1070 | reportAttributeAccessIssue | design | Episode.set_aid 与父类属性赋值形态不一致：私有双实现经属性别名暴露，签名无法无损对齐 | legacy |
+| suppress | bilibili_api/bangumi.py:1070 | reportUninitializedInstanceVariable | design | 动态属性填充（__dict__.update / 外部构造），有意设计 | added |
 
 
 
 
 
 
-| suppress | bilibili_api/bangumi.py:1398 | reportIncompatibleMethodOverride | design | 同上：get_aid 父类同步、子类异步 | legacy |
+| suppress | bilibili_api/bangumi.py:1398 | reportIncompatibleMethodOverride | design | Episode 与 Video 的同步 / 异步签名无法无损对齐：get_bvid 父类同步、子类异步 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1412 | reportIncompatibleMethodOverride | design | 同上：get_danmakus 参数与返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1412 | reportIncompatibleMethodOverride | design | 同上：get_aid 父类同步、子类异步 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1605 | reportIncompatibleMethodOverride | design | 同上：get_history_danmaku_index 返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1605 | reportIncompatibleMethodOverride | design | 同上：get_danmakus 参数与返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1628 | reportIncompatibleMethodOverride | design | 同上：send_danmaku 返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1628 | reportIncompatibleMethodOverride | design | 同上：get_history_danmaku_index 返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1642 | reportIncompatibleMethodOverride | design | 同上：recall_danmaku 返回形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1642 | reportIncompatibleMethodOverride | design | 同上：send_danmaku 返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/bangumi.py:1656 | reportIncompatibleMethodOverride | design | 同上：get_ai_conclusion 参数形态差异 | legacy |
+| suppress | bilibili_api/bangumi.py:1656 | reportIncompatibleMethodOverride | design | 同上：recall_danmaku 返回形态差异 | legacy |
 
 
-| suppress | bilibili_api/login_v2.py:21 | reportArgumentType | design | PIL Image.save 对路径类型存根比运行时更严格（路径含中文时的既有运行形态） | legacy |
+| suppress | bilibili_api/login_v2.py:21 | reportMissingTypeStubs | third-party | qrcode_terminal 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点就地最小包装 | added |
 
 
-| suppress | bilibili_api/_live_danmaku.py:612 | reportAttributeAccessIssue | design | Credential.dedeuserid 为可选属性，断线清理时对未登录凭据置 0 属既有容错形态 | legacy |
+| suppress | bilibili_api/_live_danmaku.py:612 | reportUninitializedInstanceVariable | design | 动态属性填充（__dict__.update / 外部构造），有意设计 | added |
 
 
-| suppress | bilibili_api/_live_danmaku.py:794 | reportAttributeAccessIssue | design | 同上（重连路径的 dedeuserid 置 0） | legacy |
+| suppress | bilibili_api/_live_danmaku.py:794 | reportAttributeAccessIssue | design | Credential.dedeuserid 注解为 str \| None，匿名哨兵 0 为既有的跨类型哨兵用法（未提供登录凭据时的匿名连接） | legacy |
 
 
-| suppress | bilibili_api/_live_danmaku.py:814 | reportArgumentType | design | ws_send 的 data 形参存根为 bytes，心跳常量与文本消息的既有传参形态一致 | legacy |
+| suppress | bilibili_api/_live_danmaku.py:814 | reportAttributeAccessIssue | design | 同上（获取用户信息失败回退的匿名哨兵 0） | legacy |
 
 
-| suppress | bilibili_api/_live_danmaku.py:893 | reportArgumentType | design | 同上（弹幕发送路径） | legacy |
+| suppress | bilibili_api/_live_danmaku.py:894 | reportArgumentType | design | ws_send 形参存根为 int 连接编号，__ws 声明为 int \| None；心跳任务仅在连接建立后启动，None 形态运行时不可达（就地理由见源码注释） | legacy |
 
 
-| suppress | bilibili_api/tools/ivitools/player.py:294 | reportAttributeAccessIssue | design | 类外写入 InteractiveVariable 名称重整私有值槽，工具存根不可见（mimosa-ignore） | legacy |
+| suppress | bilibili_api/tools/ivitools/player.py:294 | reportUninitializedInstanceVariable | design | Qt GUI 生命周期：播放进度由进度回调延迟赋值，类层声明仅为类型提示 | added |
 
 
 | suppress | bilibili_api/tools/ivitools/__main__.py:35 | reportUnusedImport | design | PyQt6 可用性探测导入（仅 try/except 判存在，不引用）；真修为 importlib 探测会改变运行时形态，属有意设计 | added |
@@ -335,13 +340,13 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/utils/_third_party_wrappers.py:10 | reportMissingTypeStubs | third-party | brotli 无 py.typed 且 PyPI 无存根包（research.md R5）；共享最小包装模块统一承接 | added |
 
 
-| suppress | bilibili_api/login_v2.py:493 | reportMissingTypeStubs | third-party | qrcode_terminal 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点就地最小包装 | added |
+| suppress | bilibili_api/login_v2.py:493 | reportArgumentType | design | PIL Image.save 对路径类型存根比运行时更严格（路径含中文时的既有运行形态） | legacy |
 
 
 | suppress | bilibili_api/session.py:18 | reportMissingTypeStubs | third-party | apscheduler 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点 AsyncIOScheduler 直接注解 | added |
 
 
-| suppress | bilibili_api/_live_danmaku.py:913 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/_live_danmaku.py:915 | reportArgumentType | design | 同上（文本消息路径 __send，仅在 ws_create 之后被调用，None 形态运行时不可达；就地理由见源码注释） | legacy |
 
 
 | suppress | bilibili_api/_video_monitor.py:148 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -362,7 +367,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/audio_uploader.py:728 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/bangumi.py:1766 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
+| suppress | bilibili_api/bangumi.py:1766 | reportIncompatibleMethodOverride | design | 同上：get_ai_conclusion 参数形态差异 | added |
 
 
 | suppress | bilibili_api/interactive_video.py:1169 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
@@ -509,7 +514,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/video_uploader.py:633 | reportUninitializedInstanceVariable | design | 延迟初始化（有意设计） | added |
 
 
-| suppress | bilibili_api/tools/ivitools/player.py:595 | reportUninitializedInstanceVariable | design | Qt GUI 生命周期：播放进度由进度回调延迟赋值，类层声明仅为类型提示 | added |
+| suppress | bilibili_api/tools/ivitools/player.py:595 | reportAttributeAccessIssue | design | 类外写入 InteractiveVariable 名称重整私有值槽，工具存根不可见（mimosa-ignore） | legacy |
 
 
 | cast | bilibili_api/game.py:229 | object | narrow | 不重叠联合（request() 诚实联合类型）的 object 中转收窄，contracts/annotation-conventions.md 第 3 节写法（B1 随 reportInvalidCast 清零加入） | added |
@@ -562,9 +567,9 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | suppress | bilibili_api/_video_appeal.py:141 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:41 | reportUnsafeMultipleInheritance | design | nonebot 适配器异常层次的多继承为既有设计（与 nonebot 内置适配器一致），补 ABC 改变 MRO 属破坏性变更 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:41 | reportMissingSuperCall | design | 自定义异常不调 Exception.__init__ 以保持 args 与 str(e) 的既有可观测行为（补调属行为变更） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:58 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:58 | reportUnsafeMultipleInheritance | design | nonebot 适配器异常层次的多继承为既有设计（与 nonebot 内置适配器一致），补 ABC 改变 MRO 属破坏性变更 | added |
 
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:62 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |
 
@@ -598,11 +603,11 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:68 | reportMissingSuperCall | design | 自定义异常不调 Exception.__init__ 以保持 args 与 str(e) 的既有可观测行为（补调属行为变更） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:82 | reportMissingSuperCall | design | 同上：不调基类 __init__ 保持异常可观测行为 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:82 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计（锚定 :58） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:68 | reportMissingSuperCall | design | 开放平台形态未支持：__init__ 总是抛出 ArgsException，基类初始化为不可达路径 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:68 | reportImplicitAbstractClass | design | 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类，补 ABC 改变 MRO 属破坏性变更 | added |
 
-| suppress | bilibili_api/utils/geetest.py:133 | reportMissingSuperCall | design | 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行 | added |
+| suppress | bilibili_api/utils/geetest.py:133 | reportUninitializedInstanceVariable | design | 动态属性填充（__dict__.update / 外部构造），有意设计 | added |
 
 | suppress | bilibili_api/utils/parse_link.py:79 | reportPrivateLocalImportUsage | design | 惰性导入架构：parse_link 被包 __init__ 急切导入，运行时经 ..user 转导入为既有加载时序设计（TYPE_CHECKING 块已真修为定义模块） | added |
 
@@ -649,7 +654,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/utils/_api.py:505 | reportUnusedParameter | design | 历史公开签名保留（移除即破坏兼容）；当前实现无简述展示形态，如需展示由调用方自行处理 | added |
 | suppress | bilibili_api/utils/parse_link.py:736 | reportUnusedParameter | design | 公开解析器的历史占位（无调用方；nianshizhiwang 链接已由 parse_bnj 识别），保留导出兼容 | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:340 | reportImplicitAbstractClass | design | 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类，补 ABC 改变 MRO 属破坏性变更 | added |
+| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:340 | reportMissingSuperCall | design | 开放平台形态未支持：__init__ 总是抛出 ArgsException，基类初始化为不可达路径 | added |
 
 | suppress | bilibili_api/article.py:134 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
 | suppress | bilibili_api/interactive_video.py:704 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
@@ -757,4 +762,46 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/video_uploader.py:966 | reportReturnType | design | 上传链联合返回的既有形态（start 联合返回） | converted |
 | suppress | bilibili_api/video_uploader.py:1464 | reportReturnType | design | 上传链联合返回的既有形态（start 联合返回） | converted |
 | suppress | bilibili_api/article.py:678 | reportInconsistentOverload, reportNoOverloadImplementation | design | Any 载荷直传的既有运行形态（json 重载声明；reportExplicitAny 为保留 hint 规则，无需抑制） | converted |
+
+## 更正行（2026-12-06，T078）
+
+收敛核验（Phase 9）发现 14 行账目位置正确但属性错挂（账本 `rules` ≠ 源码该行
+实际注记），其中 L13 / L605 所载规则在对应文件中已不存在（过期行，原文视为
+删除并在本节留档）。上文表格行已按源码实况就地更正规则 / 依据 / 类别 /
+origin，历史原文留档于本节；另 9 行"同上"依据链因锚点行更正而重新锚定（定
+性不变）。就地更正的两处过期行原文如下：
+
+- L13 原文：`| suppress | bilibili_api/bangumi.py:1070 | reportAttributeAccessIssue | design | Episode.set_aid 与父类属性赋值形态不一致：私有双实现经属性别名暴露，签名无法无损对齐 | legacy |`（bangumi.py 已无 `reportAttributeAccessIssue` 注记；实际注记为 B3 声明补全的 `reportUninitializedInstanceVariable`）
+- L605 原文：`| suppress | bilibili_api/utils/geetest.py:133 | reportMissingSuperCall | design | 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行 | added |`（geetest.py 已无 `reportMissingSuperCall` 注记，T050 已真修补调；实际注记为 B3 声明补全的 `reportUninitializedInstanceVariable`）
+
+其余 12 行为属性错挂（位置与注记均实际存在）：
+
+| 原行 | location | 原规则（错挂） | 更正后 | 说明 |
+|---|---|---|---|---|
+| L38 | bilibili_api/login_v2.py:21 | reportArgumentType | reportMissingTypeStubs | 与 L338 整行对调（两行规则与依据互换、位置未变） |
+| L338 | bilibili_api/login_v2.py:493 | reportMissingTypeStubs | reportArgumentType | 与 L38 对调的另一半：PIL Image.save 存根严格（design / legacy） |
+| L41 | bilibili_api/_live_danmaku.py:612 | reportAttributeAccessIssue | reportUninitializedInstanceVariable | B3 声明补全的动态属性填充忽略（added）；dedeuserid 依据移至 L44 / L47 |
+| L47 | bilibili_api/_live_danmaku.py:814 | reportArgumentType | reportAttributeAccessIssue | dedeuserid 匿名哨兵 0（获取用户信息失败回退）；原"ws_send 的 data 形参存根为 bytes"与源码不符（ws_send 首参存根为 int 连接编号） |
+| L53 | bilibili_api/tools/ivitools/player.py:294 | reportAttributeAccessIssue | reportUninitializedInstanceVariable | 与 L512 对调（两行规则与依据互换、位置未变） |
+| L512 | bilibili_api/tools/ivitools/player.py:595 | reportUninitializedInstanceVariable | reportAttributeAccessIssue | 与 L53 对调的另一半：类外写入名称重整私有值槽（legacy） |
+| L344 | bilibili_api/_live_danmaku.py:913 → 915 | reportUninitializedInstanceVariable | reportArgumentType | ws_send 文本消息路径；"延迟初始化"为错挂内容，origin added → legacy |
+| L365 | bilibili_api/bangumi.py:1766 | reportUninitializedInstanceVariable | reportIncompatibleMethodOverride | get_ai_conclusion 覆写形态差异（B2 签名补全后显形）；"延迟初始化"为错挂内容 |
+| L565 | exception.py:41 | reportUnsafeMultipleInheritance | reportMissingSuperCall | 41 行为不调 Exception.__init__ 的 `__init__`；多继承链锚点移至 L567（:58） |
+| L601 | exception.py:82 | reportMissingSuperCall | reportUnsafeMultipleInheritance | 82 行为 NetworkError 多继承声明；"不调基类 __init__"依据属 41 行 |
+| L603 | bot.py:68 | reportMissingSuperCall | reportImplicitAbstractClass | 68 行为 `Bot` 类声明（未实现抽象方法）；"开放平台 __init__ 总是抛出"依据属 340 行（L652） |
+| L652 | bot.py:340 | reportImplicitAbstractClass | reportMissingSuperCall | 340 行为 `OpenBot.__init__`（总是抛出）；"补 ABC 改变 MRO"依据属 68 行（L603） |
+
+重新锚定的依据链（定性不变，仅 basis 指向修正）：L20（1398 `get_bvid`，承接
+bangumi 覆写链新锚，原链锚 L13 过期且方法名整体错位一位）、L23（1412
+`get_aid`）、L26（1605 `get_danmakus`）、L29（1628
+`get_history_danmaku_index`）、L32（1642 `send_danmaku`）、L35（1656
+`recall_danmaku`）、L44（794 dedeuserid 匿名哨兵锚）、L50（894 ws_send 依据
+锚，随源码注释行插入由 893 下移 1 行）、L567（58 适配器多继承链锚）。
+
+另：`_live_danmaku.py:894`（原 893）与 `:915`（原 913）两处 `reportArgumentType`
+注记的就地理由已补入源码注释（原相邻注释仅解释 `__ws` 初始化时序，与被抑制
+规则无关），注记行随之各下移，账本 location 同步为 894 / 915。
+
+更正后复跑核对（tokenize 识别注记与 `cast(` 调用、逐位置比对规则名）：
+suppress 232 处 / cast 109 处与源码一一对应，规则名不一致 0 处，位置差集 0。
 
