@@ -57,7 +57,7 @@ class AioHTTPClient(BiliAPIClient):
         self.__session: aiohttp.ClientSession | None = session
         if session:
             self.__use_args = False
-        self.__wss: dict[int, aiohttp.ClientWebSocketResponse] = {}
+        self.__wss: dict[int, aiohttp.ClientWebSocketResponse[bool]] = {}
         self.__ws_cnt: int = 0
         self.__downloads: dict[int, aiohttp.ClientResponse] = {}
         self.__download_cnt: int = 0

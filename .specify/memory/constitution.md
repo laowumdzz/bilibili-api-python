@@ -57,12 +57,19 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 - 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
   basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
   版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
-  `recommended` 档（默认全量启用），`enableTypeIgnoreComments = true`
-  承接存量裸 `# type: ignore` 的行级抑制语义。
+  `recommended` 档（默认全量启用）；行级忽略注记已于 2026-12 特性 014
+  （specs/014-basedpyright-downgrade-burndown）全部收编为规则级
+  `# pyright: ignore[规则, …]` 并附理由，`enableTypeIgnoreComments` 已
+  置 `false`，裸 `# type: ignore` 形态失效。
 - 类型零容忍由「recommended 档全量启用 + 规则降档表封闭枚举」承接：
-  降档表（较轻规则降 hint 与逐条放宽条目）只减不增——移除条目（重新
-  启用规则）为收紧可随时进行；新增或放宽条目 MUST 在 PR 中附实测计数
-  与理由并复核零容忍基线，MUST NOT 无留痕放宽。
+  降档表经 2026-12 特性 014 清零后仅余 3 条明示例外（`reportAny` /
+  `reportExplicitAny` / `reportImportCycles`），只减不增——移除条目
+  （重新启用规则）为收紧可随时进行；新增或放宽条目 MUST 在 PR 中附
+  实测计数与理由并复核零容忍基线，MUST NOT 无留痕放宽。受检范围以
+  两处配置的 include / exclude 声明界定；vendored 第三方脚本（文件
+  头声明上游来源者）可经规格 Clarifications 裁决后显式排除，不计入
+  豁免机制，其运行时行为由离线回归快照保护。当前仅
+  `bilibili_api/utils/danmaku2ass.py` 一处。
 - 类型豁免机制已于 2026-09 特性 005 整体退役，其旧载体（旧检查器的
   豁免表配置节与存量计数棘轮脚本）随特性 013 移除后 MUST NOT 以任何
   形式回置；任何新增类型错误 MUST 就地修复（注解 / cast / 局部收窄 /
@@ -86,7 +93,8 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 
 Rationale：文档与类型由工具链从源码单一事实源生成，任何手工漂移都会
 被门禁阻断；规则的放宽必须逐条留痕、只减不增，零容忍语义不因更换
-检查器而降低；打包边界经门禁自动校验，防止适配器代码与依赖回流基础包。
+检查器而降低；vendored 脚本以明示范围边界加离线回归快照承接，不构成
+豁免；打包边界经门禁自动校验，防止适配器代码与依赖回流基础包。
 
 ### IV. 分层测试（Test Layering）
 
@@ -227,4 +235,4 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
   分层测试与凭据安全三条不可协商红线）；复杂度引入 MUST 在 PR 描述中
   给出理由。
 
-**Version**: 1.5.0 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-05
+**Version**: 1.5.1 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-06
