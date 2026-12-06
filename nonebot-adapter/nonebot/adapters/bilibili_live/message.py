@@ -3,7 +3,6 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 import re
-from typing import TypedDict
 
 from nonebot.adapters import (
     Message as BaseMessage,
@@ -11,7 +10,11 @@ from nonebot.adapters import (
 from nonebot.adapters import (
     MessageSegment as BaseMessageSegment,
 )
-from typing_extensions import override
+
+# pydantic 2.14 在 Python < 3.12 下拒绝 typing.TypedDict：构建模型 schema 时即抛
+# PydanticUserError；typing_extensions.TypedDict 在全部支持版本语义等价
+# （typing-extensions 为 pydantic 的必选依赖，安装集合不变）。
+from typing_extensions import TypedDict, override
 
 
 class MessageSegment(BaseMessageSegment["Message"]):
