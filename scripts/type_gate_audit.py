@@ -358,8 +358,14 @@ def print_report(
     for rule in TARGET_RULES:
         print(_format_counts(rule, results, unmasked_results))
         target_total += sum(results[unit].counts.get(rule, 0) for unit in UNIT_ROOTS)
-    print("—— 已退役规则（恒为 0；当前无）——")
-    retired = [rule for rule in ALL_RULES if rule not in TARGET_RULES and rule not in RETAINED_RULES]
+    # 已退役规则：规则仍在 TARGET_RULES 全集中、但已不再出现在任一检查单元的
+    # 配置节（条目移除即退役，恢复默认严重度）。其计数已由上方目标块按默认
+    # 严重度输出，此处仅作归档展示，避免误读为"恒为 0 的存量条目"。
+    present_rules: set[str] = set()
+    for unit_root in UNIT_ROOTS.values():
+        present_rules.update(parse_rule_entries(unit_root / "pyproject.toml"))
+    retired = [rule for rule in TARGET_RULES if rule not in present_rules]
+    print("—— 已退役规则（已从两处配置移除，恢复默认严重度；计数见上方目标块，此处归档展示）——")
     if not retired:
         print("（尚未有规则退役）")
     else:
