@@ -10,6 +10,10 @@ from .user_dagw import UserInfo
 
 # betterproto 生成的字段描述符提升为模块级常量：dataclass 默认值中的函数调用
 # 被 RUF009 拒绝，而项目门禁不允许为生成代码新增豁免；语义与生成结果一致。
+# 自引用列表的元素类上移至父消息之前并以直接类型引用：betterproto 1.2.5 在
+# Python 3.10 下不解析 GenericAlias 内嵌的字符串前向引用（get_type_hints 保留
+# str，cls_by_field 取到 str 后消息解析抛 TypeError）；类顺序调整不改变生成
+# 语义。以上两项均为生成后处理，重新生成后须重放。
 _field_1 = betterproto.string_field(1)
 _field_2 = betterproto.message_field(2)
 _field_3 = betterproto.int64_field(1)
@@ -21,18 +25,6 @@ _field_8 = betterproto.int64_field(6)
 _field_9 = betterproto.bool_field(7)
 _field_10 = betterproto.message_field(8)
 _field_11 = betterproto.message_field(3)
-
-
-@dataclass
-class GoldRankBroadcast(betterproto.Message):
-    """ """
-
-    #
-    rank_type: str = _field_1
-    #
-    list: builtins.list["GoldRankBroadcastGoldRankBroadcastItem"] = _field_2
-    #
-    online_list: builtins.list["GoldRankBroadcastGoldRankBroadcastItem"] = _field_11
 
 
 @dataclass
@@ -55,3 +47,15 @@ class GoldRankBroadcastGoldRankBroadcastItem(betterproto.Message):
     is_mystery: bool = _field_9
     #
     uinfo: "UserInfo" = _field_10
+
+
+@dataclass
+class GoldRankBroadcast(betterproto.Message):
+    """ """
+
+    #
+    rank_type: str = _field_1
+    #
+    list: builtins.list[GoldRankBroadcastGoldRankBroadcastItem] = _field_2
+    #
+    online_list: builtins.list[GoldRankBroadcastGoldRankBroadcastItem] = _field_11
