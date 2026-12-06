@@ -697,3 +697,36 @@
 | 5a2ebf7 | 6d686bc | docs: B8 终态治理——保留条目注释、AGENTS.md、变更记录与终态核对表 |
 | 95f54ca | e741c05 | docs(spec): 追加 Phase 9 收敛任务（T074–T083） |
 | c828de1 | 2adfe2c | 早先变基遗留的失效引用，按 patch-id 对应现役提交 |
+
+### T078 抑制账本错挂更正与核对口径扩展
+
+- 收敛核验发现 14 行账目位置正确但属性错挂（账本 `rules` ≠ 源码该行实际注记），其中 2 行（L13 `bangumi.py:1070`、L605 `geetest.py:133`）所载规则在对应文件中已不存在（过期行）。已逐行按源码实况更正规则 / 依据 / 类别 / origin（提交 52c85ec），过期行原文删除并留档于 `ledgers/suppressions.md` 文末「更正行」节；另 9 行"同上"依据链因锚点行更正而重新锚定（bangumi 覆写链 L20–L35 原以过期行 L13 为锚且方法名整体错位一位、L44 dedeuserid 哨兵锚、L50 ws_send 依据锚、L567 适配器多继承锚），定性不变。
+- `_live_danmaku.py` 的 893 / 913 两处 `reportArgumentType` 注记补对应就地理由（原相邻注释仅解释 `__ws` 初始化时序）：原因确认为 `ws_send` 首参存根为 `int` 连接编号而 `__ws: int | None`（建连前为 None），调用点时序保证已建连；注记行随注释插入下移至 894 / 915，账本 location 同步。
+- 核对口径扩展（T078 要求）：不止于位置集合与条数——逐位置比对注记规则名与账本 `rules` 列（tokenize 识别注记与 `cast(` 调用位置；检索式 `cast(` 计数含非调用命中不可用；核对脚本为仓库外临时工具，不入库）。2026-12-06 复跑核对：**suppress 232 处 / cast 109 处与源码一一对应，规则名不一致 0 处、位置差集 0**。账本头部登记新口径。
+- 计数更正（T081 第 (4) 项）：B7 节"源码 225 处 = suppress 行数 225"、T071 核对表与 CHANGELOG 所载 225 均为旧值——按提交快照实测，B7 收编（ed1e47f）后账本 237 行、二阶清理（92470b4）删除 5 处失效注记后为 **232** 行，此后无净变化；225 与任一提交快照均不符，系记账时的过期实测。现行实测 232 处 / cast 109 处（逐位置核对通过），CHANGELOG 已按此更正（历史节按"只追加不改写"保留原文）。
+
+### T079 忽略注记规则探针重新校准
+
+- 收敛核验推翻 B7 节「守卫说明」的前提：`enableTypeIgnoreComments = false` 后失效的只是 `# type: ignore` 这一种写法，两条忽略注记规则本身仍会报出（实测，base / adapter 两单元一致：`y = undefined_name  # pyright: ignore` → reportIgnoreCommentWithoutRule；`w: int = 1  # pyright: ignore[reportUndefinedVariable]` → reportUnnecessaryTypeIgnoreComment）。`tests/test_offline_type_gate.py` 两段探针已改为上述仍会报出的写法（`# VIOLATION` 标记随行），`STRUCTURALLY_DEAD_RULES` 常量与跳过分支删除，"按设计不再报出 / 检测对象失效"的注释一并更正（提交 7713177）。
+- 验收：`uv run pytest tests/test_offline_type_gate.py` **7 passed**——34 条已退役规则（含两条忽略注记规则）的探针在 base / adapter 两单元全部报出。B7 节"守卫探针 32 条报出（另 2 条结构性死规则豁免）"、"守卫说明"段与 T073 场景 6 第 4 步的历史表述按本节更正理解：当时探针确未报出，但原因为片段写法失效而非规则结构性恒 0；现探针全量报出，FR-010 的拦截验证对全部 34 条规则成立。
+
+### T080 get_self_coins 签名回退
+
+- 提交 a38f90a（B6 T058 签名如实化）把 `get_self_coins(credential: Credential)` 改为 `Credential | None = None`（必填 → 带默认值），超出"校正注解为 `| None`"的授权且未在签名快照差集逐条登记。按任务优先处置回退默认值（提交 c518e91）：现签名为 `get_self_coins(credential: Credential | None)`——必填形态恢复、可空性注解如实化与 None 分支处理保留。对外默认值表与 dev 基线一致：T014 已登记的 `Danmaku.__init__.send_time` / `new_sessions.begin_ts` 两处之外，公开默认值净变化 **0**。验收见下「Phase 9 收敛复验」。
+
+### T082 适配器保留条目行尾注释补全
+
+- `nonebot-adapter/pyproject.toml` 的 `reportAny` / `reportExplicitAny` / `reportImportCycles` 三行补行尾注释（提交 2be7251）：计数与理由与根配置逐条一致（7,932 = base 7,333 / adapter 599；964 = base 866 / adapter 98；15，均为 2026-12-06 终态实测），契约"两处配置每条行尾注释载明终态实测计数与保留理由"达成；配置守卫通过。
+
+### T083 审计脚本"已退役规则"输出修正
+
+- `print_report` 的 retired 列表原由 `ALL_RULES`（恒等于保留 + 目标全集）剔除得到，结构性恒空，34 条规则退役后的终态仍打印"（尚未有规则退役）"，与事实相反。改为按"规则在 `TARGET_RULES` 中且已不在任一检查单元配置节出现"推导（提交 70cffbf；计数已由上方目标块按默认严重度输出，该块仅作归档展示）。终态实测打印 34 条已退役规则、退出码 0；`uv run ruff check ./scripts/` 通过；脚本运行后 `git status --short` 无临时配置残留。
+
+### Phase 9 收敛复验（T078–T083 完成后，2026-12-06）
+
+- `uv run python scripts/type_gate_audit.py`：34 条目标规则两个检查单元均为 **0**；保留规则 reportAny **7,932**（base 7,333 / adapter 599）/ reportExplicitAny **964**（base 866 / adapter 98）/ reportImportCycles **15**；非目标 error 级诊断 **0**；退出码 0。
+- `uv run pytest tests/test_offline_type_gate.py`：**7 passed**（配置守卫 + 34 条已退役规则探针双单元全量报出 + 杂散防护 + 防呆）。
+- `uv run pytest -m "not integration"`：**547 passed, 290 deselected**（离线集合全绿，基线维持）。
+- `uv run python scripts/lint.py`：**全绿（退出码 0）**——ruff format / check、两检查单元 basedpyright 0 error / 0 warning / 0 notes、docs/modules 无漂移（非严格模式的 mypy 缓存提示为已知现象，见本节开头说明）、打包边界校验通过。
+- 账本逐位置核对（T078 扩展口径）：suppress 232 / cast 109，规则名不一致 0、位置差集 0。
+- T076（宪章 III 措辞修订）仍开放：维护者任务，直接提交在 `dev`，修订文案见「T069 宪章修订文案建议」节。
