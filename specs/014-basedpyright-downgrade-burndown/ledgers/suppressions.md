@@ -11,6 +11,20 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 不止于位置集合与条数——逐位置比对注记规则名与账本 `rules` 列一致（一行多
 规则按集合比对）。2026-12-06 按此口径复跑核对通过（更正过程见文末更正节）。
 
+核对口径（2026-12-06，T084 扩展）：在 T078 口径上再逐位置比对 cast 目标类型
+与就地依据。目标类型取源码该位置 `cast(第一实参)` 的表达式文本（同一行存在
+嵌套 cast 时任取一一匹配），账本可用完整表达式、根类型或"根类型 + 联合后缀"
+缩写（如 `dict`、`dict | None`）。依据取该语句的就地锚点（紧邻上方注释块、
+语句内注释、紧邻上一同类语句的共用注释块、所在函数 docstring），账本 `basis`
+与锚点须同指一个收窄点（归一化后互相包含，或相似度 ≥ 0.5）；未达阈值的 6 对
+经逐条人工裁决为同一收窄点的不同措辞，裁决清单见文末「更正行（2026-12-06，
+T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注记与 `cast(`
+调用位置、ast 解析 cast 第一实参），不入库。
+
+2026-12-06 按 T084 / T085 口径复跑结果：**suppress 232 处 / cast 109 处，位置
+集合差集 0、条数差集 0、suppress 规则名不一致 0、cast 目标类型不一致 0、依据
+错挂 0**（109 处中 103 处经自动比对通过、6 处经人工裁决同指一个收窄点）。
+
 ## 规则级忽略注记（kind = suppress）
 
 | kind | location | rules / 目标类型 | category | basis | origin |
@@ -153,7 +167,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/game.py:211 | list | narrow | opensearch 端点返回 JSON 数组，raw=True 契约收窄（唯一收窄点） | legacy |
 
 
-| cast | bilibili_api/game.py:213 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
+| cast | bilibili_api/game.py:213 | object | narrow | 不重叠联合（request() 诚实联合类型）的 object 中转收窄，contracts/annotation-conventions.md 第 3 节写法（B1 随 reportInvalidCast 清零加入） | added |
 
 
 | cast | bilibili_api/garb.py:139 | int | narrow | get_info() 保证 __lottery_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
@@ -183,10 +197,10 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/login_v2.py:452 | Credential | narrow | raise_for_statement 向类型层传导，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/login_v2.py:497 | dict | narrow | poll 的 data 字段恒为 JSON 对象（含 code / refresh_token 等），此处统一收窄为 dict | legacy |
+| cast | bilibili_api/login_v2.py:497 | Callable[[str], str] | narrow | qrcode_terminal 无类型信息（research.md R5），qr_terminal_str(s) 运行时契约即 str → str；第三方单点收窄（B4） | added |
 
 
-| cast | bilibili_api/login_v2.py:532 | dict | narrow | TV 轮询响应体恒为 JSON 对象（含 code 与 data.cookie_info），此处统一收窄为 dict | legacy |
+| cast | bilibili_api/login_v2.py:532 | dict | narrow | poll 的 data 字段恒为 JSON 对象（含 code / refresh_token 等），此处统一收窄为 dict | legacy |
 
 
 | cast | bilibili_api/search.py:274 | dict | narrow | raw=True 契约收窄：该模式返回完整 JSON 对象而非提取 data 字段（唯一收窄点） | legacy |
@@ -318,7 +332,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/watchroom.py:181 | int | narrow | __fetch_meta() 保证 __episode_id 已赋值；await 之后属性收窄失效，此处为唯一收窄点 | legacy |
 
 
-| cast | bilibili_api/_video_download.py:451 | list[VideoQuality] | narrow | detect_all 推断返回不含 None 的窄列表；list 不变，显式对齐本方法声明的宽类型 | legacy |
+| cast | bilibili_api/_video_download.py:451 | list[VideoStreamDownloadURL \| AudioStreamDownloadURL \| FLVStreamDownloadURL \| MP4StreamDownloadURL \| None] | narrow | detect_all 推断返回不含 None 的窄列表；list 不变，显式对齐本方法声明的宽类型 | legacy |
 
 
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:307 | Event | narrow | 派发到本适配器的事件恒为自有 Event 子类（adapter 内部构造），reply 逻辑仅在其上可用 | legacy |
@@ -517,9 +531,9 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/tools/ivitools/player.py:595 | reportAttributeAccessIssue | design | 类外写入 InteractiveVariable 名称重整私有值槽，工具存根不可见（mimosa-ignore） | legacy |
 
 
-| cast | bilibili_api/game.py:229 | object | narrow | 不重叠联合（request() 诚实联合类型）的 object 中转收窄，contracts/annotation-conventions.md 第 3 节写法（B1 随 reportInvalidCast 清零加入） | added |
+| cast | bilibili_api/game.py:229 | bytes | narrow | byte=True 契约收窄（同上） | legacy |
 
-| cast | bilibili_api/session.py:540 | dict[Any, Event] | narrow | 撤回事件的 content 携带被撤回消息 msg_key（int / str 不定），与 str 键字典的既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变） | added |
+| cast | bilibili_api/session.py:540 | Callable[..., Any] | narrow | apscheduler 无类型信息（research.md R5），scheduled_job 运行时契约即 trigger 位置参数 + kwargs → 类装饰器；第三方单点收窄（B4） | added |
 
 | suppress | bilibili_api/_video_appeal.py:53 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
 
@@ -573,15 +587,15 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:62 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |
 
-| cast | bilibili_api/ass.py:166 | dict[str, Any] | narrow | to_ass 约定在 request_ass_data_json() 成功后调用，__json_subtitle_data 运行时必为 dict（未请求时原实现在取值处即抛 TypeError）；仅类型收窄，运行时不变（B4） | added |
+| cast | bilibili_api/ass.py:167 | dict[str, Any] | narrow | to_ass 约定在 request_ass_data_json() 成功后调用，__json_subtitle_data 运行时必为 dict（未请求时原实现在取值处即抛 TypeError）；仅类型收窄，运行时不变（B4） | added |
 
 | cast | bilibili_api/dynamic.py:412 | str | narrow | base_split 调用方恒以纯文本列表起始，被弹出的末位片段运行时必为 str（dict 仅被追加、从不被弹出）（B4） | added |
 
-| cast | bilibili_api/login_v2.py:557 | Callable[[str], str] | narrow | qrcode_terminal 无类型信息（research.md R5），qr_terminal_str(s) 运行时契约即 str → str；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/login_v2.py:557 | dict | narrow | TV 轮询响应体恒为 JSON 对象（含 code 与 data.cookie_info），此处统一收窄为 dict | legacy |
 
-| cast | bilibili_api/session.py:583 | Callable[..., Any] | narrow | apscheduler 无类型信息（research.md R5），scheduled_job 运行时契约即 trigger 位置参数 + kwargs → 类装饰器；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/session.py:583 | dict[Any, Event] | narrow | 撤回事件的 content 携带被撤回消息 msg_key（int / str 不定），与 str 键字典的既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变） | added |
 
-| cast | bilibili_api/session.py:640 | Callable[[str], None] | narrow | 同 run() 的 scheduled_job（apscheduler 无类型信息），remove_job(job_id) 运行时契约；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/session.py:640 | Callable[[str], None] | narrow | 同 run() 的 scheduled_job（apscheduler 无类型信息），remove_job(job_id) 运行时契约；第三方单点收窄（B4） | added |
 
 | cast | bilibili_api/utils/AsyncEvent.py:143 | Callable[..., Any] | narrow | 监听器契约即「可调用或协程对象」，协程对象运行时同样可调用（返回其自身），收窄为 Callable 统一调用形态（B4） | added |
 
@@ -589,13 +603,13 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 
 | cast | bilibili_api/utils/_third_party_wrappers.py:16 | Callable[[Any], bytes] | narrow | brotli 无类型信息的 C 扩展模块（research.md R5），compress 运行时签名即 (bytes/str, ...) → bytes；getattr 模块级单点收窄（B4） | added |
 
-| cast | bilibili_api/utils/credential_store_sqlite.py:422 | Callable[..., Any] | narrow | 当前 pycryptodome 存根的 AES.new 重载含无法解析的 CTR counter 字典形态；GCM 分支运行时契约即 (key, MODE_GCM, nonce=…) → cipher 对象；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/utils/credential_store_sqlite.py:422 | Callable[..., Any] | narrow | 当前 pycryptodome 存根的 AES.new 重载含无法解析的 CTR counter 字典形态；GCM 分支运行时契约即 (key, MODE_GCM, nonce=…) → cipher 对象；第三方单点收窄（B4） | added |
 
 | cast | bilibili_api/utils/credential_store_sqlite.py:460 | Callable[..., Any] | narrow | 同 _encode_record（AES.new 存根退化，GCM 分支单点收窄）（B4） | added |
 
-| cast | bilibili_api/utils/picture.py:245 | Callable[..., Image.Image] | narrow | 当前 Pillow 存根的 resize 形参含依赖 numpy 的联合成员（本环境不可解析）；运行时契约即接受 (width, height) 元组并返回缩放后 Image；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/utils/picture.py:245 | Callable[..., Image.Image] | narrow | 当前 Pillow 存根的 resize 形参含依赖 numpy 的联合成员（本环境不可解析）；运行时契约即接受 (width, height) 元组并返回缩放后 Image；第三方单点收窄（B4） | added |
 
-| cast | bilibili_api/utils/user_render_data.py:35 | Callable[..., dict[str, Any]] | narrow | 当前 PyJWT 存根的 decode 形参联合含无法解析的密钥形态；本调用不验签，运行时契约即 jwt + options → dict[str, Any]；getattr 单点收窄（B4） | added |
+| cast | bilibili_api/utils/user_render_data.py:35 | Callable[..., dict[str, Any]] | narrow | 当前 PyJWT 存根的 decode 形参联合含无法解析的密钥形态；本调用不验签，运行时契约即 jwt + options → dict[str, Any]；第三方单点收窄（B4） | added |
 
 | cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1752 | _ProtoMessageToDict | narrow | betterproto Message.to_dict 存根返回裸 dict（类型参数缺失）；经最小协议在调用点单点收窄，其 JSON 序列化契约恒返回字典（B4） | added |
 
@@ -678,8 +692,8 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/utils/parse_link.py:603 | reportUnnecessaryComparison | design | API 可能返回 null data 的防御检查（result_dict 声明非可选），保留 | added |
 | suppress | bilibili_api/video_uploader.py:452 | reportUnnecessaryComparison | design | 入参防呆：None 明确拒绝并给出 ValueError（None 非合法入参，注解不放宽） | added |
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/accounts.py:354 | reportUnnecessaryComparison | design | 锁内复查：等待锁期间其他协程可能已将账号标记 DEAD，枚举字面量收窄跨 await / 锁边界不成立 | added |
-| suppress | bilibili_api/ass.py:586 | reportUnnecessaryIsInstance | design | 联合类型经前分支收窄后看似恒真；else 路径保留对超出注解联合的运行时输入的 ArgsException 显式拒绝，检查不可删 | added |
-| suppress | bilibili_api/ass.py:666 | reportUnnecessaryIsInstance | design | 同上：保留对注解外输入的显式拒绝路径 | added |
+| suppress | bilibili_api/ass.py:587 | reportUnnecessaryIsInstance | design | 联合类型经前分支收窄后看似恒真；else 路径保留对超出注解联合的运行时输入的 ArgsException 显式拒绝，检查不可删 | added |
+| suppress | bilibili_api/ass.py:667 | reportUnnecessaryIsInstance | design | 同上：保留对注解外输入的显式拒绝路径 | added |
 | suppress | bilibili_api/login_v2.py:196 | reportUnnecessaryIsInstance | design | str / int 联合收窄后看似恒真；末尾 return False 保留对注解外输入的拒绝路径 | added |
 | suppress | bilibili_api/search.py:235 | reportUnnecessaryIsInstance | design | 联合收窄后看似恒真；else 路径保留对运行时 str 形态的透传，检查不可删 | added |
 | suppress | bilibili_api/audio_uploader.py:480 | reportUnnecessaryIsInstance | design | SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，校验必须保留 | added |
@@ -695,8 +709,8 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | suppress | bilibili_api/video_uploader.py:644 | reportUnnecessaryIsInstance | design | 运行时防御：_check_topic_to_mission 返回形态以实际为准（int / bool），isinstance 路由必须保留 | added |
 | suppress | bilibili_api/watchroom.py:93 | reportUnnecessaryIsInstance | design | 联合收窄后看似恒真；末尾 raise TypeError 保留对注解外输入的显式拒绝，检查不可删 | added |
 | suppress | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:660 | reportUnnecessaryIsInstance | design | aiohttp 运行时可回传 bytes 帧（存根注解未覆盖），bytes 分支为实际生效路径 | added |
-| suppress | bilibili_api/ass.py:590 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对超出注解联合的运行时输入的显式拒绝 / 回退路径 | added |
-| suppress | bilibili_api/ass.py:670 | reportUnreachable | design | 同上：保留对注解外输入的显式拒绝 | added |
+| suppress | bilibili_api/ass.py:591 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对超出注解联合的运行时输入的显式拒绝 / 回退路径 | added |
+| suppress | bilibili_api/ass.py:671 | reportUnreachable | design | 同上：保留对注解外输入的显式拒绝 | added |
 | suppress | bilibili_api/login_v2.py:199 | reportUnreachable | design | str / int 联合穷尽后按注解不可达；保留对注解外输入的拒绝返回 | added |
 | suppress | bilibili_api/note.py:94 | reportUnreachable | design | NoteType 两成员分支穷尽后按注解不可达；保留对运行时非法取值的显式拒绝 | added |
 | suppress | bilibili_api/search.py:238 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对运行时 str 形态的透传回退 | added |
@@ -753,7 +767,7 @@ SC-004）。格式与更新规则见 contracts/ledgers.md。存量一律 `origin
 | cast | bilibili_api/article.py:308 | Tag | narrow | NavigableString 已由上方分支 continue 排除，余下必为 Tag（bs4 PageElement 基类不携带 Tag 成员类型），单点收窄（B7） | added |
 | cast | bilibili_api/article.py:362 | str | narrow | typeshed re.Match.__getitem__ 返回 str \| Any 的不精确；前缀分支已判存在 search 必命中，单点收窄（B7） | added |
 | cast | bilibili_api/article.py:371 | str | narrow | 同上：typeshed __getitem__ 单点收窄（B7） | added |
-| cast | bilibili_api/ass.py:84 | dict[str, Any] | narrow | 字幕数据接口 raw=True 响应恒为 JSON 对象，client 层诚实返回联合，唯一收窄点（B7） | added |
+| cast | bilibili_api/ass.py:85 | dict[str, Any] | narrow | 字幕数据接口 raw=True 响应恒为 JSON 对象，client 层诚实返回联合，唯一收窄点（B7） | added |
 
 | suppress | bilibili_api/utils/_api.py:19 | reportPrivateUsage | design | 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报） | added |
 | suppress | bilibili_api/utils/_api.py:20 | reportPrivateUsage | design | 同上：反爬层内部私有符号使用为设计边界 | added |
@@ -804,4 +818,96 @@ bangumi 覆写链新锚，原链锚 L13 过期且方法名整体错位一位）�
 
 更正后复跑核对（tokenize 识别注记与 `cast(` 调用、逐位置比对规则名）：
 suppress 232 处 / cast 109 处与源码一一对应，规则名不一致 0 处，位置差集 0。
+
+## 更正行（2026-12-06，T084 / T085）
+
+收敛核验（Phase 10）在 T078 口径之外逐行比对「源码 cast 目标表达式 + 就地
+注释」，发现 cast 段 8 行位置正确但目标类型 / 依据错挂（此前核对只看位置
+集合、条数与 suppress 规则名，未覆盖目标与依据）。下文先留档更正前原文
+（历史行不改写），再列逐行更正、附带更正与扩展口径复跑结果。
+
+### 错挂原文留档（8 行）
+
+| location | 原目标类型 | 原 basis | 原 origin |
+|---|---|---|---|
+| bilibili_api/game.py:213 | bytes | byte=True 契约收窄（同上） | legacy |
+| bilibili_api/game.py:229 | object | 不重叠联合（request() 诚实联合类型）的 object 中转收窄，contracts/annotation-conventions.md 第 3 节写法（B1 随 reportInvalidCast 清零加入） | added |
+| bilibili_api/login_v2.py:497 | dict | poll 的 data 字段恒为 JSON 对象（含 code / refresh_token 等），此处统一收窄为 dict | legacy |
+| bilibili_api/login_v2.py:532 | dict | TV 轮询响应体恒为 JSON 对象（含 code 与 data.cookie_info），此处统一收窄为 dict | legacy |
+| bilibili_api/login_v2.py:557 | Callable[[str], str] | qrcode_terminal 无类型信息（research.md R5），qr_terminal_str(s) 运行时契约即 str → str；getattr 单点收窄（B4） | added |
+| bilibili_api/session.py:540 | dict[Any, Event] | 撤回事件的 content 携带被撤回消息 msg_key（int / str 不定），与 str 键字典的既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变） | added |
+| bilibili_api/session.py:583 | Callable[..., Any] | apscheduler 无类型信息（research.md R5），scheduled_job 运行时契约即 trigger 位置参数 + kwargs → 类装饰器；getattr 单点收窄（B4） | added |
+| bilibili_api/_video_download.py:451 | list[VideoQuality] | detect_all 推断返回不含 None 的窄列表；list 不变，显式对齐本方法声明的宽类型 | legacy |
+
+### 更正结果（8 行）
+
+| location | 更正后目标类型 | 更正后 basis（摘要） | origin |
+|---|---|---|---|
+| bilibili_api/game.py:213 | object | 不重叠联合的 object 中转收窄（取自原 :229 行） | added |
+| bilibili_api/game.py:229 | bytes | byte=True 契约收窄（同上）（取自原 :213 行） | legacy |
+| bilibili_api/login_v2.py:497 | Callable[[str], str] | qrcode 单点收窄（取自原 :557 行） | added |
+| bilibili_api/login_v2.py:532 | dict | WEB poll 的 data 收窄（取自原 :497 行） | legacy |
+| bilibili_api/login_v2.py:557 | dict | TV 轮询响应体收窄（取自原 :532 行） | legacy |
+| bilibili_api/session.py:540 | Callable[..., Any] | apscheduler 单点收窄（取自原 :583 行） | added |
+| bilibili_api/session.py:583 | dict[Any, Event] | 撤回事件收窄（取自原 :540 行） | added |
+| bilibili_api/_video_download.py:451 | list[VideoStreamDownloadURL \| AudioStreamDownloadURL \| FLVStreamDownloadURL \| MP4StreamDownloadURL \| None] | 依据行文不变 | legacy |
+
+- game 两行为目标与依据整体互换；origin 随收窄点归属同步：`cast(object, …)`
+  中转由 B1 引入（added），`cast(bytes, …)` 为存量（legacy）。
+- login_v2 三行为目标 / 依据轮转：qrcode 收窄（B4 引入）归 :497；WEB poll
+  的 data 收窄归 :532（取自原 :497 依据）；TV 轮询响应体收窄归 :557（取自
+  原 :532 依据）。后两者为 B2 之前即存在的 cast（B2 仅补容器类型参数），
+  origin legacy。
+- session 两行为目标与依据互换：apscheduler 收窄（B4 引入）归 :540，撤回
+  事件收窄（B3 引入）归 :583；两者 origin 均 added，仅目标 / 依据对调。
+- `_video_download.py:451` 目标由错误的 `list[VideoQuality]` 改为源码实际的
+  宽联合列表；依据行文不变。
+
+### 扩展口径下的附带更正（4 行）
+
+依据比对发现下列行的收窄机制写作 `getattr 单点收窄`，而源码为直接成员
+访问、就地注释写"约定第 6 节第三方单点收窄"，逐行改为 `第三方单点收窄`：
+`bilibili_api/session.py:640`、`bilibili_api/utils/credential_store_sqlite.py:422`、
+`bilibili_api/utils/picture.py:245`、`bilibili_api/utils/user_render_data.py:35`。
+（`login_v2.py:557` 与 `session.py:583` 的同项措辞已随上节轮转 / 互换一并
+更正，不重复计行。）
+`utils/_third_party_wrappers.py:15` / `:16` 保留 `getattr` 措辞：其就地注释
+原文即"经 getattr 在模块级收窄一次"，账本与注释一致；该注释与代码的直接
+成员访问形态不符属源码注释既有瑕疵，不在本任务（不得改动源码）范围。
+
+### T085：`ass.py` 首个 cast 的就地依据补全
+
+`bilibili_api/ass.py` 原 :84 的 `cast("dict[str, Any]", await Api(...).request(raw=True))`
+为 B7 新增收窄点，源码无就地依据注释，且下一行尾随"同上：Any 载荷直传的
+既有运行形态"在全文件无锚点。已在 cast 上方补一行就地依据（"字幕数据接口
+raw=True 响应恒为 JSON 对象，client 层诚实返回联合，唯一收窄点"），并删除
+该悬空"同上"尾注；账本 basis 与之一致（B7 批次标签保留）。注释行插入使
+cast 及后续行下移 1 行，账本 location 同步：`ass.py:84` → `:85`、`:166` →
+`:167`、`:586` → `:587`、`:590` → `:591`、`:666` → `:667`、`:670` → `:671`。
+复核补充：同一尾注短语在 `bilibili_api/utils/parse_link.py:341` 另有一处
+（挂于 `parse_link()` 调用、非 cast 收窄点），不属本任务范围，未改动。
+
+### 扩展口径复跑结果（2026-12-06）
+
+- suppress：源码 232 处 = 账本 232 行，位置集合差集 0，条数差集 0，规则名
+  不一致 0。
+- cast：源码 109 处 = 账本 109 行，位置集合差集 0，条数差集 0。
+- cast 目标类型：不一致 0（完整表达式精确匹配，或账本为源码根类型的缩写、
+  含联合后缀缩写，如 `dict` / `dict | None`）。
+- cast 依据：就地锚点覆盖率 109 / 109；自动比对通过 103 处，未达相似度
+  阈值的 6 对经逐条人工裁决为同一收窄点（措辞差异，非错挂）：
+  - `bilibili_api/article.py:362`：账本与注释同述 typeshed `__getitem__` 的
+    单点收窄，仅语序与 `re.Match.` 前缀不同；
+  - `bilibili_api/article.py:371`：依据"同上"锚定 :362 的同一就地注释
+    （同文件有效锚点）；
+  - `bilibili_api/game.py:213`：账本为约定第 3 节的 object 中转写法，就地
+    注释为"先转 object 以通过不重叠校验"，同指该中转收窄；
+  - `bilibili_api/login_v2.py:54`：账本显式指向所在函数 docstring，依据
+    正文即 docstring 中的中心收窄说明；
+  - `bilibili_api/utils/_api.py:473`：账本为中心收窄注释的摘要，同指
+    `result_dict()` 的中心收窄点；
+  - `bilibili_api/utils/_third_party_wrappers.py:16`：decompress / compress
+    两个相邻收窄点共用上方同一注释块，账本按单个 cast 分别摘录。
+- 结论：**依据错挂 0 处**（8 行错挂已按源码实况更正并留档，其余差异为同指
+  不同措辞的人工裁决项）。
 
