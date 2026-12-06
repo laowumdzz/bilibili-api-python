@@ -746,3 +746,10 @@
 - 核对口径扩展（T084 要求）：目标类型取源码 `cast(第一实参)` 归一化比对（账本可用完整表达式、根类型或"根类型 + 联合后缀"缩写）；依据取语句就地锚点（紧邻上方注释块、语句内注释、紧邻上一同类语句共用注释块、所在函数 docstring），账本 `basis` 与锚点须同指一个收窄点（归一化包含或相似度 ≥ 0.5），未达阈值者逐条人工裁决。核对工具为仓库外临时脚本（tokenize 识别注记与 `cast(` 调用位置、ast 解析 cast 第一实参），不入库。
 - 复跑结果（四项 0 差异）：**suppress 232 处 / cast 109 处，位置集合差集 0、条数差集 0、suppress 规则名不一致 0、cast 目标类型不一致 0、依据错挂 0**——109 处依据中 103 处经自动比对通过，6 处经人工裁决为同一收窄点的不同措辞（article.py:362 / :371、game.py:213、login_v2.py:54、utils/_api.py:473、utils/_third_party_wrappers.py:16，裁决理由见账本更正节）。账本头部「核对口径」节已登记新口径与本次结果。
 - 门禁与离线测试：`uv run python scripts/lint.py` **全绿（退出码 0）**——ruff format / check、两检查单元 basedpyright 0 error / 0 warning / 0 notes、docs/modules 无漂移（mypy 缓存因 ass.py 改动提示落后 1 个源文件，属已知现象，漂移校验实际仅覆盖 docstring 级；本次未改 docstring）、打包边界校验通过；`uv run pytest -m "not integration"` **547 passed, 290 deselected**（与 Phase 9 复验基线一致）。
+
+### dev 同步与 Python 3.10 CI 维护修复（2026-12-06）
+
+- 合并 `dev`（`f5c03dd`，无冲突）：c046662 宪章 v1.5.1、41fef55 AGENTS 远端 dev 现状修正、29fd496 适配器 `TypedDict` 改从 `typing_extensions` 导入、bc1c847 `GoldRankBroadcast` 自引用列表改直接类引用（生成后处理）、7b00364 `__wss` 显式 `[bool]` 注解（取代 88b9a0d 的 3.10 专用 cast）。
+- Python 3.10 兼容问题与修复：`AioHTTPClient` 的裸 `ClientWebSocketResponse` 在 3.10 推断为 `[bool]`、与默认 `[Literal[True]]` 不兼容（lint 报 `reportArgumentType`），而 88b9a0d 的归一 cast 在 3.12+ 又被 `reportUnnecessaryCast` 判为多余——最终以 `__wss: dict[int, aiohttp.ClientWebSocketResponse[bool]]` 显式参数化，协变参数下两版本均可赋值，无需 cast 或逐处抑制（`__init__` 内属性注解不在运行时求值，行为零变化）。另两处为 main / dev 既有问题：pydantic 2.14 在 Python < 3.12 拒绝 `typing.TypedDict`（29fd496），betterproto 1.2.5 在 3.10 不解析 GenericAlias 内嵌字符串前向引用（bc1c847，生成后处理）；修复后 3.10 收集期错误与帧回放失败均消除。
+- 账本：最终树无新增 cast，**suppress 232 / cast 109 不变**；逐位置核对（位置集合 / 条数 / suppress 规则名 / cast 目标类型与依据）四项 0 差异，复跑通过。
+- 复验：`DOCS_DRIFT_STRICT=1 uv run python scripts/lint.py` **全绿（退出码 0）**（两检查单元 0 error / 0 warning / 0 notes、docs/modules 无漂移、打包边界通过）；`uv run pytest -m "not integration"` **3.12 547 passed**、**3.10 547 passed**（Windows 含 PyQt6；Linux CI 无 libEGL 时 `test_player_condition_and_command` 按 235fe9d 的条件 skip 语义处理）。
