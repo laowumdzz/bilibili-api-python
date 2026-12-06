@@ -151,7 +151,7 @@ class CategoryTypeArticle(Enum):
     Technology = 17
 
 
-async def search(keyword: str, page: int = 1) -> dict:
+async def search(keyword: str, page: int = 1) -> dict[str, Any]:
     """
     只指定关键字在 web 进行搜索，返回未经处理的字典
 
@@ -180,7 +180,7 @@ async def search_by_type(
     time_end: str | None = None,
     page: int = 1,
     page_size: int = 42,
-) -> dict:
+) -> dict[str, Any]:
     """
     指定分区，类型，视频长度等参数进行搜索，返回未经处理的字典
 
@@ -232,10 +232,10 @@ async def search_by_type(
     if video_zone_type:
         if isinstance(video_zone_type, int):
             params["tids"] = video_zone_type
-        elif isinstance(video_zone_type, VideoZoneTypes):
+        elif isinstance(video_zone_type, VideoZoneTypes):  # pyright: ignore[reportUnnecessaryIsInstance]  # 联合收窄后看似恒真；else 路径保留对运行时 str 形态的透传，检查不可删
             params["tids"] = video_zone_type.value
         else:
-            params["tids"] = video_zone_type
+            params["tids"] = video_zone_type  # pyright: ignore[reportUnreachable]  # 联合穷尽后按注解不可达；保留对运行时 str 形态的透传回退
     # order_type
     if order_type:
         params["order"] = order_type.value
@@ -251,7 +251,7 @@ async def search_by_type(
     return await Api(**api, wbi=True).update_params(**params).result_dict()
 
 
-async def get_default_search_keyword() -> dict:
+async def get_default_search_keyword() -> dict[str, Any]:
     """
     获取默认的搜索内容
 
@@ -262,7 +262,7 @@ async def get_default_search_keyword() -> dict:
     return await Api(**api, wbi=True).result_dict()
 
 
-async def get_hot_search_keywords() -> dict:
+async def get_hot_search_keywords() -> dict[str, Any]:
     """
     获取热搜
 
@@ -271,7 +271,7 @@ async def get_hot_search_keywords() -> dict:
     """
     api = API["search"]["hot_search_keywords"]
     # raw=True 契约收窄：该模式返回完整 JSON 对象而非提取 data 字段（唯一收窄点）
-    return cast(dict, await Api(**api).request(raw=True))
+    return cast(dict[str, Any], await Api(**api).request(raw=True))
 
 
 async def get_suggest_keywords(keyword: str) -> list[str]:
@@ -284,7 +284,7 @@ async def get_suggest_keywords(keyword: str) -> list[str]:
     Returns:
         List[str]: 关键词列表
     """
-    keywords = []
+    keywords: list[str] = []
     api = API["search"]["suggest"]
     params = {"term": keyword}
     res = await Api(**api).update_params(**params).result_dict()
@@ -293,7 +293,7 @@ async def get_suggest_keywords(keyword: str) -> list[str]:
     return keywords
 
 
-async def search_games(keyword: str) -> dict:
+async def search_games(keyword: str) -> dict[str, Any]:
     """
     搜索游戏特用函数
 
@@ -310,7 +310,7 @@ async def search_games(keyword: str) -> dict:
 
 async def search_manga(
     keyword: str, page_num: int = 1, page_size: int = 9, credential: Credential | None = None
-) -> dict:
+) -> dict[str, Any]:
     """
     搜索漫画特用函数
 

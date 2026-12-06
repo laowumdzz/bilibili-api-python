@@ -7,6 +7,7 @@ bilibili_api.vote
 """
 
 from enum import Enum
+from typing import Any
 
 from .utils.network import Api, Credential
 from .utils.picture import Picture
@@ -33,7 +34,7 @@ class VoteChoices:
     """
 
     def __init__(self) -> None:
-        self.choices = []
+        self.choices: list[dict[str, Any]] = []
 
     def add_choice(self, desc: str, image: str | Picture | None = None) -> "VoteChoices":
         """
@@ -56,17 +57,17 @@ class VoteChoices:
         Args:
             index (int): 选项索引
         """
-        self.choices.remove(index)
+        del self.choices[index]
         return self
 
-    def get_choices(self) -> dict:
+    def get_choices(self) -> dict[str, Any]:
         """
         获取 VoteChoices 的 choices
 
         Returns:
             dict: choices
         """
-        results = {}
+        results: dict[str, Any] = {}
         for i in range(len(self.choices)):
             choice_key_name = f"info[options][{i}]"
             results[f"{choice_key_name}[desc]"] = self.choices[i]["desc"]
@@ -104,7 +105,7 @@ class Vote:
         """
         return self.__vote_id
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取投票详情
 
@@ -136,7 +137,7 @@ class Vote:
         duration: int,
         choices: VoteChoices,
         desc: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         更新投票内容
 

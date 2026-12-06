@@ -5,9 +5,10 @@ AioHTTPClient 实现
 """
 
 import os
-from typing import cast
+from typing import Any, cast
 
 import aiohttp  # pylint: disable=E0401
+from typing_extensions import override
 
 from ..utils.network import (
     BiliAPIClient,
@@ -25,10 +26,10 @@ class AioHTTPClient(BiliAPIClient):
 
     def __init__(
         self,
-        proxy="",
-        timeout=0,
-        verify_ssl=True,
-        trust_env=True,
+        proxy: str = "",
+        timeout: float = 0,
+        verify_ssl: bool = True,
+        trust_env: bool = True,
         chunk_size: int = 262144,
         session: aiohttp.ClientSession | None = None,
     ):
@@ -43,7 +44,7 @@ class AioHTTPClient(BiliAPIClient):
 
         Note: 仅当用户只提供 `session` 参数且用户中途未调用 `set_xxx` 函数才使用用户提供的 `session`。
         """
-        self.__args: dict = {
+        self.__args: dict[str, Any] = {
             "proxy": proxy,
             "timeout": timeout,
             "verify_ssl": verify_ssl,
@@ -86,6 +87,7 @@ class AioHTTPClient(BiliAPIClient):
             )
         return self.__session
 
+    @override
     def get_wrapped_session(self) -> aiohttp.ClientSession | None:
         """
         获取封装的第三方会话对象
@@ -95,6 +97,7 @@ class AioHTTPClient(BiliAPIClient):
         """
         return self.__session
 
+    @override
     def set_proxy(self, proxy: str = "") -> None:
         """
         设置代理地址
@@ -105,6 +108,7 @@ class AioHTTPClient(BiliAPIClient):
         self.__use_args = True
         self.__args["proxy"] = proxy
 
+    @override
     def set_timeout(self, timeout: float = 0) -> None:
         """
         设置请求超时时间（秒），`<= 0` 表示不限时。
@@ -115,6 +119,7 @@ class AioHTTPClient(BiliAPIClient):
         self.__use_args = True
         self.__args["timeout"] = timeout
 
+    @override
     def set_verify_ssl(self, verify_ssl: bool = True) -> None:
         """
         设置是否验证 SSL
@@ -126,6 +131,7 @@ class AioHTTPClient(BiliAPIClient):
         self.__args["verify_ssl"] = verify_ssl
         self.__need_update_session = True
 
+    @override
     def set_trust_env(self, trust_env: bool = True) -> None:
         """
         设置 `trust_env`
@@ -161,15 +167,16 @@ class AioHTTPClient(BiliAPIClient):
         """
         return None if timeout <= 0 else aiohttp.ClientTimeout(timeout)
 
+    @override
     async def request(
         self,
         method: str = "",
         url: str = "",
-        params: dict | None = None,
-        data: dict | str | bytes | None = None,
+        params: dict[str, Any] | None = None,
+        data: dict[str, Any] | str | bytes | None = None,
         files: dict[str, BiliAPIFile] | None = None,
-        headers: dict | None = None,
-        cookies: dict | None = None,
+        headers: dict[str, Any] | None = None,
+        cookies: dict[str, Any] | None = None,
         allow_redirects: bool = True,
         proxy: str | None = None,
     ) -> BiliAPIResponse:
@@ -208,7 +215,7 @@ class AioHTTPClient(BiliAPIClient):
             if isinstance(data, str):
                 raise NotImplementedError
             # files 场景下 data 契约上为表单字段字典（唯一收窄点）
-            data = cast(dict, data)
+            data = cast(dict[str, Any], data)
             for key, value in data.items():
                 form.add_field(name=key, value=value)
             for key, value in files.items():
@@ -219,7 +226,7 @@ class AioHTTPClient(BiliAPIClient):
                     content_type=value.mime_type,
                     filename=os.path.basename(value.path),
                 )
-            request_data: dict | str | bytes | aiohttp.FormData = form
+            request_data: dict[str, Any] | str | bytes | aiohttp.FormData = form
         else:
             request_data = data
         if self.__use_args:
@@ -250,10 +257,10 @@ class AioHTTPClient(BiliAPIClient):
                 proxy=proxy,
             )
         resp_code = resp.status
-        resp_headers = {}
+        resp_headers: dict[str, Any] = {}
         for key, item in resp.headers.items():
             resp_headers[key] = item
-        resp_cookies = {}
+        resp_cookies: dict[str, Any] = {}
         for key, item in resp.cookies.items():
             resp_cookies[key] = item.value
         bili_api_resp = BiliAPIResponse(
@@ -268,10 +275,11 @@ class AioHTTPClient(BiliAPIClient):
         await resp.wait_for_close()
         return bili_api_resp
 
+    @override
     async def download_create(
         self,
         url: str = "",
-        headers: dict | None = None,
+        headers: dict[str, Any] | None = None,
     ) -> int:
         """
         开始下载文件
@@ -298,6 +306,7 @@ class AioHTTPClient(BiliAPIClient):
         self.__downloads[self.__download_cnt] = await session.get(url=url, headers=headers)
         return self.__download_cnt
 
+    @override
     async def download_chunk(self, cnt: int) -> bytes:
         """
         下载部分文件
@@ -317,6 +326,7 @@ class AioHTTPClient(BiliAPIClient):
         )
         return data
 
+    @override
     def download_content_length(self, cnt: int) -> int:
         """
         获取下载总字节数
@@ -330,6 +340,7 @@ class AioHTTPClient(BiliAPIClient):
         resp = self.__downloads[cnt]
         return int(resp.headers.get("content-length", "0"))
 
+    @override
     async def download_close(self, cnt: int) -> None:
         """
         结束下载
@@ -347,7 +358,10 @@ class AioHTTPClient(BiliAPIClient):
             {"id": cnt},
         )
 
-    async def ws_create(self, url: str = "", params: dict | None = None, headers: dict | None = None) -> int:
+    @override
+    async def ws_create(
+        self, url: str = "", params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None
+    ) -> int:
         """
         创建 WebSocket 连接
 
@@ -376,6 +390,7 @@ class AioHTTPClient(BiliAPIClient):
         self.__wss[self.__ws_cnt] = await session.ws_connect(url=url, params=params, headers=headers)
         return self.__ws_cnt
 
+    @override
     async def ws_recv(self, cnt: int) -> tuple[bytes, BiliWsMsgType]:
         """
         接受 WebSocket 数据
@@ -401,6 +416,7 @@ class AioHTTPClient(BiliAPIClient):
         )
         return msg.data, BiliWsMsgType(msg.type.value)
 
+    @override
     async def ws_send(self, cnt: int, data: bytes) -> None:
         """
         发送 WebSocket 数据，连接已关闭并清理时静默跳过
@@ -420,6 +436,7 @@ class AioHTTPClient(BiliAPIClient):
             return
         await ws.send_bytes(data)
 
+    @override
     async def ws_close(self, cnt: int) -> None:
         """
         关闭 WebSocket 连接，重复关闭时静默跳过，并从内部字典移除条目避免句柄泄漏。
@@ -437,8 +454,9 @@ class AioHTTPClient(BiliAPIClient):
             # 条目不存在说明已关闭并清理过，静默跳过，避免反复重连场景下单调累积泄漏条目。
             # 关闭后 `ws_recv` 对不存在的条目返回 CLOSED，既有语义不受影响。
             return
-        await ws.close()
+        _ = await ws.close()
 
+    @override
     async def close(self):
         """
         关闭请求客户端，即关闭封装的第三方会话对象

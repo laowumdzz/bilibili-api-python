@@ -18,7 +18,7 @@ import struct
 from typing import Any
 import zlib
 
-import brotli
+from bilibili_api.utils._third_party_wrappers import brotli_decompress
 
 HEADER_LENGTH = 16
 """协议头固定长度（字节）。"""
@@ -199,7 +199,7 @@ class Packet:
         if self.protocol_version == ProtocolVersion.Zlib:
             return self._parse_multiple_packets(zlib.decompress(self.payload))
         if self.protocol_version == ProtocolVersion.Brotli:
-            return self._parse_multiple_packets(brotli.decompress(self.payload))
+            return self._parse_multiple_packets(brotli_decompress(self.payload))
         if self.opcode == OpCode.HeartbeatReply:
             return {
                 "popularity": int.from_bytes(self.payload[0:4], "big"),

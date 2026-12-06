@@ -23,6 +23,7 @@ from nonebot.exception import (
 from nonebot.exception import (
     NetworkError as BaseNetworkError,
 )
+from typing_extensions import override
 
 __all__ = [
     "ActionFailed",
@@ -37,14 +38,14 @@ __all__ = [
 class InteractionEndException(Exception):
     """开放平台互动玩法结束信号（本特性不产生，保留类型以兼容上游导入）。"""
 
-    def __init__(self, game_id: str, timestamp: int) -> None:
+    def __init__(self, game_id: str, timestamp: int) -> None:  # pyright: ignore[reportMissingSuperCall]  # 不调 Exception.__init__ 保持 args/str(e) 既有可观测行为
         """
         Args:
             game_id (str): 玩法 id。
             timestamp (int): 结束时间戳。
         """
-        self.game_id = game_id
-        self.timestamp = timestamp
+        self.game_id: str = game_id
+        self.timestamp: int = timestamp
 
 
 class BilibiliLiveAdapterException(AdapterException):
@@ -54,17 +55,17 @@ class BilibiliLiveAdapterException(AdapterException):
         super().__init__("bilibili Live")
 
 
-class ApiNotAvailable(BaseApiNotAvailable, BilibiliLiveAdapterException):
+class ApiNotAvailable(BaseApiNotAvailable, BilibiliLiveAdapterException):  # pyright: ignore[reportUnsafeMultipleInheritance]  # nonebot 适配器异常层次的多继承为既有设计（与 nonebot 内置适配器一致）
     """调用了适配器不提供（或私有）的 API。"""
 
 
-class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):
+class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):  # pyright: ignore[reportUnsafeMultipleInheritance]  # 同上：适配器异常层次既有设计
     """远端接口返回业务错误码。"""
 
     code: int
     message: str
 
-    def __init__(self, code: int, message: str) -> None:
+    def __init__(self, code: int, message: str) -> None:  # pyright: ignore[reportMissingSuperCall]  # 同上：不调基类 __init__ 保持异常可观测行为
         """
         Args:
             code (int): 业务错误码。
@@ -73,9 +74,10 @@ class ActionFailed(BaseActionFailed, BilibiliLiveAdapterException):
         self.code = code
         self.message = message
 
+    @override
     def __repr__(self) -> str:
         return f"ActionFailed(code={self.code!r}, message={self.message!r})"
 
 
-class NetworkError(BilibiliLiveAdapterException, BaseNetworkError):
+class NetworkError(BilibiliLiveAdapterException, BaseNetworkError):  # pyright: ignore[reportUnsafeMultipleInheritance]  # 同上：适配器异常层次既有设计
     """适配器视角的网络错误（库已统一包装为 `NetworkException`，此处保留类型）。"""

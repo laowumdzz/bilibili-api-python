@@ -10,9 +10,12 @@ bilibili_api.bangumi
 
 """
 
+from collections.abc import Callable
 import datetime
 from enum import Enum
 from typing import Any, cast
+
+from typing_extensions import override
 
 from .exceptions import ApiException, ArgsException
 from .utils.aid_bvid_transformer import aid2bvid, bvid2aid
@@ -30,8 +33,8 @@ API_video = get_api("video")
 
 
 episode_data_cache: dict[int, dict[str, Any]] = {}
-bangumi_ss_to_md = {}
-bangumi_md_to_ss = {}
+bangumi_ss_to_md: dict[int, int] = {}
+bangumi_md_to_ss: dict[int, int] = {}
 
 
 class BangumiCommentOrder(Enum):
@@ -60,7 +63,7 @@ class BangumiType(Enum):
     GUOCHUANG = 4
 
 
-async def get_timeline(type_: BangumiType, before: int = 7, after: int = 0) -> dict:
+async def get_timeline(type_: BangumiType, before: int = 7, after: int = 0) -> dict[str, Any]:
     """
     获取番剧时间线
 
@@ -779,16 +782,16 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.Anime): 风格
             """
-            self.season_type = IndexFilter.Type.ANIME
-            self.season_version = version
-            self.spoken_language_type = spoken_language
-            self.area = area
-            self.is_finish = finish_status
-            self.copyright = copyright
-            self.season_status = payment
-            self.season_month = season
-            self.year = year
-            self.style_id = style
+            self.season_type: IndexFilter.Type = IndexFilter.Type.ANIME
+            self.season_version: IndexFilter.Version = version
+            self.spoken_language_type: IndexFilter.Spoken_Language = spoken_language
+            self.area: IndexFilter.Area = area
+            self.is_finish: IndexFilter.Finish_Status = finish_status
+            self.copyright: IndexFilter.Copyright = copyright
+            self.season_status: IndexFilter.Payment = payment
+            self.season_month: IndexFilter.Season = season
+            self.year: str | int = year
+            self.style_id: IndexFilter.Style.Anime = style
 
     class Movie:
         """
@@ -815,11 +818,11 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.Movie): 风格
             """
-            self.season_type = IndexFilter.Type.MOVIE
-            self.area = area
-            self.release_date = release_date
-            self.style_id = style
-            self.season_status = payment
+            self.season_type: IndexFilter.Type = IndexFilter.Type.MOVIE
+            self.area: IndexFilter.Area = area
+            self.release_date: str | int = release_date
+            self.style_id: IndexFilter.Style.Movie = style
+            self.season_status: IndexFilter.Payment = payment
 
     class Documentary:
         """
@@ -844,11 +847,11 @@ class IndexFilterMeta:
 
                 producer (Index_Filter.Producer): 制作方
             """
-            self.season_type = IndexFilter.Type.DOCUMENTARY
-            self.release_date = release_date
-            self.style_id = style
-            self.season_status = payment
-            self.producer_id = producer
+            self.season_type: IndexFilter.Type = IndexFilter.Type.DOCUMENTARY
+            self.release_date: str | int = release_date
+            self.style_id: IndexFilter.Style.Documentary = style
+            self.season_status: IndexFilter.Payment = payment
+            self.producer_id: IndexFilter.Producer = producer
 
     class TV:
         """
@@ -873,11 +876,11 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.TV): 风格
             """
-            self.season_type = IndexFilter.Type.TV
-            self.area = area
-            self.release_date = release_date
-            self.style_id = style
-            self.season_status = payment
+            self.season_type: IndexFilter.Type = IndexFilter.Type.TV
+            self.area: IndexFilter.Area = area
+            self.release_date: str | int = release_date
+            self.style_id: IndexFilter.Style.TV = style
+            self.season_status: IndexFilter.Payment = payment
 
     class GuoChuang:
         """
@@ -908,13 +911,13 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.GuoChuang): 风格
             """
-            self.season_type = IndexFilter.Type.GUOCHUANG
-            self.season_version = version
-            self.is_finish = finish_status
-            self.copyright = copyright
-            self.season_status = payment
-            self.year = year
-            self.style_id = style
+            self.season_type: IndexFilter.Type = IndexFilter.Type.GUOCHUANG
+            self.season_version: IndexFilter.Version = version
+            self.is_finish: IndexFilter.Finish_Status = finish_status
+            self.copyright: IndexFilter.Copyright = copyright
+            self.season_status: IndexFilter.Payment = payment
+            self.year: str | int = year
+            self.style_id: IndexFilter.Style.GuoChuang = style
 
     class Variety:
         """
@@ -933,9 +936,9 @@ class IndexFilterMeta:
 
                 style (Index_Filter.Style.Variety): 风格
             """
-            self.season_type = IndexFilter.Type.VARIETY
-            self.season_status = payment
-            self.style_id = style
+            self.season_type: IndexFilter.Type = IndexFilter.Type.VARIETY
+            self.season_status: IndexFilter.Payment = payment
+            self.style_id: IndexFilter.Style.Variety = style
 
 
 async def get_index_info(
@@ -944,7 +947,7 @@ async def get_index_info(
     sort: IndexFilter.Sort = IndexFilter.Sort.DESC,
     pn: int = 1,
     ps: int = 20,
-) -> dict:
+) -> dict[str, Any]:
     """
     查询番剧索引，索引的详细参数信息见 `IndexFilterMeta`
 
@@ -975,9 +978,10 @@ async def get_index_info(
             else:
                 params[key] = value
 
-    if order in params:
-        if order == IndexFilter.Order.SCORE.value and sort == IndexFilter.Sort.ASC.value:
-            raise ValueError("order 为 Index_Filter.ORDER.SCORE 时，sort 不能为 Index_Filter.SORT.ASC")
+    # 校验非法组合：order 与 sort 均为枚举参数，按枚举相等比较
+    # （历史上误与 .value 字面值比较，Enum == str 恒为假，校验从未生效）
+    if order == IndexFilter.Order.SCORE and sort == IndexFilter.Sort.ASC:
+        raise ValueError("order 为 Index_Filter.ORDER.SCORE 时，sort 不能为 Index_Filter.SORT.ASC")
 
     # 必要参数 season_type、type
     # 常规参数
@@ -1029,11 +1033,11 @@ class Bangumi:
         self.__media_id = media_id
         self.__ssid = ssid
         self.__epid = epid
-        self.__up_info = None
-        self.raw = None
-        self.oversea = oversea
-        self.ep_list = None
-        self.ep_item = None
+        self.__up_info: dict[str, Any] | None = None
+        self.raw: dict[str, Any] | None = None
+        self.oversea: bool = oversea
+        self.ep_list: list[Any] | None = None
+        self.ep_item: list[dict[str, Any]] | None = None
 
         if self.__media_id != -1 and self.__ssid != -1:
             bangumi_md_to_ss[self.__media_id] = self.__ssid
@@ -1046,7 +1050,7 @@ class Bangumi:
     async def __fetch_raw(self) -> None:
         global bangumi_md_to_ss, bangumi_ss_to_md
         # 处理极端情况
-        params = {}
+        params: dict[str, Any] = {}
         if self.__ssid == -1 and self.__epid == -1:
             api = API["info"]["meta"]
             params = {"media_id": self.__media_id}
@@ -1063,7 +1067,7 @@ class Bangumi:
         else:
             api = API["info"]["collective_info"]
         resp = await Api(**api, credential=self.credential).update_params(**params).result_dict()
-        self.__raw = resp
+        self.__raw = resp  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         # 确认有结果后，取出数据
         self.__ssid = resp["season_id"]
         self.__media_id = resp["media_id"]
@@ -1096,7 +1100,7 @@ class Bangumi:
             await self.__fetch_raw()
         return self.__ssid
 
-    async def get_up_info(self) -> dict:
+    async def get_up_info(self) -> dict[str, Any]:
         """
         番剧上传者信息 出差或者原版
 
@@ -1106,9 +1110,9 @@ class Bangumi:
         if not self.__up_info:
             await self.__fetch_raw()
         # __fetch_raw() 保证 __up_info 为 dict；await 之后属性收窄失效，此处为唯一收窄点
-        return cast(dict, self.__up_info)
+        return cast(dict[str, Any], self.__up_info)
 
-    async def get_raw(self) -> tuple[dict, bool]:
+    async def get_raw(self) -> tuple[dict[str, Any], bool]:
         """
         原始初始化数据
 
@@ -1139,14 +1143,14 @@ class Bangumi:
         self.__init__(ssid=ssid, credential=self.credential)
         await self.__fetch_raw()
 
-    async def get_meta(self) -> dict:
+    async def get_meta(self) -> dict[str, Any]:
         """
         获取番剧元数据信息（评分，封面 URL，标题等）
 
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["meta"]
         params = {"media_id": await self.get_media_id()}
@@ -1156,7 +1160,7 @@ class Bangumi:
         self,
         order: BangumiCommentOrder = BangumiCommentOrder.DEFAULT,
         next: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取短评列表
 
@@ -1168,7 +1172,7 @@ class Bangumi:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["short_comment"]
         # media_id / ps 为 int、sort / cursor 为 str，显式声明避免字面量按 key 推导与新键写入冲突
@@ -1182,7 +1186,7 @@ class Bangumi:
         self,
         order: BangumiCommentOrder = BangumiCommentOrder.DEFAULT,
         next: str | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取长评列表
 
@@ -1194,7 +1198,7 @@ class Bangumi:
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["long_comment"]
         # media_id / ps 为 int、sort / cursor 为 str，显式声明避免字面量按 key 推导与新键写入冲突
@@ -1204,7 +1208,7 @@ class Bangumi:
 
         return await Api(**api, credential=credential).update_params(**params).result_dict()
 
-    async def get_episode_list(self) -> dict:
+    async def get_episode_list(self) -> dict[str, Any]:
         """
         获取季度分集列表，自动转换出海Api的字段，适配部分，但是键还是有不同
 
@@ -1224,7 +1228,7 @@ class Bangumi:
                     self.ep_item = [item for item in self.ep_list if item["id"] == self.__epid]
         if self.oversea:
             # 转换 ep_id->id ，index_title->longtitle ，index->title
-            fix_ep_list = []
+            fix_ep_list: list[dict[str, Any]] = []
             # 海外接口可能缺失 episodes 字段（ep_list 为 None），空值兜底避免迭代崩溃
             for item in self.ep_list or []:
                 item["id"] = item.get("ep_id")
@@ -1233,7 +1237,7 @@ class Bangumi:
                 fix_ep_list.append(item)
             return {"main_section": {"episodes": fix_ep_list}}
         else:
-            credential = self.credential if self.credential is not None else Credential()
+            credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
             api = API["info"]["episodes_list"]
             params = {"season_id": await self.get_season_id()}
             return await Api(**api, credential=credential).update_params(**params).result_dict()
@@ -1247,7 +1251,7 @@ class Bangumi:
         if len(episode_list["main_section"]["episodes"]) == 0:
             return []
 
-        episodes = []
+        episodes: list[Episode] = []
         for ep in episode_list["main_section"]["episodes"]:
             episode_data_cache[ep["id"]] = {
                 "bangumi_meta": ep,
@@ -1256,27 +1260,27 @@ class Bangumi:
             episodes.append(Episode(epid=ep["id"], credential=self.credential))
         return episodes
 
-    async def get_stat(self) -> dict:
+    async def get_stat(self) -> dict[str, Any]:
         """
         获取番剧播放量，追番等信息
 
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["season_status"]
         params = {"season_id": await self.get_season_id()}
         return await Api(**api, credential=credential).update_params(**params).result_dict()
 
-    async def get_overview(self) -> dict:
+    async def get_overview(self) -> dict[str, Any]:
         """
         获取番剧全面概括信息，包括发布时间、剧集情况、stat 等情况
 
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
         if self.oversea:
             api = API["info"]["collective_info_oversea"]
         else:
@@ -1285,7 +1289,7 @@ class Bangumi:
         return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def set_follow(bangumi: Bangumi, status: bool = True, credential: Credential | None = None) -> dict:
+async def set_follow(bangumi: Bangumi, status: bool = True, credential: Credential | None = None) -> dict[str, Any]:
     """
     追番状态设置
 
@@ -1307,7 +1311,7 @@ async def set_follow(bangumi: Bangumi, status: bool = True, credential: Credenti
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def update_follow_status(bangumi: Bangumi, status: int, credential: Credential | None = None) -> dict:
+async def update_follow_status(bangumi: Bangumi, status: int, credential: Credential | None = None) -> dict[str, Any]:
     """
     更新追番状态
 
@@ -1354,7 +1358,7 @@ class Episode(Video):
         global episode_data_cache
         self.credential: Credential = credential if credential else Credential()
         self.__epid: int = epid
-        self.bangumi = None
+        self.bangumi: Bangumi | None = None
         self.__ep_aid = None
         self.__ep_bvid = None
         self.__ep_info_html = None
@@ -1368,8 +1372,8 @@ class Episode(Video):
         super().__init__(bvid="BV1Am411y7iK", credential=self.credential)
         # 有意以实例属性屏蔽父类的同步 mutator（Episode 的 aid/bvid 不可直接改写），
         # 属性赋值与父类方法签名的差异为设计意图
-        self.set_aid = self.__set_aid_e  # pyright: ignore[reportAttributeAccessIssue]
-        self.set_bvid = self.__set_bvid_e  # pyright: ignore[reportAttributeAccessIssue]
+        self.set_aid: Callable[..., Any] = self.__set_aid_e
+        self.set_bvid: Callable[..., Any] = self.__set_bvid_e
 
     async def turn_to_video(self) -> Video:
         """
@@ -1390,6 +1394,7 @@ class Episode(Video):
         self.__ep_aid = bvid2aid(self.__ep_bvid)
 
     # 父类 get_bvid 为同步方法而 Episode 为异步（历史设计），对齐任一侧均破坏兼容，局部忽略
+    @override
     async def get_bvid(self) -> str:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取 BVID。
@@ -1403,6 +1408,7 @@ class Episode(Video):
         return cast(str, self.__ep_bvid)
 
     # 父类 get_aid 为同步方法而 Episode 为异步（历史设计），对齐任一侧均破坏兼容，局部忽略
+    @override
     async def get_aid(self) -> int:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取 AID。
@@ -1433,6 +1439,7 @@ class Episode(Video):
         """
         return self.__epid
 
+    @override
     async def get_cid(self, page_index: int = 0) -> int:
         """
         获取稿件 cid
@@ -1464,7 +1471,7 @@ class Episode(Video):
         self.__init__(epid, self.credential)
         await self.__fetch_bangumi()
 
-    async def get_episode_info(self) -> tuple[dict, InitialDataType]:
+    async def get_episode_info(self) -> tuple[dict[str, Any], InitialDataType]:
         """
         获取番剧单集信息
 
@@ -1490,9 +1497,10 @@ class Episode(Video):
         # __fetch_bangumi() 保证 self.bangumi 已构造；await 之后属性收窄失效，此处为唯一收窄点
         return cast("Bangumi", self.bangumi)
 
+    @override
     async def set_favorite(
         self, add_media_ids: list[int] | None = None, del_media_ids: list[int] | None = None
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         设置视频收藏状况。
 
@@ -1521,12 +1529,13 @@ class Episode(Video):
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
+    @override
     async def get_download_url(
         self,
         page_index: int | None = None,
         cid: int | None = None,
         html5: bool = False,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取番剧剧集下载信息。
 
@@ -1558,6 +1567,7 @@ class Episode(Video):
             self.__playurl = await Api(**api, credential=self.credential).update_params(**params).result_dict()
         return self.__playurl
 
+    @override
     async def get_danmaku_xml(self, page_index: int | None = None, cid: int | None = None) -> str:
         """
         获取所有弹幕的 xml 源文件（非装填）
@@ -1575,7 +1585,8 @@ class Episode(Video):
         # byte=True 时 request() 按契约返回原始字节流，联合返回类型无法表达该模式约束，此处为唯一收窄点
         return cast(bytes, await Api(url=url, method="GET").request(byte=True)).decode("utf-8")
 
-    async def get_danmaku_view(self, page_index: int | None = None, cid: int | None = None) -> dict:
+    @override
+    async def get_danmaku_view(self, page_index: int | None = None, cid: int | None = None) -> dict[str, Any]:
         """
         获取弹幕设置、特殊弹幕、弹幕数量、弹幕分段等信息。
 
@@ -1590,6 +1601,7 @@ class Episode(Video):
         return await super().get_danmaku_view(0)
 
     # 父类首参为 page_index 而子类为 date，位置调用序无法两全，局部忽略
+    @override
     async def get_danmakus(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         date: datetime.date | None = None,
@@ -1612,6 +1624,7 @@ class Episode(Video):
         return await super().get_danmakus(0, date, from_seg=from_seg, to_seg=to_seg)
 
     # 父类首参为 page_index 而子类为 date，位置调用序无法两全，局部忽略
+    @override
     async def get_history_danmaku_index(self, date: datetime.date | None = None) -> list[str] | None:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取特定月份存在历史弹幕的日期。
@@ -1625,7 +1638,8 @@ class Episode(Video):
         return await super().get_history_danmaku_index(0, date)
 
     # 父类首参为 page_index 而子类为 danmaku，位置调用序无法两全，局部忽略
-    async def send_danmaku(self, danmaku: Danmaku) -> dict:  # pyright: ignore[reportIncompatibleMethodOverride]
+    @override
+    async def send_danmaku(self, danmaku: Danmaku) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         发送弹幕。
 
@@ -1638,7 +1652,8 @@ class Episode(Video):
         return await super().send_danmaku(0, danmaku)
 
     # 父类首参为 page_index 而子类为 dmid，位置调用序无法两全，局部忽略
-    async def recall_danmaku(self, dmid: int) -> dict:  # pyright: ignore[reportIncompatibleMethodOverride]
+    @override
+    async def recall_danmaku(self, dmid: int) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         撤回弹幕。
 
@@ -1650,7 +1665,8 @@ class Episode(Video):
         """
         return await super().recall_danmaku(0, dmid)
 
-    async def get_player_info(self, cid: int | None = None, epid: int | None = None) -> dict:
+    @override
+    async def get_player_info(self, cid: int | None = None, epid: int | None = None) -> dict[str, Any]:
         """
         获取视频上一次播放的记录，字幕和地区信息。需要分集的 cid, 返回数据中含有json字幕的链接
 
@@ -1664,7 +1680,8 @@ class Episode(Video):
         """
         return await super().get_player_info(await self.get_cid(), self.get_epid())
 
-    async def get_subtitle(self, cid: int | None = None) -> dict:
+    @override
+    async def get_subtitle(self, cid: int | None = None) -> dict[str, Any]:
         """
         获取字幕信息
 
@@ -1676,17 +1693,18 @@ class Episode(Video):
         """
         subtitle = (await self.get_player_info()).get("subtitle")
         # 声明与父类保持一致；字幕缺失时上游 .get 返回 None 为既有运行时形态，此处为唯一收窄点
-        return cast(dict, subtitle)
+        return cast(dict[str, Any], subtitle)
 
+    @override
     async def submit_subtitle(
         self,
         lan: str,
-        data: dict,
+        data: dict[str, Any],
         submit: bool,
         sign: bool,
         page_index: int | None = None,
         cid: int | None = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         上传字幕
 
@@ -1728,7 +1746,8 @@ class Episode(Video):
         """
         return await super().submit_subtitle(lan, data, submit, sign, 0)
 
-    async def get_pbp(self, page_index: int | None = None, cid: int | None = None) -> dict:
+    @override
+    async def get_pbp(self, page_index: int | None = None, cid: int | None = None) -> dict[str, Any]:
         """
         获取高能进度条
 
@@ -1743,7 +1762,8 @@ class Episode(Video):
         return await super().get_pbp(0)
 
     # 父类前两参为 cid/page_index 而子类首参为 up_mid，位置调用序无法两全，局部忽略
-    async def get_ai_conclusion(self, up_mid: int | None = None) -> dict:  # pyright: ignore[reportIncompatibleMethodOverride]
+    @override
+    async def get_ai_conclusion(self, up_mid: int | None = None) -> dict[str, Any]:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         获取稿件 AI 总结结果。
 

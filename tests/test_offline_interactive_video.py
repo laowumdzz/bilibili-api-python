@@ -125,7 +125,12 @@ def test_command_rejects_injection(malicious):
 def test_player_condition_and_command():
     """ivitools 播放器内的同名类应同样拒绝注入表达式（需 PyQt6 环境）。"""
     pytest.importorskip("PyQt6")
-    from bilibili_api.tools.ivitools import player
+    try:
+        from bilibili_api.tools.ivitools import player
+    except ImportError as exc:
+        # PyQt6 已安装但缺少系统图形运行库（如 Linux CI 无 libEGL）：本机无 GUI 运行环境，
+        # 用例无法执行；Windows / 桌面环境仍完整覆盖（特性 014 加入 PyQt6 dev 依赖后首次在 CI 触发）。
+        pytest.skip(f"PyQt6 运行库不可用：{exc}")
 
     var = player.InteractiveVariable(name="分数", var_id="$score", var_value=30)
     assert player.InteractiveJumpingCondition(var=[var], condition="$score > 10 && $score < 60").get_result() is True

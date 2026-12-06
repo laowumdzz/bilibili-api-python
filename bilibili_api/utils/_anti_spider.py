@@ -11,7 +11,7 @@ import json
 import random
 import struct
 import time
-from typing import cast
+from typing import Any, cast
 import urllib.parse
 
 from ..exceptions import (
@@ -57,7 +57,7 @@ class AntiSpiderCache:
                     )
         return (self._buvid3, self._buvid4)
 
-    async def get_bili_ticket(self, credential=None):
+    async def get_bili_ticket(self, credential: Credential | None = None):
         """获取 bili_ticket，过期时自动刷新（双重检查锁避免并发重复获取）"""
         if time.time() > int(self._bili_ticket_expires):
             self.invalidate_bili_ticket()
@@ -89,7 +89,7 @@ class AntiSpiderCache:
 anti_spider_cache = AntiSpiderCache()
 
 
-async def _get_spi_buvid() -> dict:
+async def _get_spi_buvid() -> dict[str, Any]:
     """
     调用 spi 接口获取新的 buvid3/buvid4
 
@@ -100,7 +100,7 @@ async def _get_spi_buvid() -> dict:
     client = get_client()
     resp = await client.request(method="GET", url=api["url"], headers=HEADERS.copy())
     # spi 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    return cast(dict, resp.json())["data"]
+    return cast(dict[str, Any], resp.json())["data"]
 
 
 """
@@ -136,19 +136,11 @@ async def _active_buvid(buvid3: str, buvid4: str) -> None:
         mp = [*list("123456789ABCDEF"), "10"]
         pck = [8, 4, 4, 4, 12]
 
-        def gen_part(x):
+        def gen_part(x: int):
             """从字符表中随机取 x 个字符组成一段。"""
             return "".join([random.choice(mp) for _ in range(x)])  # mimosa-ignore
 
         return "-".join([gen_part(size) for size in pck]) + str(t).ljust(5, "0") + "infoc"
-
-    def gen_b_lsid() -> str:
-        """生成 b_lsid cookie：8 位大写十六进制随机数 + 下划线 + 毫秒时间戳十六进制。"""
-        ret = ""
-        for _ in range(8):
-            ret += hex(random.randint(0, 15))[2:].upper()  # mimosa-ignore
-        ret = f"{ret}_{hex(get_time_milli())[2:].upper()}"
-        return ret
 
     def gen_buvid_fp(key: str, seed: int):
         """对 payload 字符串做 murmur3 哈希生成 buvid_fp 指纹。"""
@@ -431,12 +423,12 @@ async def _active_buvid(buvid3: str, buvid4: str) -> None:
         },
     )
     # 激活接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    data = cast(dict, resp.json())
+    data = cast(dict[str, Any], resp.json())
     if data["code"] != 0:
         raise ExClimbWuzhiException(data["code"], data["msg"])
 
 
-def _enc_dm(params: dict) -> dict:
+def _enc_dm(params: dict[str, Any]) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]  # 在 utils/_api.py:257 实际使用（R10 查证：跨模块使用点未被本规则计入，属检查器分析盲区，见 ledgers/dispositions.md B5 行）
     """
     为请求参数补充 dm_img 系列风控字段（模拟浏览器行为指纹，当前为空记录 + 随机占位串）。
 
@@ -458,7 +450,7 @@ def _enc_dm(params: dict) -> dict:
     return params
 
 
-def _enc_sign(paramsordata: dict) -> dict:
+def _enc_sign(paramsordata: dict[str, Any]) -> dict[str, Any]:  # pyright: ignore[reportUnusedFunction]  # 在 utils/_api.py:280,282 实际使用（同上：跨模块分析盲区，见 ledgers/dispositions.md B5 行）
     """
     为 APP 端请求计算 sign 签名：追加 appkey，按 key 排序拼接后与 appsec 一起做 MD5。
 
@@ -515,7 +507,7 @@ async def _get_bili_ticket(credential: Credential | None = None) -> str:
         cookies=credential.get_cookies(),
     )
     # bili_ticket 端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    return cast(dict, resp.json())["data"]["ticket"]
+    return cast(dict[str, Any], resp.json())["data"]["ticket"]
 
 
 ################################################## END Anti-Spider ##################################################

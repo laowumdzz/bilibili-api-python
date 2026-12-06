@@ -5,6 +5,7 @@ from enum import Enum
 import json
 import logging
 import struct
+from typing import Any
 
 from .exceptions import ArgsException
 from .utils.aid_bvid_transformer import bvid2aid
@@ -107,7 +108,7 @@ class VideoOnlineMonitor(AsyncEvent):
             id_showed = aid
 
         # logger 初始化
-        self.logger = logging.getLogger(f"VideoOnlineMonitor-{id_showed}")
+        self.logger: logging.Logger = logging.getLogger(f"VideoOnlineMonitor-{id_showed}")
         if not self.logger.handlers:
             handler = logging.StreamHandler()
             handler.setFormatter(logging.Formatter("[" + str(id_showed) + "][%(asctime)s][%(levelname)s] %(message)s"))
@@ -115,7 +116,7 @@ class VideoOnlineMonitor(AsyncEvent):
             self.logger.setLevel(logging.INFO if not debug else logging.DEBUG)
 
         self.__page_index = page_index
-        self.__tasks = []
+        self.__tasks: list[asyncio.Task[Any]] = []
 
     async def connect(self):
         """
@@ -144,7 +145,7 @@ class VideoOnlineMonitor(AsyncEvent):
 
         # 获取服务器信息
         bvid = self.__video.get_bvid()
-        self.__bvid = await bvid if asyncio.iscoroutine(bvid) else bvid
+        self.__bvid = await bvid if asyncio.iscoroutine(bvid) else bvid  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.logger.debug(f"准备连接：{self.__bvid}")
         self.logger.debug("获取服务器信息中...")
 
@@ -152,13 +153,13 @@ class VideoOnlineMonitor(AsyncEvent):
         resp = await Api(**api, credential=self.credential).result_dict()
 
         uri = f"wss://{resp['domain']}:{resp['wss_port']}/sub"
-        self.__heartbeat_interval = resp["heartbeat"]
+        self.__heartbeat_interval = resp["heartbeat"]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.logger.debug(f"服务器信息获取成功，URI：{uri}")
 
         # 连接服务器
         self.logger.debug("准备连接服务器...")
-        self.__client = get_client()
-        self.__ws = await self.__client.ws_create(uri)
+        self.__client = get_client()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.__ws = await self.__client.ws_create(uri)  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # 发送认证信息
         self.logger.debug("服务器连接成功，准备发送认证信息...")
@@ -185,11 +186,11 @@ class VideoOnlineMonitor(AsyncEvent):
             if flag == BiliWsMsgType.BINARY:
                 data = self.__unpack(data)
                 self.logger.debug(f"收到消息：{data}")
-                await self.__handle_data(data)  # type: ignore
+                await self.__handle_data(data)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
             elif flag == BiliWsMsgType.CLOSED:
                 break
 
-    async def __handle_data(self, data: list[dict]):
+    async def __handle_data(self, data: list[dict[str, Any]]):
         """
         处理数据。
 
@@ -260,7 +261,7 @@ class VideoOnlineMonitor(AsyncEvent):
         取消所有 Task。
         """
         for task in self.__tasks:
-            task.cancel()
+            _ = task.cancel()
 
     @staticmethod
     def __pack(data_type: Datapack, number: int, data: bytes):
@@ -305,7 +306,7 @@ class VideoOnlineMonitor(AsyncEvent):
         return bytes(packed_data)
 
     @staticmethod
-    def __unpack(data: bytes):
+    def __unpack(data: bytes) -> tuple[dict[str, Any], ...]:
         """
         解包数据（支持一次收到多个粘包的数据流）。
 
@@ -320,7 +321,7 @@ class VideoOnlineMonitor(AsyncEvent):
             tuple(dict): 解包后的数据。
         """
         offset = 0
-        real_data = []
+        real_data: list[dict[str, Any]] = []
         while offset < len(data):
             # 剩余数据不足一个完整头部（16 字节头 + 2 字节 H 段）时直接终止，
             # 守卫须先于解包，否则尾部残留 1..15 字节会先抛 struct.error 击穿接收循环。

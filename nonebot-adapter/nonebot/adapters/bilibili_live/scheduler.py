@@ -162,18 +162,18 @@ class ConnectionScheduler:
             persist_credential (Callable[[int, Any], Awaitable[None]] | None, optional):
                 刷新成功后的凭据写回回调. Defaults to None.
         """
-        self.config = config
-        self.pool = pool
-        self.ops = ops
-        self._clock = clock if clock is not None else time.monotonic
-        self._sleep = sleep if sleep is not None else asyncio.sleep
-        self._persist_credential = persist_credential
+        self.config: NoneBotLiveConfig = config
+        self.pool: AccountPool = pool
+        self.ops: SchedulerOps = ops
+        self._clock: Callable[[], float] = clock if clock is not None else time.monotonic
+        self._sleep: Callable[[float], Awaitable[None]] = sleep if sleep is not None else asyncio.sleep
+        self._persist_credential: Callable[[int, Any], Awaitable[None]] | None = persist_credential
         self.subscriptions: dict[int, RoomSubscription] = {}
-        self._semaphore = asyncio.Semaphore(config.max_concurrent_connects)
-        self._closed = False
+        self._semaphore: asyncio.Semaphore = asyncio.Semaphore(config.max_concurrent_connects)
+        self._closed: bool = False
         self._background: set[asyncio.Task[Any]] = set()
-        self._connect_calls = 0
-        self._connect_peak = 0
+        self._connect_calls: int = 0
+        self._connect_peak: int = 0
 
     @property
     def connect_peak(self) -> int:
@@ -225,10 +225,10 @@ class ConnectionScheduler:
             subscription for subscription in self.subscriptions.values() if subscription.policy is ConnectionPolicy.ON
         ]
         if on_rooms:
-            await asyncio.gather(*(self.connect(subscription) for subscription in on_rooms))
-            self._spawn(self._retry_loop())
+            _ = await asyncio.gather(*(self.connect(subscription) for subscription in on_rooms))
+            _ = self._spawn(self._retry_loop())
         if any(subscription.policy is ConnectionPolicy.AUTO for subscription in self.subscriptions.values()):
-            self._spawn(self._auto_loop())
+            _ = self._spawn(self._auto_loop())
 
     def _spawn(self, coroutine: Awaitable[None]) -> asyncio.Task[Any]:
         """
@@ -303,7 +303,7 @@ class ConnectionScheduler:
         log(
             "WARNING",
             f"房间 {subscription.room_display_id} 失败（{failure.value}，"
-            f"账号 {redact_credential(uid)}）：{type(error).__name__}",
+            + f"账号 {redact_credential(uid)}）：{type(error).__name__}",
         )
         if failure in (FailureClass.CREDENTIAL, FailureClass.UNREFRESHABLE) and uid is not None:
             if failure is FailureClass.UNREFRESHABLE:
@@ -358,7 +358,7 @@ class ConnectionScheduler:
         if slot is None:
             return False
         try:
-            await self.pool.ensure_usable(uid, self._persist)
+            _ = await self.pool.ensure_usable(uid, self._persist)
         except Exception:
             return False
         return True
@@ -464,7 +464,7 @@ class ConnectionScheduler:
     async def _auto_loop(self) -> None:
         """AUTO 轮询主循环：每轮之后等待 `poll_interval`。"""
         while not self._closed:
-            await self.poll_once()
+            _ = await self.poll_once()
             await self._sleep(self.config.poll_interval)
 
     async def _retry_loop(self) -> None:
@@ -493,7 +493,7 @@ class ConnectionScheduler:
         log(
             "WARNING",
             f"账号 {redact_credential(dead_uid)} 不可用，{len(affected)} 个房间切换到 "
-            f"{redact_credential(next_slot.uid)}",
+            + f"{redact_credential(next_slot.uid)}",
         )
         for subscription in affected:
             await self.disconnect(subscription)
@@ -511,14 +511,14 @@ class ConnectionScheduler:
             return
         self._closed = True
         for task in list(self._background):
-            task.cancel()
+            _ = task.cancel()
         for task in list(self._background):
             with suppress(asyncio.CancelledError):
                 await task
         self._background.clear()
         for subscription in self.subscriptions.values():
             for task in list(subscription.tasks):
-                task.cancel()
+                _ = task.cancel()
             subscription.tasks.clear()
             if subscription.state is not RoomState.CLOSED:
                 with suppress(Exception):

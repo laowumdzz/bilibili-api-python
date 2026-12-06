@@ -184,7 +184,7 @@ def __register_all_clients():
 
     for module, client_name, settings in ALL_PROVIDED_CLIENTS[::-1]:
         try:
-            importlib.import_module(module)
+            _ = importlib.import_module(module)
         except ModuleNotFoundError:
             continue
         client_module = importlib.import_module(name=f".clients.{client_name}", package="bilibili_api")

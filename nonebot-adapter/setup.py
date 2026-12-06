@@ -38,5 +38,7 @@ setup(
         f"bilibili-api-python=={VERSION}",
         "nonebot2>=2.5.0",
         "betterproto>=1.2.5,<2",
+        # 适配器直接导入 typing_extensions.override（特性 014 research.md R6）
+        "typing-extensions>=4.6.0",
     ],
 )

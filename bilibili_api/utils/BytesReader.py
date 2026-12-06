@@ -33,7 +33,7 @@ class BytesReader:
         """
         return self.__offset >= len(self.__stream)
 
-    def double(self, LE=False) -> float:  # pylint: disable=used-before-assignment
+    def double(self, LE: "bool" = False) -> float:  # pylint: disable=used-before-assignment
         """
         读 double。
 
@@ -47,7 +47,7 @@ class BytesReader:
         self.__offset += 8
         return data[0]
 
-    def float(self, LE=False) -> float:
+    def float(self, LE: "bool" = False) -> float:
         """
         读 float。
 
@@ -84,7 +84,7 @@ class BytesReader:
         self.__offset += 1
         return data
 
-    def string(self, encoding="utf8") -> str:
+    def string(self, encoding: str = "utf8") -> str:
         """
         读 string。
 
@@ -122,7 +122,7 @@ class BytesReader:
         self.__offset += str_len
         return data
 
-    def fixed16(self, LE=False) -> int:
+    def fixed16(self, LE: "bool" = False) -> int:
         """
         读 Fixed int16。
 
@@ -136,7 +136,7 @@ class BytesReader:
         self.__offset += 2
         return data[0]
 
-    def fixed32(self, LE=False) -> int:
+    def fixed32(self, LE: "bool" = False) -> int:
         """
         读 Fixed int32.
 
@@ -150,7 +150,7 @@ class BytesReader:
         self.__offset += 4
         return data[0]
 
-    def fixed64(self, LE=False) -> int:
+    def fixed64(self, LE: "bool" = False) -> int:
         """
         读 Fixed int64。
 
@@ -164,7 +164,7 @@ class BytesReader:
         self.__offset += 8
         return data[0]
 
-    def ufixed16(self, LE=False) -> int:
+    def ufixed16(self, LE: "bool" = False) -> int:
         """
         读 Unsigned fixed Int16。
 
@@ -178,7 +178,7 @@ class BytesReader:
         self.__offset += 2
         return data[0]
 
-    def ufixed32(self, LE=False) -> int:
+    def ufixed32(self, LE: "bool" = False) -> int:
         """
         读 Unsigned fixed Int32。
 
@@ -192,7 +192,7 @@ class BytesReader:
         self.__offset += 4
         return data[0]
 
-    def ufixed64(self, LE=False) -> int:
+    def ufixed64(self, LE: "bool" = False) -> int:
         """
         读 Unsigned fixed Int64。
 

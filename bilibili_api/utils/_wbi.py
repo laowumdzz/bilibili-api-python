@@ -9,7 +9,7 @@ import asyncio
 from functools import reduce
 import hashlib
 import time
-from typing import ClassVar, cast
+from typing import Any, ClassVar, cast
 import urllib.parse
 
 from ._credential import Credential
@@ -75,7 +75,7 @@ class WbiManager:
     @classmethod
     async def get_end_result(
         cls,
-        params: dict,
+        params: dict[str, Any],
         credential: Credential | None = None,
     ) -> dict[str, str | int]:
         """
@@ -109,7 +109,7 @@ class WbiManager:
         Returns:
             str: 32 位 mixin key
         """
-        await cls._get_wbi_keys(credential)
+        _ = await cls._get_wbi_keys(credential)
         return cls._mixin_key
 
     @classmethod
@@ -146,7 +146,7 @@ class WbiManager:
                 cookies=credential.get_cookies(),
             )
             # nav 接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-            nav_data: dict = cast(dict, nav_resp.json())["data"]
+            nav_data: dict[str, Any] = cast(dict[str, Any], nav_resp.json())["data"]
             img_key: str = nav_data["wbi_img"]["img_url"].rsplit("/", 1)[1].split(".")[0]
             sub_key: str = nav_data["wbi_img"]["sub_url"].rsplit("/", 1)[1].split(".")[0]
             cls._img_key = img_key
@@ -192,7 +192,7 @@ class WbiManager:
             mixin_key = cls._mixin_key
         else:
             mixin_key = cls._get_mixin_key(img_key + sub_key)
-        params.pop("w_rid", None)  # -403 重试时先把原有 w_rid 去除
+        _ = params.pop("w_rid", None)  # -403 重试时先把原有 w_rid 去除
         params["wts"] = round(time.time())  # 添加 wts 字段
         params = dict(sorted(params.items()))  # 按照 key 重排参数
         # 过滤 value 中的 "!'()*" 字符（translate 表删除，替代逐字符 filter）

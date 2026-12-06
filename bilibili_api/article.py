@@ -8,10 +8,11 @@ from copy import copy
 from enum import Enum
 import html
 import re
-from typing import TYPE_CHECKING, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, TypeVar, cast, overload
 from urllib.parse import unquote
 
 from bs4 import BeautifulSoup, Tag, element
+from typing_extensions import override
 import yaml
 from yarl import URL
 
@@ -123,14 +124,14 @@ class ArticleList:
         """
         return self.__rlid
 
-    async def get_content(self) -> dict:
+    async def get_content(self) -> dict[str, Any]:
         """
         获取专栏文集文章列表
 
         Returns:
             dict: 调用 API 返回的结果
         """
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["list"]
         params = {"id": self.__rlid}
@@ -157,7 +158,7 @@ class Article:
         self.__meta = None
         self.__cvid = cvid
         self.__has_parsed: bool = False
-        self.__get_all_data: dict | None = None
+        self.__get_all_data: dict[str, Any] | None = None
 
     async def turn_to_dynamic(self) -> "dynamic.Dynamic":
         """
@@ -171,7 +172,7 @@ class Article:
             Dynamic: 动态实例
         """
         if cache_pool.article2dynamic.get(self.get_cvid()) is None:
-            await self.get_all()
+            _ = await self.get_all()
         return dynamic.Dynamic(
             dynamic_id=cache_pool.article2dynamic.get(self.get_cvid()),
             credential=self.credential,
@@ -189,7 +190,7 @@ class Article:
             Opus: 动态实例
         """
         if cache_pool.article2dynamic.get(self.get_cvid()) is None:
-            await self.get_all()
+            _ = await self.get_all()
         return opus.Opus(
             opus_id=cache_pool.article2dynamic.get(self.get_cvid()),
             credential=self.credential,
@@ -203,7 +204,7 @@ class Article:
             bool: 是否为笔记
         """
         if cache_pool.article_is_note.get(self.get_cvid()) is None:
-            await self.get_all()
+            _ = await self.get_all()
         return cache_pool.article_is_note.get(self.get_cvid())
 
     def turn_to_note(self) -> "Note":
@@ -253,7 +254,7 @@ class Article:
         content = f"---\n{meta_yaml}\n---\n\n{content}"
         return content
 
-    def json(self) -> dict:
+    def json(self) -> dict[str, Any]:
         """
         转换为 JSON 数据
 
@@ -282,7 +283,7 @@ class Article:
 
         document = BeautifulSoup(f"<div>{resp['readInfo']['content']}</div>", "lxml")
 
-        async def parse(el: BeautifulSoup | Tag):
+        async def parse(el: BeautifulSoup | Tag) -> list[Node]:
             """
             递归解析专栏 HTML 元素为节点树。
 
@@ -295,16 +296,16 @@ class Article:
             Returns:
                 list[Node]: 解析出的节点列表
             """
-            node_list = []
+            node_list: list[Node] = []
 
-            for e in el.contents:  # type: ignore
+            for e in el.contents:
                 if type(e) is element.NavigableString:
                     # 文本节点
-                    node = TextNode(e)  # type: ignore
+                    node = TextNode(e)
                     node_list.append(node)
                     continue
 
-                e: BeautifulSoup = e
+                e = cast(Tag, e)  # NavigableString 已由上方分支 continue 排除，余下必为 Tag
                 if e.name == "p":
                     # 段落
                     node = ParagraphNode()
@@ -358,7 +359,8 @@ class Article:
                             node = FontSizeNode()
                             node_list.append(node)
 
-                            node.size = int(re.search(r"font-size-(\d\d)", className)[1])  # type: ignore
+                            font_size_text = int(cast(str, re.search(r"font-size-(\d\d)", className)[1]))  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中；typeshed __getitem__ 返回 str | Any 的单点收窄
+                            node.size = int(font_size_text)
                             node.children = await parse(e)
 
                         elif "color" in className:
@@ -366,8 +368,8 @@ class Article:
                             node = ColorNode()
                             node_list.append(node)
 
-                            color_text = re.search("color-(.*);?", className)[1]  # type: ignore
-                            node.color = ARTICLE_COLOR_MAP[color_text]
+                            color_match = cast(str, re.search("color-(.*);?", className)[1])  # pyright: ignore[reportOptionalSubscript]  # 前缀分支已判存在，search 必命中；typeshed __getitem__ 返回 str | Any 的单点收窄
+                            node.color = ARTICLE_COLOR_MAP[color_match]
 
                             node.children = await parse(e)
                         else:
@@ -386,7 +388,7 @@ class Article:
                         className = e.attrs["class"]
 
                         if "img-box" in className:
-                            img_el: BeautifulSoup = e.find("img")  # type: ignore
+                            img_el: Tag | None = e.find("img")
                             if img_el is None:
                                 pass
                             elif "class" in img_el.attrs:
@@ -458,32 +460,32 @@ class Article:
                                     node = ImageNode()
                                     node_list.append(node)
 
-                                    node.url = e.find("img").attrs["data-src"]  # type: ignore
+                                    node.url = str(e.find("img").attrs["data-src"])  # pyright: ignore[reportOptionalMemberAccess]  # 既有运行形态：img 缺失时沿 At 的链式取值短路（bs4 find 返回 Tag | None）
 
-                                    figcaption_el: BeautifulSoup = e.find("figcaption")  # type: ignore
+                                    figcaption_el: Tag | None = e.find("figcaption")
 
                                     if figcaption_el:
                                         if figcaption_el.contents:
-                                            node.alt = figcaption_el.contents[0]  # type: ignore
+                                            node.alt = figcaption_el.contents[0]  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
                             else:
                                 # 图片节点
                                 node = ImageNode()
                                 node_list.append(node)
 
-                                node.url = e.find("img").attrs["src"]  # type: ignore
+                                node.url = str(e.find("img").attrs["src"])  # pyright: ignore[reportOptionalMemberAccess]  # 同上：bs4 find 可返回 None，沿既有运行形态
 
-                                figcaption_el: BeautifulSoup = e.find("figcaption")  # type: ignore
+                                figcaption_el = e.find("figcaption")
 
                                 if figcaption_el:
                                     if figcaption_el.contents:
-                                        node.alt = figcaption_el.contents[0]  # type: ignore
+                                        node.alt = figcaption_el.contents[0]  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
 
                         elif "code-box" in className:
                             # 代码块
                             node = CodeNode()
                             node_list.append(node)
 
-                            pre_el: BeautifulSoup = e.find("pre")  # type: ignore
+                            pre_el: BeautifulSoup = e.find("pre")  # pyright: ignore[reportAssignmentType]  # 解析产物形态宽于节点属性声明的既有形态
                             node.lang = str(pre_el.attrs["data-lang"]).split("@")[0].lower()
                             node.code = unquote(str(pre_el.attrs["codecontent"]))
 
@@ -538,20 +540,20 @@ class Article:
                         node_list.append(node)
 
                         node.url = str(e.attrs["href"])
-                        node.text = e.contents[0]  # type: ignore
+                        node.text = e.contents[0]  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
 
                 elif e.name == "img":
-                    className = e.attrs.get("class") or []
+                    img_class_name: list[str] | str = e.attrs.get("class") or []
 
-                    if "latex" in className:
+                    if "latex" in img_class_name:
                         # 公式
                         node = LatexNode()
-                        node.code = unquote(e["alt"])  # type: ignore
+                        node.code = unquote(e["alt"])  # pyright: ignore[reportArgumentType]  # 解析产物直传的既有形态
                         node_list.append(node)
                     else:
                         # 图片
                         node = ImageNode()
-                        node.url = e.attrs.get("data-src")  # type: ignore
+                        node.url = e.attrs.get("data-src")  # pyright: ignore[reportAttributeAccessIssue]  # bs4 无类型信息边界（find / attrs 取值）的既有运行形态
                         node_list.append(node)
 
                 elif e.name == "div":
@@ -567,7 +569,7 @@ class Article:
         self.__children = await parse(cast(Tag, document.find("div")))
         self.__has_parsed = True
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取专栏信息
 
@@ -579,7 +581,7 @@ class Article:
         params = {"id": self.__cvid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_detail(self) -> dict:
+    async def get_detail(self) -> dict[str, Any]:
         """
         获取专栏详细信息
 
@@ -591,7 +593,7 @@ class Article:
         params = {"id": self.__cvid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_all(self) -> dict:
+    async def get_all(self) -> dict[str, Any]:
         """
         一次性获取专栏尽可能详细数据，包括原始内容、标签、发布时间、标题、相关专栏推荐等
 
@@ -610,7 +612,7 @@ class Article:
             )
         return self.__get_all_data
 
-    async def set_like(self, status: bool = True) -> dict:
+    async def set_like(self, status: bool = True) -> dict[str, Any]:
         """
         设置专栏点赞状态
 
@@ -626,7 +628,7 @@ class Article:
         data = {"id": self.__cvid, "type": 1 if status else 2}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def set_favorite(self, status: bool = True) -> dict:
+    async def set_favorite(self, status: bool = True) -> dict[str, Any]:
         """
         设置专栏收藏状态
 
@@ -643,7 +645,7 @@ class Article:
         data = {"id": self.__cvid}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def add_coins(self) -> dict:
+    async def add_coins(self) -> dict[str, Any]:
         """
         给专栏投币，目前只能投一个
 
@@ -668,12 +670,12 @@ class Node:
         pass
 
     @overload
-    def markdown(self) -> str:  # type: ignore
+    def markdown(self) -> str:  # pyright: ignore[reportInconsistentOverload, reportNoOverloadImplementation]  # 重载联合收窄的既有运行形态
         """将节点转换为 Markdown 文本。"""
         pass
 
     @overload
-    def json(self) -> dict:  # type: ignore
+    def json(self) -> dict[str, Any]:  # pyright: ignore[reportInconsistentOverload, reportNoOverloadImplementation]  # Any 载荷直传的既有运行形态
         """将节点转换为 JSON 数据。"""
         pass
 
@@ -683,9 +685,11 @@ class ParagraphNode(Node):
 
     def __init__(self):
         """初始化子节点列表与默认对齐方式（左对齐）。"""
-        self.children = []
-        self.align = "left"
+        super().__init__()
+        self.children: list[Node] = []
+        self.align: str = "left"
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 段落文本
@@ -696,6 +700,7 @@ class ParagraphNode(Node):
         content = "".join([node.markdown() for node in self.children])
         return content + "\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -714,8 +719,10 @@ class HeadingNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 二级标题
@@ -728,6 +735,7 @@ class HeadingNode(Node):
             return ""
         return f"## {text}\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -746,8 +754,10 @@ class BlockquoteNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 引用块
@@ -761,6 +771,7 @@ class BlockquoteNode(Node):
 
         return t
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -779,8 +790,10 @@ class ItalicNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 斜体文本
@@ -793,6 +806,7 @@ class ItalicNode(Node):
             return ""
         return f" *{text}* "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -811,8 +825,10 @@ class BoldNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 加粗文本
@@ -825,6 +841,7 @@ class BoldNode(Node):
             return ""
         return f" **{t.lstrip().rstrip()}** "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -843,8 +860,10 @@ class DelNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 删除线文本
@@ -857,6 +876,7 @@ class DelNode(Node):
             return ""
         return f" ~~{text}~~ "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -875,8 +895,10 @@ class UnderlineNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 下划线文本（LaTeX 语法）
@@ -889,6 +911,7 @@ class UnderlineNode(Node):
             return ""
         return " $\\underline{" + text + "}$ "
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -907,8 +930,10 @@ class UlNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 无序列表
@@ -918,6 +943,7 @@ class UlNode(Node):
         """
         return "\n".join(["- " + node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -936,8 +962,10 @@ class OlNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 有序列表
@@ -945,11 +973,12 @@ class OlNode(Node):
         Returns:
             str: Markdown 内容
         """
-        t = []
+        t: list[str] = []
         for i, node in enumerate(self.children):
             t.append(f"{i + 1}. {node.markdown()}")
         return "\n".join(t)
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -968,8 +997,10 @@ class LiNode(Node):
 
     def __init__(self):
         """初始化子节点列表。"""
-        self.children = []
+        super().__init__()
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本（列表前缀由父节点添加）
@@ -979,6 +1010,7 @@ class LiNode(Node):
         """
         return "".join([node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -997,9 +1029,11 @@ class ColorNode(Node):
 
     def __init__(self):
         """初始化颜色值（默认黑色）与子节点列表。"""
-        self.color = "000000"
-        self.children = []
+        super().__init__()
+        self.color: str = "000000"
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本（Markdown 无颜色语法，仅透传子节点内容）
@@ -1009,6 +1043,7 @@ class ColorNode(Node):
         """
         return "".join([node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1028,9 +1063,11 @@ class FontSizeNode(Node):
 
     def __init__(self):
         """初始化字号（默认 16）与子节点列表。"""
-        self.size = 16
-        self.children = []
+        super().__init__()
+        self.size: int = 16
+        self.children: list[Node] = []
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本（Markdown 无字号语法，仅透传子节点内容）
@@ -1040,6 +1077,7 @@ class FontSizeNode(Node):
         """
         return "".join([node.markdown() for node in self.children])
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1065,8 +1103,10 @@ class TextNode(Node):
         Args:
             text (str): 文本内容
         """
-        self.text = text
+        super().__init__()
+        self.text: str = text
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 文本，处理空格/不间断空格并转义 Markdown 特殊字符
@@ -1083,6 +1123,7 @@ class TextNode(Node):
             txt = txt.replace(c, "\\" + c)
         return txt
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1098,9 +1139,11 @@ class ImageNode(Node):
 
     def __init__(self):
         """初始化图片 URL 与替代文本。"""
-        self.url = ""
-        self.alt = ""
+        super().__init__()
+        self.url: str = ""
+        self.alt: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 图片语法，协议缺失时自动补全 https，并转义 alt 中的方括号
@@ -1113,6 +1156,7 @@ class ImageNode(Node):
         alt = self.alt.replace("[", "\\[")
         return f"![{alt}]({self.url})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据，协议缺失时自动补全 https
@@ -1130,8 +1174,10 @@ class LatexNode(Node):
 
     def __init__(self):
         """初始化公式代码。"""
-        self.code = ""
+        super().__init__()
+        self.code: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 公式（$$...$$ 或 $...$）
@@ -1146,6 +1192,7 @@ class LatexNode(Node):
             # 行内公式
             return f"${self.code}$"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1161,9 +1208,11 @@ class CodeNode(Node):
 
     def __init__(self):
         """初始化代码内容与语言。"""
-        self.code = ""
-        self.lang = ""
+        super().__init__()
+        self.code: str = ""
+        self.lang: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 代码块（先反转义 HTML 实体）
@@ -1174,6 +1223,7 @@ class CodeNode(Node):
         self.code = html.unescape(self.code)
         return f"```{self.lang if self.lang else ''}\n{self.code}\n```\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据（先反转义 HTML 实体）
@@ -1193,8 +1243,10 @@ class VideoCardNode(Node):
 
     def __init__(self):
         """初始化稿件 aid。"""
-        self.aid = 0
+        super().__init__()
+        self.aid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向视频页的 Markdown 链接
@@ -1204,6 +1256,7 @@ class VideoCardNode(Node):
         """
         return f"[视频 av{self.aid}](https://www.bilibili.com/av{self.aid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1219,8 +1272,10 @@ class ArticleCardNode(Node):
 
     def __init__(self):
         """初始化专栏 cvid。"""
-        self.cvid = 0
+        super().__init__()
+        self.cvid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向专栏页的 Markdown 链接
@@ -1230,6 +1285,7 @@ class ArticleCardNode(Node):
         """
         return f"[文章 cv{self.cvid}](https://www.bilibili.com/read/cv{self.cvid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1245,8 +1301,10 @@ class BangumiCardNode(Node):
 
     def __init__(self):
         """初始化剧集 epid。"""
-        self.epid = 0
+        super().__init__()
+        self.epid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向番剧播放页的 Markdown 链接
@@ -1256,6 +1314,7 @@ class BangumiCardNode(Node):
         """
         return f"[番剧 ep{self.epid}](https://www.bilibili.com/bangumi/play/ep{self.epid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1271,8 +1330,10 @@ class MusicCardNode(Node):
 
     def __init__(self):
         """初始化音频 auid。"""
-        self.auid = 0
+        super().__init__()
+        self.auid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向音频页的 Markdown 链接
@@ -1282,6 +1343,7 @@ class MusicCardNode(Node):
         """
         return f"[音乐 au{self.auid}](https://www.bilibili.com/audio/au{self.auid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1297,8 +1359,10 @@ class ShopCardNode(Node):
 
     def __init__(self):
         """初始化商品 pwid。"""
-        self.pwid = 0
+        super().__init__()
+        self.pwid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向会员购商品页的 Markdown 链接
@@ -1308,6 +1372,7 @@ class ShopCardNode(Node):
         """
         return f"[会员购 {self.pwid}](https://show.bilibili.com/platform/detail.html?id={self.pwid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1323,8 +1388,10 @@ class ComicCardNode(Node):
 
     def __init__(self):
         """初始化漫画 mcid。"""
-        self.mcid = 0
+        super().__init__()
+        self.mcid: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向漫画详情页的 Markdown 链接
@@ -1334,6 +1401,7 @@ class ComicCardNode(Node):
         """
         return f"[漫画 mc{self.mcid}](https://manga.bilibili.com/m/detail/mc{self.mcid})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1349,8 +1417,10 @@ class LiveCardNode(Node):
 
     def __init__(self):
         """初始化直播间 room_id。"""
-        self.room_id = 0
+        super().__init__()
+        self.room_id: int = 0
 
+    @override
     def markdown(self):
         """
         序列化为指向直播间的 Markdown 链接
@@ -1360,6 +1430,7 @@ class LiveCardNode(Node):
         """
         return f"[直播 {self.room_id}](https://live.bilibili.com/{self.room_id})\n\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1375,9 +1446,11 @@ class AnchorNode(Node):
 
     def __init__(self):
         """初始化链接地址与显示文本。"""
-        self.url = ""
-        self.text = ""
+        super().__init__()
+        self.url: str = ""
+        self.text: str = ""
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 链接，转义显示文本中的方括号
@@ -1388,6 +1461,7 @@ class AnchorNode(Node):
         text = self.text.replace("[", "\\[")
         return f"[{text}]({self.url})"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据
@@ -1403,8 +1477,10 @@ class SeparatorNode(Node):
 
     def __init__(self):
         """分割线节点无属性，无需初始化。"""
+        super().__init__()
         pass
 
+    @override
     def markdown(self):
         """
         序列化为 Markdown 分割线
@@ -1414,6 +1490,7 @@ class SeparatorNode(Node):
         """
         return "\n------\n"
 
+    @override
     def json(self):
         """
         序列化为 JSON 数据

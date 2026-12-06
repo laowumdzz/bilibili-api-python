@@ -1,3 +1,5 @@
+from typing_extensions import override
+
 """
 bilibili_api.exceptions.ApiException
 
@@ -12,7 +14,8 @@ class ApiException(Exception):
 
     def __init__(self, msg: str = "出现了错误，但是未说明具体原因。"):
         super().__init__(msg)
-        self.msg = msg
+        self.msg: str = msg
 
+    @override
     def __str__(self):
         return self.msg

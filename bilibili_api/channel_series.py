@@ -5,7 +5,7 @@ bilibili_api.channel_series
 """
 
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api, raise_for_statement
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 API_USER = get_api("user")
 API = get_api("channel-series")
 
-channel_meta_cache = {}
+channel_meta_cache: dict[str, dict[str, Any]] = {}
 
 
 class ChannelOrder(Enum):
@@ -76,15 +76,15 @@ class ChannelSeries:
         """
         global channel_meta_cache
         raise_for_statement(id_ != -1)
-        raise_for_statement(type_ is not None)
+        raise_for_statement(type_ is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 运行时可选值的防呆校验（声明为非可选的既有形态），保留
         from .user import User
 
         self.__uid = uid
-        self.is_new = type_.value
-        self.id_ = id_
-        self.owner = User(self.__uid, credential=credential)
+        self.is_new: int = type_.value
+        self.id_: int = id_
+        self.owner: User = User(self.__uid, credential=credential)
         self.credential: Credential = credential if credential else Credential()
-        self.meta = None
+        self.meta: dict[str, Any] | None = None
         if f"{type_.value}-{id_}" in channel_meta_cache.keys():
             self.meta = channel_meta_cache[f"{type_.value}-{id_}"]
 
@@ -99,13 +99,15 @@ class ChannelSeries:
             params = {"series_id": self.id_}
         resp = await Api(**api).update_params(**params).result_dict()
         if self.is_new:
-            self.meta = resp["info"]
-            self.meta["mid"] = resp["info"]["upper"]["mid"]
-            self.__uid = self.meta["mid"]
+            meta = resp["info"]
+            self.meta = meta
+            meta["mid"] = resp["info"]["upper"]["mid"]
+            self.__uid = meta["mid"]
             self.owner = User(self.__uid, credential=self.credential)
         else:
-            self.meta = resp["meta"]
-            self.__uid = self.meta["mid"]
+            meta = resp["meta"]
+            self.meta = meta
+            self.__uid = meta["mid"]
             self.owner = User(self.__uid, credential=self.credential)
 
     def get_type(self) -> ChannelSeriesType:
@@ -126,7 +128,7 @@ class ChannelSeries:
         """
         return self.id_
 
-    async def get_meta(self) -> dict:
+    async def get_meta(self) -> dict[str, Any]:
         """
         获取元数据
 
@@ -135,7 +137,7 @@ class ChannelSeries:
         """
         if not self.meta:
             await self.__fetch_meta()
-        return self.meta  # type: ignore
+        return self.meta  # pyright: ignore[reportReturnType]  # 联合返回的既有运行形态
 
     async def get_owner(self) -> "user.User":
         """
@@ -148,7 +150,7 @@ class ChannelSeries:
             await self.__fetch_meta()
         return self.owner
 
-    async def get_videos(self, sort: ChannelOrder = ChannelOrder.DEFAULT, pn: int = 1, ps: int = 100) -> dict:
+    async def get_videos(self, sort: ChannelOrder = ChannelOrder.DEFAULT, pn: int = 1, ps: int = 100) -> dict[str, Any]:
         """
         获取合集视频
         Args:
@@ -175,7 +177,7 @@ async def create_channel_series(
     keywords: list[str] | None = None,
     description: str = "",
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     新建一个视频列表 (旧版合集)
 
@@ -212,7 +214,7 @@ async def create_channel_series(
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def del_channel_series(series_id: int, credential: Credential) -> dict:
+async def del_channel_series(series_id: int, credential: Credential) -> dict[str, Any]:
     """
     删除视频列表(旧版合集)
 
@@ -232,7 +234,7 @@ async def del_channel_series(series_id: int, credential: Credential) -> dict:
         await ChannelSeries(type_=ChannelSeriesType.SERIES, id_=series_id, credential=credential).get_meta()
     )["total"]
     self_uid = (await get_self_info(credential))["mid"]
-    aids = []
+    aids: list[int] = []
     pages = series_total // 20 + (1 if (series_total % 20 != 0) else 0)
     for page in range(1, pages + 1, 1):
         page_info = await User(self_uid, credential).get_channel_videos_series(series_id, pn=page, ps=20)
@@ -247,7 +249,7 @@ async def del_channel_series(series_id: int, credential: Credential) -> dict:
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def add_aids_to_series(series_id: int, aids: list[int], credential: Credential) -> dict:
+async def add_aids_to_series(series_id: int, aids: list[int], credential: Credential) -> dict[str, Any]:
     """
     添加视频至视频列表(旧版合集)
 
@@ -275,7 +277,7 @@ async def add_aids_to_series(series_id: int, aids: list[int], credential: Creden
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def del_aids_from_series(series_id: int, aids: list[int], credential: Credential) -> dict:
+async def del_aids_from_series(series_id: int, aids: list[int], credential: Credential) -> dict[str, Any]:
     """
     从视频列表(旧版合集)删除视频
 
@@ -303,7 +305,9 @@ async def del_aids_from_series(series_id: int, aids: list[int], credential: Cred
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def set_follow_channel_season(season_id: int, status: bool = True, credential: Credential | None = None) -> dict:
+async def set_follow_channel_season(
+    season_id: int, status: bool = True, credential: Credential | None = None
+) -> dict[str, Any]:
     """
     设置是否订阅合集(新版)
 

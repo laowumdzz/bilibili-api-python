@@ -14,4 +14,4 @@ class ExClimbWuzhiException(ApiException):
 
     def __init__(self, code: int, msg: str):
         super().__init__()
-        self.msg = f"ExClimbWuzhi 失败，信息: {code} - {msg}"
+        self.msg: str = f"ExClimbWuzhi 失败，信息: {code} - {msg}"

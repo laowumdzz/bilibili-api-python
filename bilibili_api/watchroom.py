@@ -8,7 +8,9 @@ bilibili_api.watchroom
 
 from enum import Enum
 import time
-from typing import Union, cast
+from typing import Any, cast
+
+from typing_extensions import override
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api
@@ -62,9 +64,10 @@ class MessageSegment:
     """
 
     def __init__(self, msg: str, is_emoji: bool = False):
-        self.msg = msg
-        self.msg_type = MessageType.EMOJI if is_emoji else MessageType.PLAIN
+        self.msg: str = msg
+        self.msg_type: MessageType = MessageType.EMOJI if is_emoji else MessageType.PLAIN
 
+    @override
     def __repr__(self) -> str:
         if self.msg_type == MessageType.EMOJI:
             return f"[{self.msg}]"
@@ -84,16 +87,18 @@ class Message:
             else:
                 self.msg_list.append(msg)
 
-    def __add__(self, msg: Union[MessageSegment, "Message"]):
+    def __add__(self, msg: "MessageSegment | Message"):
         if isinstance(msg, MessageSegment):
             return Message(*self.msg_list, msg)
-        elif isinstance(msg, Message):
+        elif isinstance(msg, Message):  # pyright: ignore[reportUnnecessaryIsInstance]  # 联合收窄后看似恒真；末尾 raise TypeError 保留对注解外输入的显式拒绝，检查不可删
             return Message(*self.msg_list, *msg.msg_list)
-        raise TypeError
+        raise TypeError  # pyright: ignore[reportUnreachable]  # 联合穷尽后按注解不可达；保留对注解外输入的显式拒绝
 
+    @override
     def __str__(self) -> str:
         return "".join(str(msg) for msg in self.msg_list)
 
+    @override
     def __repr__(self) -> str:
         return str(self.msg_list)
 
@@ -127,7 +132,9 @@ class WatchRoom:
 
     async def __fetch_meta(self) -> None:
         params = {"room_id": self.get_room_id(), "platform": "web"}
-        info: dict = await Api(credential=self.credential, **API["info"]["info"]).update_params(**params).result_dict()
+        info: dict[str, Any] = (
+            await Api(credential=self.credential, **API["info"]["info"]).update_params(**params).result_dict()
+        )
         self.set_season_id(info["status"]["season_id"])
         self.set_episode_id(info["status"]["episode_id"])
 
@@ -182,7 +189,7 @@ class WatchRoom:
         """
         return self.__room_id
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取放映室信息，播放进度等
 
@@ -242,7 +249,7 @@ class WatchRoom:
         # 声明返回 None，无需返回 API 结果
         await Api(credential=self.credential, no_csrf=True, **api).update_data(**data).result
 
-    async def join(self, token: str = "") -> dict:
+    async def join(self, token: str = "") -> dict[str, Any]:
         """
         加入放映室
 
@@ -265,7 +272,7 @@ class WatchRoom:
         self.set_episode_id(res["episode_id"])
         return res
 
-    async def send(self, msg: Message) -> dict:
+    async def send(self, msg: Message) -> dict[str, Any]:
         """
         发送消息
 
@@ -287,7 +294,7 @@ class WatchRoom:
         api = API["operate"]["send"]
         return await Api(credential=self.credential, no_csrf=True, **api).update_data(**data).result_dict()
 
-    async def kickout(self, uid: int) -> dict:
+    async def kickout(self, uid: int) -> dict[str, Any]:
         """
         踢出放映室
 

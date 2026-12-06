@@ -4,6 +4,8 @@ bilibili_api.exceptions.NetworkException
 网络错误。
 """
 
+from typing_extensions import override
+
 from .ApiException import ApiException
 
 
@@ -21,8 +23,9 @@ class NetworkException(ApiException):
             msg (str):      状态消息。
         """
         super().__init__(msg)
-        self.status = status
-        self.msg = f"网络错误，状态码：{status} - {msg}。"
+        self.status: int = status
+        self.msg: str = f"网络错误，状态码：{status} - {msg}。"
 
+    @override
     def __str__(self):
         return self.msg

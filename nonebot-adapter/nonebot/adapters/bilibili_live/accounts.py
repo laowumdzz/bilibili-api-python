@@ -15,6 +15,8 @@ from collections.abc import Awaitable, Callable
 from enum import Enum
 import json
 
+from typing_extensions import override
+
 from bilibili_api.exceptions import (
     ArgsException,
     CookiesRefreshException,
@@ -58,8 +60,8 @@ async def build_pool_from_store(store: BaseCredentialStoreManager, config: NoneB
     if missing:
         raise ArgsException(
             f"配置引用的 uid 不在凭据存储中：{missing}。"
-            "请先用 SQLiteCredentialStoreManager.add_credential() 写入账号，"
-            "再在 BILIBILI_LIVE_BOTS 中以 uid 引用（见 README 迁移步骤）。"
+            + "请先用 SQLiteCredentialStoreManager.add_credential() 写入账号，"
+            + "再在 BILIBILI_LIVE_BOTS 中以 uid 引用（见 README 迁移步骤）。"
         )
     credentials: dict[int, Credential] = {}
     for uid in all_uids:
@@ -189,11 +191,12 @@ class AccountSlot:
             uid (int): 账号 uid（存储主键）。
             credential (Credential): 从存储取得的深拷贝快照。
         """
-        self.uid = uid
-        self.credential = credential
-        self.state = AccountState.AVAILABLE
+        self.uid: int = uid
+        self.credential: Credential = credential
+        self.state: AccountState = AccountState.AVAILABLE
         self.last_error: str | None = None
 
+    @override
     def __repr__(self) -> str:
         return f"AccountSlot({self.uid}, {self.state.value})"
 
@@ -348,7 +351,7 @@ class AccountPool:
             raise ArgsException(f"账号 {redact_credential(uid)} 已不可用")
         lock = self._refresh_locks.setdefault(uid, asyncio.Lock())
         async with lock:
-            if slot.state == AccountState.DEAD:
+            if slot.state == AccountState.DEAD:  # pyright: ignore[reportUnnecessaryComparison]  # 锁内复查：等待锁期间其他协程可能已将账号标记 DEAD，枚举字面量收窄跨 await / 锁边界不成立
                 raise ArgsException(f"账号 {redact_credential(uid)} 已不可用")
             try:
                 if await slot.credential.check_valid():

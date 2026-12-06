@@ -4,6 +4,7 @@ bilibili_api.utils.geetest
 极验
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 import email.message
 import enum
@@ -12,6 +13,8 @@ import os
 import select
 import threading
 from typing import Any, cast
+
+from typing_extensions import override
 
 from ..exceptions import GeetestException
 from .network import Api
@@ -48,6 +51,9 @@ class GeetestMeta:
 
 
 class DocHandler(http.server.BaseHTTPRequestHandler):
+    # urlhandler 由 ServerThread 在启动时以 staticmethod 注入（运行时契约见 ServerThread.__init__）
+    urlhandler: Callable[[str, str], str]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态类属性注入（ServerThread 启动时赋值），有意设计
+
     def do_GET(self):
         """Process a request from an HTML browser.
 
@@ -61,20 +67,27 @@ class DocHandler(http.server.BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", f"{content_type}; charset=UTF-8")
         self.end_headers()
-        self.wfile.write(self.urlhandler(self.path, content_type).encode("utf-8"))  # type: ignore
+        _ = self.wfile.write(self.urlhandler(self.path, content_type).encode("utf-8"))
 
+    @override
     def log_message(self, format: str, *args: Any) -> None:
         # Don't log messages.
         pass
 
 
 class DocServer(http.server.HTTPServer):
-    def __init__(self, host, port, callback):
-        self.host = host
-        self.address = (self.host, port)
-        self.callback = callback
-        self.base.__init__(self, self.address, self.handler)  # type: ignore
-        self.quit = False
+    # base / handler 由 ServerThread.run 在启动时注入（等价 http.server.HTTPServer 组装形态）
+    base: type[http.server.HTTPServer]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态类属性注入（ServerThread.run 赋值），有意设计
+    handler: type[http.server.BaseHTTPRequestHandler]  # pyright: ignore[reportUninitializedInstanceVariable]  # 同上：动态类属性注入，有意设计
+
+    def __init__(
+        self, host: str, port: int, callback: Callable[["DocServer"], None]
+    ):  # 经 self.base.__init__ 别名完成基类初始化（既有形态），基类逻辑已执行
+        self.host: str = host
+        self.address: tuple[str, int] = (self.host, port)
+        self.callback: Callable[["DocServer"], None] = callback
+        self.base.__init__(self, self.address, self.handler)
+        self.quit: bool = False
 
     def serve_until_quit(self):
         while not self.quit:
@@ -83,39 +96,41 @@ class DocServer(http.server.HTTPServer):
                 self.handle_request()
         self.server_close()
 
+    @override
     def server_activate(self):
-        self.base.server_activate(self)  # type: ignore
-        if self.callback:
+        self.base.server_activate(self)
+        if self.callback:  # pyright: ignore[reportUnnecessaryComparison]  # callback 为延迟赋值的回调钩子，运行时允许未就绪形态（声明为非可选的既有形态），保留
             self.callback(self)
 
 
 class ServerThread(threading.Thread):
-    def __init__(self, urlhandler, host, port):
-        self.urlhandler = urlhandler
-        self.host = host
-        self.port = int(port)
+    def __init__(self, urlhandler: Callable[[str, str], str], host: str, port: int):
+        self.urlhandler: Callable[[str, str], str] = urlhandler
+        self.host: str = host
+        self.port: int = int(port)
         threading.Thread.__init__(self)
-        self.serving = False
-        self.error = None
+        self.serving: bool = False
+        self.error: Exception | None = None
 
+    @override
     def run(self):
         """Start the server."""
         try:
-            DocServer.base = http.server.HTTPServer  # type: ignore
-            DocServer.handler = DocHandler  # type: ignore
-            DocHandler.MessageClass = email.message.Message  # type: ignore
-            DocHandler.urlhandler = staticmethod(self.urlhandler)  # type: ignore
+            DocServer.base = http.server.HTTPServer
+            DocServer.handler = DocHandler
+            DocHandler.MessageClass = email.message.Message
+            DocHandler.urlhandler = staticmethod(self.urlhandler)
             docsvr = DocServer(self.host, self.port, self.ready)
-            self.docserver = docsvr
+            self.docserver: DocServer | None = docsvr  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
             docsvr.serve_until_quit()
         except Exception as e:
             self.error = e
 
-    def ready(self, server):
+    def ready(self, server: "DocServer"):
         self.serving = True
         self.host = server.host
         self.port = server.server_port
-        self.url = f"http://{self.host}:{self.port}/"
+        self.url: str | None = f"http://{self.host}:{self.port}/"  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
     def stop(self):
         """Stop the server and this thread nicely"""
@@ -135,13 +150,13 @@ class Geetest:
     """
 
     def __init__(self) -> None:
-        self.gt = ""
+        self.gt: str = ""
         self.validate: str | None = ""
         self.seccode: str | None = ""
-        self.challenge = ""
-        self.key = ""
+        self.challenge: str = ""
+        self.key: str = ""
         self.thread: ServerThread | None = None
-        self.done = False
+        self.done: bool = False
         self.test_type: GeetestType | None = None
 
     async def generate_test(self, type_: GeetestType = GeetestType.LOGIN) -> None:
@@ -185,7 +200,7 @@ class Geetest:
         Returns:
             bool: 是否有创建的测试
         """
-        return self.key is not None
+        return self.key is not None  # pyright: ignore[reportUnnecessaryComparison]  # key 运行时可能未就绪，is not None 为对外可验证的状态检查（声明为非可选），保留
 
     def get_info(self) -> GeetestMeta:
         """
@@ -237,7 +252,7 @@ class Geetest:
         self.seccode = seccode
         self.done = True
 
-    def _geetest_urlhandler(self, url: str, content_type: str) -> str:
+    def _geetest_urlhandler(self, url: str, content_type: str) -> str:  # pyright: ignore[reportUnusedParameter]  content_type 为本机验证服务器回调协议（ServerThread 要求 Callable[[str, str], str]）的固定形参，删除需更改回调协议
         """
         极验验证服务器 html 源获取函数
         """

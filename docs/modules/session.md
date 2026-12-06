@@ -342,7 +342,7 @@ TypeError: 未提供事件类型。
 | name | type | description |
 | - | - | - |
 | `credential` | `Credential` | Credential |
-| `begin_ts` | `int` | 起始时间戳 |
+| `begin_ts` | `int, optional` | 起始时间戳（微秒）。Defaults to 调用时的当前时间. |
 
 **Returns:** `dict`:  调用 API 返回结果
 

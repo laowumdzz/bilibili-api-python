@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 import json
 import random
 import time
+from typing import Any
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api, get_deviceid
@@ -111,7 +112,7 @@ class BuyerInfo:
     isBuyerValid: bool = True
 
 
-async def get_project_info(project_id: int) -> dict:
+async def get_project_info(project_id: int) -> dict[str, Any]:
     """
     返回项目全部信息
 
@@ -135,7 +136,7 @@ async def get_available_sessions(project_id: int) -> list[Session]:
     Returns:
         list[Session]: 存放场次对象的list
     """
-    rtn_list = []
+    rtn_list: list[Session] = []
     project_info = await get_project_info(project_id)
     for v in project_info["screen_list"]:
         sess_obj = Session(id=v["id"], start_time=v["start_time"], formatted_time=v["name"])
@@ -153,7 +154,7 @@ async def get_available_sessions(project_id: int) -> list[Session]:
     return rtn_list
 
 
-async def get_all_buyer_info(credential: Credential) -> dict:
+async def get_all_buyer_info(credential: Credential) -> dict[str, Any]:
     """
     返回账号的全部身份信息
 
@@ -182,7 +183,7 @@ async def get_all_buyer_info_obj(credential: Credential) -> list[BuyerInfo]:
     return [BuyerInfo(**v) for v in res["list"]]
 
 
-def generate_clickPosition() -> dict:
+def generate_clickPosition() -> dict[str, Any]:
     """
     生成虚假的点击事件
 
@@ -223,7 +224,7 @@ class OrderTicket:
     session: Session
     ticket: Ticket
 
-    async def _get_create_order_payload(self) -> dict:
+    async def _get_create_order_payload(self) -> dict[str, Any]:
         """
         获取 create order API 所需的载荷
 

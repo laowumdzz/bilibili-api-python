@@ -3,7 +3,7 @@ from __future__ import annotations
 import base64
 from collections.abc import Callable
 import json
-from typing import Any, Literal, TypeVar, cast
+from typing import Any, Literal, Protocol, TypeGuard, TypeVar, cast
 
 from betterproto import (
     Casing,
@@ -45,7 +45,31 @@ COMMAND_TO_PB: dict[str, type[ProtoMessage]] = {}
 """需要 betterproto 解码的 cmd 到消息类的映射。"""
 
 
+class _ProtoMessageToDict(Protocol):
+    """betterproto `Message.to_dict` 的最小协议（上游存根返回裸 `dict`，类型参数缺失）。"""
+
+    def to_dict(self, casing: Casing = ..., include_default_values: bool = ...) -> dict[str, Any]:
+        """与 betterproto `Message.to_dict` 同形，返回 JSON 就绪的字典。"""
+        ...
+
+
 T = TypeVar("T")
+
+
+def _is_frame_dict(data: Any) -> TypeGuard[dict[str, Any]]:
+    """判别原始帧载荷是否为 JSON 对象。
+
+    pydantic `mode="before"` 校验器收到的载荷为 `Any`；直接 `isinstance(data, dict)`
+    会让检查器把 `Any` 收窄成 `dict[Unknown, Unknown]`，向下游扩散未知类型。
+    `TypeGuard` 把它收窄为 `dict[str, Any]`，运行时行为与 `isinstance` 完全一致。
+
+    Args:
+        data (Any): 原始帧载荷。
+
+    Returns:
+        TypeGuard[dict[str, Any]]: 载荷为字典时为真，并在真分支收窄类型。
+    """
+    return isinstance(data, dict)
 
 
 def cmd(cmd: str, proto: type[ProtoMessage] | None = None) -> Callable[[type[T]], type[T]]:
@@ -221,7 +245,7 @@ class DanmakuEvent(MessageEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         if "data" in data:
             # Openplatform DM
@@ -263,7 +287,7 @@ class DanmakuEvent(MessageEvent):
             emots = extra["emots"]
             content = data["info"][1]
             user = data["info"][0][15]["user"]
-            if isinstance(upower_emot_raw := data["info"][0][13], dict):
+            if _is_frame_dict(upower_emot_raw := data["info"][0][13]):
                 emoji = upower_emot_raw["emoticon_unique"].removeprefix("upower_")
                 emots = {
                     emoji: Emoticon(
@@ -379,7 +403,7 @@ class SuperChatEvent(MessageEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         data_ = data["data"]
         if "open_id" in data_:
@@ -466,7 +490,7 @@ class NoticeEvent(Event):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         return {
             "room_id": data["room_id"],
@@ -509,7 +533,7 @@ class _InteractWordEvent(NoticeEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         return _interact_word_validator(data)
 
@@ -539,7 +563,7 @@ class UserEnterEvent(_InteractWordEvent):
     @override
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         if isinstance(data["data"], InteractWordV2) or "open_id" not in data["data"]:
             return _interact_word_validator(data)
@@ -632,7 +656,7 @@ class GuardBuyEvent(NoticeEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         if "user_info" in data["data"]:
             data["data"]["uid"] = data["data"]["user_info"]["uid"]
@@ -682,7 +706,7 @@ class GuardBuyToastEvent(NoticeEvent, WebOnlyEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         return {
             "time": data["data"]["start_time"],
@@ -747,7 +771,7 @@ class SendGiftEvent(NoticeEvent, WebOnlyEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         data_obj = data["data"]
         if "open_id" in data_obj:
@@ -840,7 +864,7 @@ class SpecialGiftEvent(NoticeEvent, WebOnlyEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         return {
             "gifts": data["data"],
@@ -870,7 +894,7 @@ class LikeEvent(NoticeEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         if "open_id" in data["data"]:
             return {
@@ -920,7 +944,7 @@ class _DMInteraction(NoticeEvent, WebOnlyEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         data_ = json.loads(data["data"]["data"])
         return {
@@ -1196,7 +1220,7 @@ class OnlineRankEvent(NoticeEvent, WebOnlyEvent):
     @classmethod
     def validate(cls, data: dict[str, Any] | Any) -> Any:
         """把原始帧归一为事件字段。"""
-        if not isinstance(data, dict):
+        if not _is_frame_dict(data):
             return data
         return {
             "online_list": data["data"]["list"],
@@ -1722,9 +1746,13 @@ def packet_to_event(packet: Packet, room_id: int) -> Event:
         if (pb := COMMAND_TO_PB.get(cmd)) is not None:
             # https://github.com/SocialSisterYi/bilibili-API-collect/issues/1332
             message = pb()
-            message.parse(base64.b64decode(data["data"]["pb"]))
-            data["data"] = message.to_dict(
-                casing=cast(Any, Casing.SNAKE),
+            _ = message.parse(base64.b64decode(data["data"]["pb"]))
+            # cast 依据：betterproto Message.to_dict 的 JSON 序列化契约恒返回字典，
+            # 但其存根返回裸 `dict`（类型参数缺失）；经最小协议收窄一次。
+            data["data"] = cast(_ProtoMessageToDict, message).to_dict(
+                # 枚举成员值恰为函数（snakecase），pyright 将成员类型推断为值类型；
+                # 运行时恒为 Casing 枚举成员，此处为单点收窄
+                casing=cast(Casing, Casing.SNAKE),
                 include_default_values=True,
             )
         data["room_id"] = room_id

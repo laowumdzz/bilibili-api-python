@@ -68,7 +68,7 @@ class Adapter(BaseAdapter):
         self._scheduler: ConnectionScheduler | None = None
         self._client: BiliAPIClient | None = None
         self._ws_ids: dict[int, int] = {}
-        self._closed = False
+        self._closed: bool = False
         self._clock: Callable[[], float] = time.monotonic
         self._sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
         self.setup()
@@ -86,8 +86,8 @@ class Adapter(BaseAdapter):
 
     def setup(self) -> None:
         """挂接启动与关闭钩子。"""
-        self.on_ready(self.startup)
-        self.driver.on_shutdown(self.shutdown)
+        _ = self.on_ready(self.startup)
+        _ = self.driver.on_shutdown(self.shutdown)
 
     async def startup(self) -> None:
         """
@@ -123,13 +123,13 @@ class Adapter(BaseAdapter):
             ops=self,
             persist_credential=self._persist_credential,
         )
-        self._scheduler.subscribe_from_config()
+        _ = self._scheduler.subscribe_from_config()
         declared_rooms = sum(len(bot.room_ids) for bot in config.bots)
         if declared_rooms > len(self._scheduler.subscriptions):
             log(
                 "WARNING",
                 f"配置声明了 {declared_rooms} 个房间，去重后为 "
-                f"{len(self._scheduler.subscriptions)} 个（同一房间被多次声明，已合并）",
+                + f"{len(self._scheduler.subscriptions)} 个（同一房间被多次声明，已合并）",
             )
         await self._normalize_rooms(config)
         await self._scheduler.startup()
@@ -174,7 +174,7 @@ class Adapter(BaseAdapter):
         """
         if self._store is None:
             raise ArgsException("凭据存储尚未初始化，无法写回刷新后的凭据")
-        await self._store.add_credential(uid, credential)
+        _ = await self._store.add_credential(uid, credential)
 
     async def _normalize_rooms(self, config: NoneBotLiveConfig) -> None:
         """
@@ -198,7 +198,7 @@ class Adapter(BaseAdapter):
                     f"房间 {subscription.room_display_id} 归一失败（V-07），已跳过：{type(e).__name__}",
                 )
                 subscription.state = RoomState.CLOSED
-                self._scheduler.subscriptions.pop(subscription.room_display_id, None)
+                _ = self._scheduler.subscriptions.pop(subscription.room_display_id, None)
                 continue
             real_id = int(info["room_id"])
             subscription.room_real_id = real_id
@@ -211,10 +211,10 @@ class Adapter(BaseAdapter):
                 log(
                     "WARNING",
                     f"房间 {subscription.room_display_id} 与 {existing.room_display_id} "
-                    f"归一后同为 {real_id}，已去重（保留先声明者）",
+                    + f"归一后同为 {real_id}，已去重（保留先声明者）",
                 )
                 subscription.state = RoomState.CLOSED
-                self._scheduler.subscriptions.pop(subscription.room_display_id, None)
+                _ = self._scheduler.subscriptions.pop(subscription.room_display_id, None)
                 continue
             seen[real_id] = subscription
         config.check_room_scale(len(seen))
@@ -277,7 +277,7 @@ class Adapter(BaseAdapter):
             )
             .result_dict()
         )
-        hosts = info.get("host_list") or []
+        hosts: list[Any] = info.get("host_list") or []
         if not hosts:
             raise NetworkException(200, "弹幕服务器列表为空")
         host = hosts[0]
@@ -476,7 +476,7 @@ class Adapter(BaseAdapter):
         if bot is None:
             return
         try:
-            await bot._handle_event(event)
+            await bot._handle_event(event)  # pyright: ignore[reportPrivateUsage]  # nonebot Bot 的私有派发方法（第三方边界），适配器必须经其完成事件处理
         except Exception as e:
             # FR-014：单个处理器异常不得中断该房间后续分发
             log("ERROR", f"房间 {real_id} 事件处理器异常：{type(e).__name__}")
@@ -516,7 +516,7 @@ class Adapter(BaseAdapter):
         current = asyncio.current_task()
         tasks = [task for task in subscription.tasks if task is not current]
         for task in tasks:
-            task.cancel()
+            _ = task.cancel()
         for task in tasks:
             with suppress(asyncio.CancelledError, Exception):
                 await task

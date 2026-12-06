@@ -4,6 +4,8 @@ bilibili_api.audio
 音频相关
 """
 
+from typing import Any
+
 from .utils.network import Api, Credential
 from .utils.utils import get_api
 
@@ -37,7 +39,7 @@ class Audio:
         """
         return self.__auid
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取音频信息
 
@@ -49,7 +51,7 @@ class Audio:
         params = {"sid": self.__auid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_tags(self) -> dict:
+    async def get_tags(self) -> dict[str, Any]:
         """
         获取音频 tags
 
@@ -60,7 +62,7 @@ class Audio:
         params = {"sid": self.__auid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_download_url(self) -> dict:
+    async def get_download_url(self) -> dict[str, Any]:
         """
         获取音频下载链接
 
@@ -71,7 +73,7 @@ class Audio:
         params = {"sid": self.__auid, "privilege": 2, "quality": 2}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def add_coins(self, num: int = 2) -> dict:
+    async def add_coins(self, num: int = 2) -> dict[str, Any]:
         """
         投币
 
@@ -118,7 +120,7 @@ class AudioList:
         """
         return self.__amid
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取歌单信息
 
@@ -130,7 +132,7 @@ class AudioList:
         params = {"sid": self.__amid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_tags(self) -> dict:
+    async def get_tags(self) -> dict[str, Any]:
         """
         获取歌单 tags
 
@@ -142,7 +144,7 @@ class AudioList:
         params = {"sid": self.__amid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_song_list(self, pn: int = 1) -> dict:
+    async def get_song_list(self, pn: int = 1) -> dict[str, Any]:
         """
         获取歌单歌曲列表
 
@@ -160,7 +162,7 @@ class AudioList:
     # TODO: 歌单编辑
 
 
-async def get_user_stat(uid: int, credential: Credential | None = None) -> dict:
+async def get_user_stat(uid: int, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取用户数据（收听数，粉丝数等）
 
@@ -178,7 +180,7 @@ async def get_user_stat(uid: int, credential: Credential | None = None) -> dict:
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_hot_song_list(pn: int = 1, credential: Credential | None = None) -> dict:
+async def get_hot_song_list(pn: int = 1, credential: Credential | None = None) -> dict[str, Any]:
     """
     获取热门歌单
 

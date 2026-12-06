@@ -37,6 +37,7 @@ dependencies = [
     "pydantic>=2.9",
     "aiosqlite>=0.20",
     "platformdirs>=4.0",
+    "typing-extensions>=4.6.0",
 ]
 
 [tool.setuptools.dynamic]
@@ -71,6 +72,10 @@ dev = [
     "httpx>=0.28.1",
     # 独立发行包的 NoneBot 适配器仅在开发/测试环境安装，基础包运行时不依赖它。
     "bilibili-api-python-nonebot",
+    # 可选代码路径（ivitools GUI / parser 服务）的类型信息来源（特性 014 research.md R4）：
+    # 仅为类型解析服务，基础包运行时不依赖。
+    "pyqt6>=6.12.1",
+    "fastapi>=0.162.5",
 ]
 
 [tool.uv]
@@ -157,6 +162,8 @@ ignore = [
 "scripts/login_and_cache.py" = ["T201"]
 # scripts/check_packaging.py 为命令行打包边界门禁脚本，允许 print
 "scripts/check_packaging.py" = ["T201"]
+# scripts/type_gate_audit.py 为命令行降档表测量脚本，允许 print
+"scripts/type_gate_audit.py" = ["T201"]
 # 上游有意在异步函数中使用阻塞 open/os.path（读取本地小文件），待后续引入 aiofiles 再改
 "bilibili_api/**" = ["ASYNC230", "ASYNC240"]
 # 适配器沿用同一约定：上传文件打开为本地小文件阻塞调用
@@ -186,55 +193,26 @@ typeCheckingMode = "recommended"
 # basedpyright 默认档即为 recommended；显式写出以便审计与后续版本对照
 # （澄清会话 2026-11-29 锁定）。
 include = ["bilibili_api"]
-exclude = ["**/tests/**", "**/docs/**", "**/scripts/**"]
+exclude = ["**/tests/**", "**/docs/**", "**/scripts/**", "bilibili_api/utils/danmaku2ass.py"]
 # FR-003：受检范围与迁移前等价（排除目录经 include 已天然隔离，显式保留以防
 # include 未来扩展时范围失守）。
-enableTypeIgnoreComments = true
-# 承接存量 110 处裸 `# type: ignore` 的行级抑制语义（与迁移前检查器等价行为，
-# research.md R4）；后续如逐处转换为规则级注记，方可考虑关闭本项。
+# danmaku2ass.py 为上游 vendored 脚本（m13253/danmaku2ass，文件头声明
+# "update to the latest version"），迁移前即持文件级裸 `# type: ignore`
+# ——其"受检"自始为零诊断的等效不检查；B7 关闭行级忽略总开关后显式排除，
+# 经规格 Clarifications（2026-12-06）裁定为 vendored 第三方文件的范围边界而
+# 非豁免机制（运行时行为由 tests/test_offline_danmaku2ass.py 回归快照保护）。
+enableTypeIgnoreComments = false
+# B7 收编后关闭行级忽略总开关（FR-011 / research.md R8）：全部存量裸
+# `# type: ignore` 已逐处转换为规则级注记并入账，裸注记形态完全失效。
 
-# —— 较轻规则降 hint（澄清会话口径："较轻者降为 hint 不阻断"）——
-# 以下 28 条为 recommended 档实测 fire 的 warning 级规则（2026-11-29 /
-# basedpyright 1.40.2 基线）；其中代码卫生类（unused import / unused variable /
-# unnecessary cast / unreachable / deprecated）已由 ruff（F / UP / B）硬性把关，
-# 不重复拦截。降档表治理：只减不增——移除条目（重新启用规则）为收紧可随时进行；
-# 新增条目 MUST 附实测计数与理由（contracts/gate-tooling.md）。
-reportUnknownArgumentType = "hint" # 6724
-reportUnknownMemberType = "hint" # 2474
-reportUnknownVariableType = "hint" # 1943
-reportUnknownParameterType = "hint" # 819
-reportAny = "hint" # 272
-reportExplicitAny = "hint" # 82
-reportMissingParameterType = "hint" # 240
-reportUnannotatedClassAttribute = "hint" # 216
-reportUnusedCallResult = "hint" # 148
-reportImplicitOverride = "hint" # 134
-reportUnnecessaryComparison = "hint" # 27
-reportUnnecessaryIsInstance = "hint" # 17
-reportUnreachable = "hint" # 16
-reportPrivateUsage = "hint" # 13
-reportPrivateLocalImportUsage = "hint" # 4
-reportUntypedFunctionDecorator = "hint" # 9
-reportUntypedBaseClass = "hint" # 1
-reportRedeclaration = "hint" # 4
-reportImplicitStringConcatenation = "hint" # 4
-reportMissingTypeStubs = "hint" # 3
-reportCallInDefaultInitializer = "hint" # 3
-reportUnnecessaryCast = "hint" # 1
-reportUnnecessaryTypeIgnoreComment = "hint" # 47
-reportIgnoreCommentWithoutRule = "hint" # 113
-reportDeprecated = "hint" # 5
-reportUnusedFunction = "hint" # 5
-reportUnusedImport = "hint" # 1
-reportUnusedParameter = "hint" # 18
+# —— 保留条目（终态：3 条明示例外；FR-001"封闭枚举、只减不增"）——
+# 特性 014（B0–B7）将启动基线 37 条降档条目清零至本节终态：34 条目标规则
+# 逐批真修 / 入账后成对退役并恢复默认严重度，行级忽略总开关已关闭。
+# 本节为开放结构 JSON 载荷（Any 语义）与反爬层延迟导入的明示例外，
+# 计数与理由为 2026-12-06 终态实测（scripts/type_gate_audit.py）；
+# 检查器升级须重跑并复核（FR-013）。
+reportAny = "hint" # 7932（base 7333 / adapter 599）：开放结构 JSON 载荷的 Any 语义（约定第 2 节）
+reportExplicitAny = "hint" # 964（base 866 / adapter 98）：同上（cast / 注解中的显式 Any 形态）
 
 # —— 个别放宽（error 级 → hint；FR-005"逐条显式配置并写明理由"，只减不增）——
-reportMissingTypeArgument = "hint" # 627：裸泛型存量注解风格，泛型化属独立重构
-reportUninitializedInstanceVariable = "hint" # 58：类层属性注解风格存量
-reportMissingSuperCall = "hint" # 29：补调 super().__init__ 有运行时语义风险（FR-012）
-reportSelfClsParameterName = "hint" # 23：上游首参命名存量，改名影响下游
-reportImportCycles = "hint" # 15：循环导入为有意设计（延迟导入破环）
-reportFunctionMemberAccess = "hint" # 9：danmaku2ass 函数对象挂缓存属性
-reportInvalidCast = "hint" # 3：联合返回类型的有意收窄
-reportImplicitAbstractClass = "hint" # 1（适配器）：补 ABC 改变 MRO，违反 FR-012
-reportUnsafeMultipleInheritance = "hint" # 3（适配器）：适配器异常层次既有设计
+reportImportCycles = "hint" # 15（两单元）：循环导入为有意设计（延迟导入破环）

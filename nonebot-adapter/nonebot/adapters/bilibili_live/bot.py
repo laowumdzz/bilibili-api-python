@@ -35,7 +35,7 @@ from .const import (
 )
 from .event import DanmakuEvent, Event, SuperChatEvent
 from .log import log
-from .message import AtSegment, MessageSegment
+from .message import AtSegment, Message, MessageSegment
 from .models.open import Game
 from .models.room import MasterData, Room, UserRoomStatus
 from .models.user_manage import SilentUserListData
@@ -65,7 +65,7 @@ def _check_to_me(bot: Bot, event: Event) -> None:
         event.to_me = anchor is not None and int(bot.self_id) == anchor
 
 
-class Bot(BaseBot):
+class Bot(BaseBot):  # pyright: ignore[reportImplicitAbstractClass]  # 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类（补 ABC 改变 MRO 属破坏性变更）
     """适配器 Bot 基类：事件先补 `to_me` 再交给 NoneBot 处理链。"""
 
     async def _handle_event(self, event: Event) -> None:
@@ -139,7 +139,7 @@ class WebBot(Bot):
             "fontsize": 25,
             "reply_mid": reply_mid,
         }
-        await Api(**api, credential=self.credential).update_data(**data).result_dict()
+        _ = await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
     async def get_room_info(self, room_id: int) -> Room:
         """
@@ -230,7 +230,7 @@ class WebBot(Bot):
             "hour": hour,
             "visit_id": visit_id,
         }
-        await Api(**api, credential=self.credential).update_data(**data).result_dict()
+        _ = await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
     async def get_silent_user_list(self, room_id: int, ps: int = 1, visit_id: str = "") -> SilentUserListData:
         """
@@ -280,13 +280,13 @@ class WebBot(Bot):
             "id": str(silent_id),
             "visit_id": visit_id,
         }
-        await Api(**api, credential=self.credential).update_data(**data).result_dict()
+        _ = await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
     @override
     async def send(
         self,
         event: BaseEvent,
-        message: str | BaseMessage | BaseMessageSegment,
+        message: str | BaseMessage[MessageSegment] | BaseMessageSegment[Message],
         *,
         reply_message: bool = False,
         **kwargs: Any,
@@ -303,6 +303,7 @@ class WebBot(Bot):
         Returns:
             Any: 发送结果（当前实现为 `None`）。
         """
+        # 派发到本适配器的事件恒为自有 Event 子类（adapter 内部构造），reply 逻辑仅在其上可用
         adapter_event = cast(Event, event)
         reply_mid = 0
         if reply_message:
@@ -310,7 +311,7 @@ class WebBot(Bot):
                 reply_mid = int(adapter_event.get_user_id())
             except ValueError:
                 log("WARNING", "Event has no user_id, cannot reply")
-        text: str | BaseMessage | BaseMessageSegment = message
+        text: str | BaseMessage[MessageSegment] | BaseMessageSegment[Message] = message
         if isinstance(text, AtSegment):
             reply_mid = text.data.get("uid", 0)
         if isinstance(text, MessageSegment):
@@ -336,7 +337,7 @@ class OpenBot(Bot):
     开放平台形态已拆到后续特性；实例化即抛明确错误，不提供半可用连接（FR-018）。
     """
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, **kwargs: Any) -> None:  # pyright: ignore[reportMissingSuperCall]  # 开放平台形态未支持：__init__ 总是抛出，基类初始化为不可达路径
         """
         Raises:
             ArgsException: 总是抛出，说明开放平台形态尚未支持。
@@ -347,7 +348,7 @@ class OpenBot(Bot):
     async def send(
         self,
         event: BaseEvent,
-        message: str | BaseMessage | BaseMessageSegment,
+        message: str | BaseMessage[MessageSegment] | BaseMessageSegment[Message],
         **kwargs: Any,
     ) -> Any:
         """
