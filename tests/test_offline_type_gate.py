@@ -87,16 +87,6 @@ RETIRED_RULES: frozenset[str] = frozenset(
 )
 ACTIVE_RULES: frozenset[str] = (frozenset(RETAINED_RULES) | frozenset(TARGET_RULES)) - RETIRED_RULES
 
-# B7 关闭行级忽略总开关（enableTypeIgnoreComments = false）后，这两条规则的
-# 检测对象（`# type: ignore` 形态注记）对检查器完全失效——规则结构性恒 0，
-# 其探针按设计不再报出（配置守卫仍确保条目只减不增）。
-STRUCTURALLY_DEAD_RULES: frozenset[str] = frozenset(
-    {
-        "reportUnnecessaryTypeIgnoreComment",
-        "reportIgnoreCommentWithoutRule",
-    }
-)
-
 # 探针片段：规则名 → {相对路径: 文件内容}；恰有一个文件含 ``# VIOLATION``
 # 行内标记，探针行号由标记行位置推导。片段只存放于本模块，运行时写入
 # pytest 临时目录，不落为仓库内 .py 文件（会被 ruff 检查）。
@@ -248,8 +238,15 @@ y = cast(Any, x)  # VIOLATION
 _ = y
 """
     },
-    "reportUnnecessaryTypeIgnoreComment": {"probe.py": "x: int = 1  # type: ignore  # VIOLATION\n_ = x\n"},
-    "reportIgnoreCommentWithoutRule": {"probe.py": "x: int = 1  # type: ignore  # VIOLATION\n_ = x\n"},
+    "reportUnnecessaryTypeIgnoreComment": {
+        # 总开关关闭后失效的只是 `# type: ignore` 形态；带规则名的
+        # `# pyright: ignore[...]` 仍受检——所引规则不会报出时本规则照常报出
+        "probe.py": "w: int = 1  # pyright: ignore[reportUndefinedVariable]  # VIOLATION\n_ = w\n"
+    },
+    "reportIgnoreCommentWithoutRule": {
+        # 不带规则名的 `# pyright: ignore` 仍受检（总开关只作用于 `# type: ignore` 形态）
+        "probe.py": "y = undefined_name  # pyright: ignore  # VIOLATION\n_ = y\n"
+    },
     "reportDeprecated": {
         "probe.py": """from typing import Union
 
@@ -468,8 +465,6 @@ def test_retired_rules_probes_fire(
     for rule, _probe_files in PROBE_FILES.items():
         if rule in ACTIVE_RULES:
             continue  # 尚未退役：不参与断言（仍为降档严重度，退役后本循环覆盖）
-        if rule in STRUCTURALLY_DEAD_RULES:
-            continue  # 总开关关闭后检测对象失效：探针按设计不报出（见常量处说明）
         marker_path, expect_line = markers[rule]
         hits = [line for (r, file_path, line) in index if r == rule and file_path == str(marker_path)]
         assert hits, f"[{unit}] 已退役规则 {rule} 的探针未在标记文件 {marker_path} 报出任何诊断"
