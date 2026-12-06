@@ -44,9 +44,11 @@ enableTypeIgnoreComments = false
 # B7 收编后关闭行级忽略总开关（FR-011 / research.md R8，与根配置一致）。
 
 # —— 保留条目（终态：3 条明示例外，与根配置同一张降档表，逐条一致）——
-# 特性 014 终态：34 条目标规则已退役，实测计数与理由见根配置注释。
-reportAny = "hint"
-reportExplicitAny = "hint"
+# 特性 014 终态：34 条目标规则已退役，计数与理由为 2026-12-06 终态实测
+# （scripts/type_gate_audit.py），逐条载于行尾注释并与根配置一致；
+# 检查器升级须重跑并复核（FR-013）。
+reportAny = "hint" # 7932（base 7333 / adapter 599）：开放结构 JSON 载荷的 Any 语义（约定第 2 节）
+reportExplicitAny = "hint" # 964（base 866 / adapter 98）：同上（cast / 注解中的显式 Any 形态）
 
 # —— 个别放宽（error 级 → hint；FR-005"逐条显式配置并写明理由"，只减不增）——
-reportImportCycles = "hint"
+reportImportCycles = "hint" # 15（两单元）：循环导入为有意设计（延迟导入破环）
