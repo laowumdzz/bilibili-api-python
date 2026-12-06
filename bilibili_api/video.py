@@ -821,7 +821,7 @@ class Video:
             cid = await self.__get_cid_by_index(page_index)
 
         api = API["danmaku"]["has_liked_danmaku"]
-        params = {"oid": cid, "ids": ",".join(ids)}  # type: ignore
+        params = {"oid": cid, "ids": ",".join(str(i) for i in ids)}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
     async def send_danmaku(
