@@ -56,7 +56,7 @@ class AioHTTPClient(BiliAPIClient):
         self.__session: aiohttp.ClientSession | None = session
         if session:
             self.__use_args = False
-        self.__wss: dict[int, aiohttp.ClientWebSocketResponse] = {}
+        self.__wss: dict[int, aiohttp.ClientWebSocketResponse[bool]] = {}
         self.__ws_cnt: int = 0
         self.__downloads: dict[int, aiohttp.ClientResponse] = {}
         self.__download_cnt: int = 0
@@ -373,13 +373,7 @@ class AioHTTPClient(BiliAPIClient):
                 "headers": headers,
             },
         )
-        # 类型检查器在 Python 3.10 目标下把 ws_connect 返回值推断为
-        # ClientWebSocketResponse[bool]，与 __wss 的裸类型声明（默认 [Literal[True]]）
-        # 不兼容；运行时为同一对象，cast 归一（3.10 / 3.13 检查矩阵一致通过）。
-        self.__wss[self.__ws_cnt] = cast(
-            aiohttp.ClientWebSocketResponse,
-            await session.ws_connect(url=url, params=params, headers=headers),
-        )
+        self.__wss[self.__ws_cnt] = await session.ws_connect(url=url, params=params, headers=headers)
         return self.__ws_cnt
 
     async def ws_recv(self, cnt: int) -> tuple[bytes, BiliWsMsgType]:
