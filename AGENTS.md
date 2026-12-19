@@ -12,7 +12,6 @@
 - **远端**：https://github.com/laowumdzz/bilibili-api-python（fork 自 nemo2011/bilibili-api，由 AI 维护）。
 - **贡献路径**：一切开发操作都在 `dev` 进行（功能分支 PR 合入 `dev`，本地维护性提交直接在 `dev`）；`main` 只能经 `dev` → `main` 的 PR 合并，禁止直接提交或直推。远端 `dev` 已建立（`origin/dev`），功能分支合入 `dev` 与 `dev` → `main` 的 PR 流程均可使用；推送远端仅在用户明确要求时执行。
 - **接口事实来源**：`bilibili-api-registry/`（项目根目录下的独立嵌套 git 仓库，未纳入本仓库追踪，抽取自 bilibili-API-collect 文档；获取步骤见「接口来源与新增 API 流程」）。
-- **NoneBot 适配器**：独立发行包 `bilibili-api-python-nonebot`（`nonebot-adapter/` 子项目，uv workspace 成员），基础包 `bilibili-api-python` 默认**不含**适配器代码与 `nonebot2` / `betterproto` 依赖。适配器通过 `uv sync` 装在开发环境，版本由 `setup.py` 从 `BILIBILI_API_VERSION` 派生；打包边界由 `scripts/check_packaging.py`（`scripts/lint.py` 末尾）校验。
 - **Python 环境**：uv 管理的 `.venv`；所有命令使用 `uv run` 前缀。
 
 ## 权威文档（按需加载）
@@ -62,7 +61,7 @@ uv run python scripts/type_gate_audit.py                  # 类型门禁强制�
 uv run --with "mypy==1.18.2" python scripts/doc_gen.py    # 改 docstring 后重新生成 docs/modules
 ```
 
-`scripts/lint.py` 依次执行 ruff check / format、tests + scripts 阻断检查、basedpyright 全量类型检查（根 `pyproject.toml` 与 `nonebot-adapter/pyproject.toml` 两节配置分别检查）与 `docs/modules/` 漂移校验（CI 设 `DOCS_DRIFT_STRICT=1`，漂移即失败）。不要跳过门禁。`scripts/type_gate_audit.py` 为特性 014 建立的强制全量测量（临时配置副本把目标规则提升为 error / 保留规则提升为 warning 后按 `--outputjson` 逐规则计数，支持 `--detail` / `--unmasked`）。
+`scripts/lint.py` 依次执行 ruff check / format、tests + scripts 阻断检查、basedpyright 全量类型检查（根 `pyproject.toml` 的 `[tool.basedpyright]` 配置节）与 `docs/modules/` 漂移校验（CI 设 `DOCS_DRIFT_STRICT=1`，漂移即失败）。不要跳过门禁。`scripts/type_gate_audit.py` 为特性 014 建立的强制全量测量（临时配置副本把目标规则提升为 error / 保留规则提升为 warning 后按 `--outputjson` 逐规则计数，支持 `--detail` / `--unmasked`）。
 
 测试：
 
@@ -107,7 +106,7 @@ CI 口径以 `.github/workflows/ci.yml` 为准：PR 跑 `-m readonly`；每周�
 ## 编码规范
 
 - 遵循 PEP 8；提交前 `scripts/lint.py` 必须全绿。
-- 类型检查零容忍：由 basedpyright（recommended 档）承接，检查配置在根 `pyproject.toml` 与 `nonebot-adapter/pyproject.toml` 的 `[tool.basedpyright]` 两节。降档表（降 hint 条目）经特性 014 清零后仅余 3 条明示例外：`reportAny` / `reportExplicitAny`（开放结构 JSON 载荷的 Any 语义）与 `reportImportCycles`（延迟导入破环）；封闭枚举、只减不增，新增放宽条目 MUST 附实测计数与理由。行级忽略总开关已关闭（`enableTypeIgnoreComments = false`），忽略注记的唯一形态为 `# pyright: ignore[规则, …]` + 一行理由并同步 `specs/014-basedpyright-downgrade-burndown/ledgers/suppressions.md` 账本。任何新增类型错误都会被门禁拦截。
+- 类型检查零容忍：由 basedpyright（recommended 档）承接，检查配置在根 `pyproject.toml` 的 `[tool.basedpyright]` 节。降档表（降 hint 条目）经特性 014 清零后仅余 3 条明示例外：`reportAny` / `reportExplicitAny`（开放结构 JSON 载荷的 Any 语义）与 `reportImportCycles`（延迟导入破环）；封闭枚举、只减不增，新增放宽条目 MUST 附实测计数与理由。行级忽略总开关已关闭（`enableTypeIgnoreComments = false`），忽略注记的唯一形态为 `# pyright: ignore[规则, …]` + 一行理由并同步 `specs/014-basedpyright-downgrade-burndown/ledgers/suppressions.md` 账本。任何新增类型错误都会被门禁拦截。
 - 函数参数与返回值全面类型注解；公共函数使用完整中文 docstring（Args / Returns / Raises），`scripts/doc_gen.py` 会据此生成文档。
 - 下划线命名，与现有代码保持一致；中英文之间加半角空格（含 docstring 与注释）。
 - 所有 API 调用函数使用 `async def`；库代码禁止 `asyncio.run()`（由调用方负责）。

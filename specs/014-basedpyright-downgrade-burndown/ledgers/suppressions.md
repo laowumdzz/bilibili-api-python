@@ -25,6 +25,11 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 集合差集 0、条数差集 0、suppress 规则名不一致 0、cast 目标类型不一致 0、依据
 错挂 0**（109 处中 103 处经自动比对通过、6 处经人工裁决同指一个收窄点）。
 
+核对口径（2026-12-19，适配器迁出）：NoneBot 适配器源码整体迁出本仓库，上表中
+其对应的 17 行条目（suppress 10 / cast 7）随之移除，账本与仓库内源码集合保持
+一致：suppress 222 处 / cast 102 处。文末「更正行」各节为历史留档，其中指向
+适配器条目的行号（L565 / L601 / L603 / L652 / L567）以迁出前的账本为准，不改写。
+
 ## 规则级忽略注记（kind = suppress）
 
 | kind | location | rules / 目标类型 | category | basis | origin |
@@ -335,17 +340,12 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 | cast | bilibili_api/_video_download.py:451 | list[VideoStreamDownloadURL \| AudioStreamDownloadURL \| FLVStreamDownloadURL \| MP4StreamDownloadURL \| None] | narrow | detect_all 推断返回不含 None 的窄列表；list 不变，显式对齐本方法声明的宽类型 | legacy |
 
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:307 | Event | narrow | 派发到本适配器的事件恒为自有 Event 子类（adapter 内部构造），reply 逻辑仅在其上可用 | legacy |
 
 
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:440 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:484 | HTTPClientMixin | narrow | 构造期已对 __driver 运行时校验 HTTPClientMixin（isinstance），该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:563 | Callable[[], Awaitable[None]] | narrow | handle.chunks 为异步生成器，getattr 取得的 aclose 恒为该形态，此处为唯一收窄点 | legacy |
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:601 | WebSocketClientMixin | narrow | ensure_websocket_support 已运行时校验 __driver 实现 WebSocketClientMixin，该事实无法向类型层传导；不重叠联合按约定第 3 节先转 object 再 cast | legacy |
 
 
 
@@ -581,11 +581,8 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 
 | suppress | bilibili_api/_video_appeal.py:141 | reportSelfClsParameterName | design | 伪枚举成员方法（调用即返回常量值），无 self 为既有公共形态；改名属公共签名变更（contracts/public-api-compatibility.md 已知雷区） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:41 | reportMissingSuperCall | design | 自定义异常不调 Exception.__init__ 以保持 args 与 str(e) 的既有可观测行为（补调属行为变更） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:58 | reportUnsafeMultipleInheritance | design | nonebot 适配器异常层次的多继承为既有设计（与 nonebot 内置适配器一致），补 ABC 改变 MRO 属破坏性变更 | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:62 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计 | added |
 
 | cast | bilibili_api/ass.py:167 | dict[str, Any] | narrow | to_ass 约定在 request_ass_data_json() 成功后调用，__json_subtitle_data 运行时必为 dict（未请求时原实现在取值处即抛 TypeError）；仅类型收窄，运行时不变（B4） | added |
 
@@ -611,15 +608,10 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 
 | cast | bilibili_api/utils/user_render_data.py:35 | Callable[..., dict[str, Any]] | narrow | 当前 PyJWT 存根的 decode 形参联合含无法解析的密钥形态；本调用不验签，运行时契约即 jwt + options → dict[str, Any]；第三方单点收窄（B4） | added |
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1752 | _ProtoMessageToDict | narrow | betterproto Message.to_dict 存根返回裸 dict（类型参数缺失）；经最小协议在调用点单点收窄，其 JSON 序列化契约恒返回字典（B4） | added |
 
-| cast | nonebot-adapter/nonebot/adapters/bilibili_live/event.py:1755 | Casing | narrow | betterproto Casing 枚举的成员值恰为函数（SNAKE = snakecase），pyright 将成员类型推断为值类型；运行时恒为 Casing 枚举成员，T045 复核后由 cast(Any) 收紧为精确类型（单点） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:68 | reportMissingSuperCall | design | 自定义异常不调 Exception.__init__ 以保持 args 与 str(e) 的既有可观测行为（补调属行为变更） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/exception.py:82 | reportUnsafeMultipleInheritance | design | 同上：适配器异常层次既有设计（锚定 :58） | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:68 | reportImplicitAbstractClass | design | 沿用 nonebot 适配器形态：Bot 不显式声明抽象基类，补 ABC 改变 MRO 属破坏性变更 | added |
 
 | suppress | bilibili_api/utils/geetest.py:133 | reportUninitializedInstanceVariable | design | 动态属性填充（__dict__.update / 外部构造），有意设计 | added |
 
@@ -627,7 +619,6 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 
 | suppress | bilibili_api/utils/parse_link.py:80 | reportPrivateLocalImportUsage | design | 同上：惰性导入架构约束 | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/adapter.py:479 | reportPrivateUsage | third-party | nonebot Bot 的私有派发方法（第三方边界），适配器必须经其完成事件处理 | added |
 
 | suppress | bilibili_api/_video_download.py:221 | reportPrivateUsage | design | VideoQuality / AudioQuality 的带下划线前缀公开枚举成员（上游命名存量，改名即破坏） | added |
 
@@ -668,7 +659,6 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 | suppress | bilibili_api/utils/_api.py:505 | reportUnusedParameter | design | 历史公开签名保留（移除即破坏兼容）；当前实现无简述展示形态，如需展示由调用方自行处理 | added |
 | suppress | bilibili_api/utils/parse_link.py:736 | reportUnusedParameter | design | 公开解析器的历史占位（无调用方；nianshizhiwang 链接已由 parse_bnj 识别），保留导出兼容 | added |
 
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/bot.py:340 | reportMissingSuperCall | design | 开放平台形态未支持：__init__ 总是抛出 ArgsException，基类初始化为不可达路径 | added |
 
 | suppress | bilibili_api/article.py:134 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
 | suppress | bilibili_api/interactive_video.py:704 | reportUnnecessaryComparison | design | 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态 | added |
@@ -691,7 +681,6 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 | suppress | bilibili_api/utils/parse_link.py:315 | reportUnnecessaryComparison | design | 解析产物元组元素的可空防御（各解析器返回形态不一），保留 | added |
 | suppress | bilibili_api/utils/parse_link.py:603 | reportUnnecessaryComparison | design | API 可能返回 null data 的防御检查（result_dict 声明非可选），保留 | added |
 | suppress | bilibili_api/video_uploader.py:452 | reportUnnecessaryComparison | design | 入参防呆：None 明确拒绝并给出 ValueError（None 非合法入参，注解不放宽） | added |
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/accounts.py:354 | reportUnnecessaryComparison | design | 锁内复查：等待锁期间其他协程可能已将账号标记 DEAD，枚举字面量收窄跨 await / 锁边界不成立 | added |
 | suppress | bilibili_api/ass.py:587 | reportUnnecessaryIsInstance | design | 联合类型经前分支收窄后看似恒真；else 路径保留对超出注解联合的运行时输入的 ArgsException 显式拒绝，检查不可删 | added |
 | suppress | bilibili_api/ass.py:667 | reportUnnecessaryIsInstance | design | 同上：保留对注解外输入的显式拒绝路径 | added |
 | suppress | bilibili_api/login_v2.py:196 | reportUnnecessaryIsInstance | design | str / int 联合收窄后看似恒真；末尾 return False 保留对注解外输入的拒绝路径 | added |
@@ -708,7 +697,6 @@ T084 / T085）」节。核对工具为仓库外临时脚本（tokenize 识别注
 | suppress | bilibili_api/video_uploader.py:483 | reportUnnecessaryIsInstance | design | 同上：上传参数运行时防呆校验 | added |
 | suppress | bilibili_api/video_uploader.py:644 | reportUnnecessaryIsInstance | design | 运行时防御：_check_topic_to_mission 返回形态以实际为准（int / bool），isinstance 路由必须保留 | added |
 | suppress | bilibili_api/watchroom.py:93 | reportUnnecessaryIsInstance | design | 联合收窄后看似恒真；末尾 raise TypeError 保留对注解外输入的显式拒绝，检查不可删 | added |
-| suppress | nonebot-adapter/nonebot/adapters/bilibili_live/NoneBotClient.py:660 | reportUnnecessaryIsInstance | design | aiohttp 运行时可回传 bytes 帧（存根注解未覆盖），bytes 分支为实际生效路径 | added |
 | suppress | bilibili_api/ass.py:591 | reportUnreachable | design | 联合穷尽后按注解不可达；保留对超出注解联合的运行时输入的显式拒绝 / 回退路径 | added |
 | suppress | bilibili_api/ass.py:671 | reportUnreachable | design | 同上：保留对注解外输入的显式拒绝 | added |
 | suppress | bilibili_api/login_v2.py:199 | reportUnreachable | design | str / int 联合穷尽后按注解不可达；保留对注解外输入的拒绝返回 | added |
