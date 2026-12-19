@@ -2,15 +2,16 @@
 
 三部分，全部离线（仅启动本地检查器进程，不触网、不用凭据）：
 
-1. **配置守卫**：解析两处 ``[tool.basedpyright]`` 规则行，断言两处集合相等，
-   且恰好等于本模块登记的"尚未退役规则集合"常量 :data:`ACTIVE_RULES`。
+1. **配置守卫**：解析 ``[tool.basedpyright]`` 规则行，断言其集合恰好等于
+   本模块登记的"尚未退役规则集合"常量 :data:`ACTIVE_RULES`。
    该常量是 RuleEntry 状态的载体：每退役一条规则，从中删除一个名字，
-   与两处配置的条目移除同一提交。
+   与配置的条目移除同一提交。
 2. **拦截探针**：:data:`PROBE_FILES` 为全部 34 条目标规则各备一组最小违规
    片段文件（违规行含 ``# VIOLATION`` 行标记）；对每条**不在**
    :data:`ACTIVE_RULES` 中的规则（即已退役），用项目真实配置检查探针文件，
-   断言输出含该规则的文件、行号与规则名；基础包与适配器两个检查单元各跑一次。
-3. **杂散文件防护**：仓库根与 ``nonebot-adapter/`` 下不存在
+   断言输出含该规则的文件、行号与规则名；按 :data:`UNIT_ROOTS` 所列
+   检查单元逐个运行。
+3. **杂散文件防护**：各检查单元根目录下不存在
    ``pyrightconfig.json`` 与审计脚本的临时配置文件名。
 
 防呆：检查器无法启动或输出不可解析时用例失败（而非跳过）。
@@ -30,19 +31,19 @@ import pytest
 from scripts.type_gate_audit import RETAINED_RULES, TARGET_RULES, parse_rule_entries
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+# 检查单元：base = 仓库根。
 UNIT_ROOTS: dict[str, Path] = {
     "base": REPO_ROOT,
-    "adapter": REPO_ROOT / "nonebot-adapter",
 }
 TEMP_CONFIG_NAME = "basedpyright.audit.tmp.toml"
 
-# "尚未退役规则集合"（RuleEntry 状态载体）：初值为特性启动时两处配置的
+# "尚未退役规则集合"（RuleEntry 状态载体）：初值为特性启动时配置的
 # 37 条规则名（3 条保留 + 34 条目标）。每退役一条规则移入 :data:`RETIRED_RULES`，
-# 与两处配置的条目移除同一提交。
+# 与配置的条目移除同一提交。
 RETIRED_RULES: frozenset[str] = frozenset(
     {
         # B0
-        "reportUntypedBaseClass",  # 开发依赖 PyQt6 / fastapi 就位后实测两单元为 0
+        "reportUntypedBaseClass",  # 开发依赖 PyQt6 / fastapi 就位后实测为 0
         "reportFunctionMemberAccess",  # 启动时即为 0（"死条目"；签名补全后由 B2 真修）
         # B4
         "reportUnknownArgumentType",
@@ -56,7 +57,7 @@ RETIRED_RULES: frozenset[str] = frozenset(
         "reportUntypedFunctionDecorator",
         "reportMissingTypeStubs",
         # B2
-        "reportMissingTypeArgument",  # 地基批次：全量容器类型参数补全后两单元实测归零
+        "reportMissingTypeArgument",  # 地基批次：全量容器类型参数补全后实测归零
         # B1
         "reportUnusedImport",
         "reportDeprecated",
@@ -66,15 +67,15 @@ RETIRED_RULES: frozenset[str] = frozenset(
         "reportInvalidCast",
         "reportCallInDefaultInitializer",
         # B5
-        "reportImplicitOverride",  # B5 全量补 @override 与 super().__init__() 后两单元实测归零
+        "reportImplicitOverride",  # B5 全量补 @override 与 super().__init__() 后实测归零
         "reportMissingSuperCall",  # B5 补调 super().__init__()（限无运行时语义风险的既有覆写）
-        "reportSelfClsParameterName",  # B5 全量归一 self 首参命名后两单元实测归零
+        "reportSelfClsParameterName",  # B5 全量归一 self 首参命名后实测归零
         "reportPrivateUsage",  # B5 私有符号跨模块使用点逐一给出设计依据或改名后实测归零
         "reportPrivateLocalImportUsage",  # B5 反爬层内私有导入给出「反爬集中管理」依据后实测归零
-        "reportUnsafeMultipleInheritance",  # B5 适配器异常层次 MRO 复核后实测归零（既有设计）
-        "reportImplicitAbstractClass",  # B5 适配器抽象基类补 ABC 声明后实测归零
+        "reportUnsafeMultipleInheritance",  # 基础包启动时即为 0（B5 复核既有设计后退役）
+        "reportImplicitAbstractClass",  # 基础包启动时即为 0（B5 复核后退役）
         # B6
-        "reportUnusedCallResult",  # B6 135 处协议性返回值统一显式丢弃（_ = f()）后两单元实测归零
+        "reportUnusedCallResult",  # B6 135 处协议性返回值统一显式丢弃（_ = f()）后实测归零
         "reportUnnecessaryComparison",  # B6 恒真判定三分处置（缺陷修复 / 注解如实化 / 防御保留）后归零
         "reportUnnecessaryIsInstance",  # B6 同上三分处置后归零
         "reportUnreachable",  # B6 不可达死分支移除 + 注解外输入守卫保留入账后归零
@@ -230,7 +231,7 @@ def f(t: float = time.time()) -> None:  # VIOLATION
 """
     },
     "reportUnnecessaryCast": {
-        # 与 NoneBotClient.py 同型：源表达式已为 Any，cast(Any, …) 即多余
+        # 源表达式已为 Any 时 cast(Any, …) 即多余
         "probe.py": """from typing import Any, cast
 
 x: Any = {}
@@ -398,8 +399,8 @@ def probe_setup(
 ) -> tuple[dict[str, dict[tuple[str, str, int], list[str]]], dict[str, tuple[Path, int]]]:
     """每个检查单元运行一次探针检查，返回（单元 → 诊断索引, 规则 → 标记位置）。
 
-    探针文件组按规则写入会话级临时目录（目录名即规则名），两个检查单元各跑
-    一次；检查器缺失或输出不可解析时直接失败（防呆语义）。
+    探针文件组按规则写入会话级临时目录（目录名即规则名），按检查单元逐个
+    运行；检查器缺失或输出不可解析时直接失败（防呆语义）。
 
     Args:
         tmp_path_factory: pytest 会话级临时目录工厂。
@@ -428,14 +429,9 @@ def probe_setup(
     return results, markers
 
 
-def test_config_guard_two_units_identical_and_matches_active_set() -> None:
-    """两处 [tool.basedpyright] 条目一致，且恰为 ACTIVE_RULES（配置守卫）。"""
+def test_config_guard_matches_active_set() -> None:
+    """根 [tool.basedpyright] 条目恰为 ACTIVE_RULES（配置守卫）。"""
     base_entries = parse_rule_entries(REPO_ROOT / "pyproject.toml")
-    adapter_entries = parse_rule_entries(UNIT_ROOTS["adapter"] / "pyproject.toml")
-    assert set(base_entries) == set(adapter_entries), (
-        f"两处配置的降档条目集合不一致：base 独有 {set(base_entries) - set(adapter_entries)}，"
-        f"adapter 独有 {set(adapter_entries) - set(base_entries)}"
-    )
     assert set(base_entries) == set(ACTIVE_RULES), (
         f"配置条目与尚未退役规则集合不符：多出 {set(base_entries) - set(ACTIVE_RULES)}，"
         f"缺失 {set(ACTIVE_RULES) - set(base_entries)}"
@@ -473,7 +469,7 @@ def test_retired_rules_probes_fire(
 
 @pytest.mark.parametrize("unit_root", sorted(UNIT_ROOTS.values(), key=lambda p: str(p)))
 def test_no_stray_config_files(unit_root: Path) -> None:
-    """仓库根与 nonebot-adapter/ 下不存在杂散检查配置文件（守卫契约第 3 条）。"""
+    """各检查单元根目录下不存在杂散检查配置文件（守卫契约第 3 条）。"""
     stray = [unit_root / "pyrightconfig.json", unit_root / TEMP_CONFIG_NAME]
     present = [str(p) for p in stray if p.exists()]
     assert not present, f"存在杂散检查配置文件：{present}"

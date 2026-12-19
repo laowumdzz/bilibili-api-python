@@ -40,7 +40,7 @@ async def _find_live_room() -> int | None:
 async def test_real_danmaku_connection_receives_business_frame() -> None:
     """建立一次真实弹幕连接，收到至少一帧业务事件后主动断开。
 
-    匿名连接可用（research D15），因此本用例不取 `credential` fixture、不声明
+    匿名连接可用，因此本用例不取 `credential` fixture、不声明
     `readonly`（WS 订阅不属于 GET 式读请求），也不声明 cred 层级。
     """
     room_id = await _find_live_room()

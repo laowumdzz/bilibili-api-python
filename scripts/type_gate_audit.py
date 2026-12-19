@@ -1,12 +1,12 @@
 """basedpyright 降档表强制全量测量脚本（特性 014）。
 
-对两个检查单元（仓库根基础包 base、nonebot-adapter/ 适配器 adapter）各运行
-一次全量类型检查并输出逐规则计数，作为批次前测 / 后测的统一测量口径
-（规格 FR-009；contracts/type-gate-config.md「测量契约」）。
+对检查单元（仓库根基础包 base）运行一次全量类型检查并输出逐规则计数，
+作为批次前测 / 后测的统一测量口径（规格 FR-009；
+contracts/type-gate-config.md「测量契约」）。
 
 行为：
 
-- 逐行解析两处 ``pyproject.toml`` 的 ``[tool.basedpyright]`` 规则行
+- 逐行解析 ``pyproject.toml`` 的 ``[tool.basedpyright]`` 规则行
   （兼容 Python 3.10，不依赖 ``tomllib``）；
 - 对每个检查单元生成 ``pyproject.toml`` 的同级临时副本（非默认文件名，
   ``finally`` 中删除）：仍在配置节的目标规则提升为 ``error``、3 条保留规则
@@ -43,11 +43,9 @@ import time
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
-# 两个检查单元：base = 仓库根（include = ["bilibili_api"]）、
-# adapter = nonebot-adapter/（include = ["nonebot"]）。
+# 检查单元：base = 仓库根（include = ["bilibili_api"]）。
 UNIT_ROOTS: dict[str, Path] = {
     "base": REPO_ROOT,
-    "adapter": REPO_ROOT / "nonebot-adapter",
 }
 
 TEMP_CONFIG_NAME = "basedpyright.audit.tmp.toml"
@@ -365,7 +363,7 @@ def print_report(
     for unit_root in UNIT_ROOTS.values():
         present_rules.update(parse_rule_entries(unit_root / "pyproject.toml"))
     retired = [rule for rule in TARGET_RULES if rule not in present_rules]
-    print("—— 已退役规则（已从两处配置移除，恢复默认严重度；计数见上方目标块，此处归档展示）——")
+    print("—— 已退役规则（已从配置移除，恢复默认严重度；计数见上方目标块，此处归档展示）——")
     if not retired:
         print("（尚未有规则退役）")
     else:
