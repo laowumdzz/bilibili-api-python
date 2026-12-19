@@ -51,9 +51,8 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 `uv run python scripts/lint.py` 是合入前的强制门禁，MUST 全绿通过。
 
 - 门禁链路：`ruff check` → `ruff format --check` → tests/scripts 阻断检查
-  → `basedpyright check`（根 `pyproject.toml` 与
-  `nonebot-adapter/pyproject.toml` 两节 `[tool.basedpyright]` 配置分别
-  检查基础包与适配器子项目）→ 文档漂移校验 → 打包边界校验。
+  → `basedpyright check`（根 `pyproject.toml` 的 `[tool.basedpyright]`
+  配置节）→ 文档漂移校验。
 - 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
   basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
   版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
@@ -66,8 +65,8 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
   `reportExplicitAny` / `reportImportCycles`），只减不增——移除条目
   （重新启用规则）为收紧可随时进行；新增或放宽条目 MUST 在 PR 中附
   实测计数与理由并复核零容忍基线，MUST NOT 无留痕放宽。受检范围以
-  两处配置的 include / exclude 声明界定；vendored 第三方脚本（文件
-  头声明上游来源者）可经规格 Clarifications 裁决后显式排除，不计入
+  `[tool.basedpyright]` 配置的 include / exclude 声明界定；vendored 第三方
+  脚本（文件头声明上游来源者）可经规格 Clarifications 裁决后显式排除，不计入
   豁免机制，其运行时行为由离线回归快照保护。当前仅
   `bilibili_api/utils/danmaku2ass.py` 一处。
 - 类型豁免机制已于 2026-09 特性 005 整体退役，其旧载体（旧检查器的
@@ -82,19 +81,12 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 - CI 的文档漂移校验 MUST 设置 `DOCS_DRIFT_STRICT=1`；mypy JSON 缓存缺失时，
   门禁 MUST 以固定 `mypy==1.18.2` 自动重建后继续，MUST NOT 静默跳过漂移
   校验。
-- 打包边界 MUST 经 `scripts/check_packaging.py` 校验（门禁末步）：基础包
-  `bilibili-api-python` MUST NOT 包含 NoneBot 适配器文件，MUST NOT 声明
-  `nonebot2` / `betterproto` 依赖或 `nonebot` extra；适配器 MUST 以独立
-  发行包 `bilibili-api-python-nonebot` 经 `nonebot-adapter/` 子项目（uv
-  workspace 成员）交付，只包含 `nonebot.adapters.bilibili_live` 及其子包，
-  版本 MUST 与基础包一致（由 `BILIBILI_API_VERSION` 派生）并精确依赖
-  同版本基础包。
 - MUST NOT 忽略 ruff / basedpyright 报错或跳过门禁脚本。
 
 Rationale：文档与类型由工具链从源码单一事实源生成，任何手工漂移都会
 被门禁阻断；规则的放宽必须逐条留痕、只减不增，零容忍语义不因更换
 检查器而降低；vendored 脚本以明示范围边界加离线回归快照承接，不构成
-豁免；打包边界经门禁自动校验，防止适配器代码与依赖回流基础包。
+豁免。
 
 ### IV. 分层测试（Test Layering）
 
@@ -235,4 +227,4 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
   分层测试与凭据安全三条不可协商红线）；复杂度引入 MUST 在 PR 描述中
   给出理由。
 
-**Version**: 1.5.1 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-06
+**Version**: 1.5.2 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-19
