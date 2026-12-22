@@ -1,5 +1,27 @@
 # bilibili-api-python Constitution
 
+<!-- Sync Impact Report
+- Version change: 1.5.2 → 1.5.3
+- 定级 PATCH：仅与仓库现状作事实性同步，未新增原则或章节，未放宽任何
+  仍适用的约束（先例：v1.5.2 条款随约束对象消失而清理）。
+- Modified principles / sections:
+  - II. 声明式 API 定义：Rationale 接口数量 900+ → 800+
+    （`data/api/*.json` 现有 835 条，与 README 徽章"API 数量 800+"一致）
+  - III. 质量门禁：「重跑实测」点名 `scripts/type_gate_audit.py` 为测量
+    工具（义务不变，仅使条款可验证）
+  - 开发工作流 §1：过渡条款「`dev` 远端分支建立前」改述为「远端 `dev`
+    已建立」（`origin/dev` 已存在；AGENTS.md 已于 41fef55 同步）。原
+    「建立前外部贡献先通过 Issue 沟通」为限期条款，随前提成就而失效；
+    如需保留为长期规则，请在评审时提出。
+- Added sections: 无
+- Removed sections: 无
+- Follow-up TODOs:
+  - README.md:222 仍写「dev 分支建立前，可先通过 Issue 沟通」，与本节
+    改述后不一致，需单独 `docs:` 提交同步（本命令不改 README）
+  - 远端 `main` 尚未启用分支保护（Governance 既有 SHOULD，文本未改）
+（本报告为修订评审临时材料，提交前 MUST 移除。）
+-->
+
 ## Core Principles
 
 ### I. 异步优先（Async-First Library）
@@ -43,7 +65,7 @@ API 元信息（URL、HTTP 方法、参数、是否需要登录）MUST 集中声
 - 登录态 MUST 由 `Credential` 类封装传递，MUST NOT 在库代码中硬编码凭据。
 
 Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，纯增量
-同步让当前 900+ 接口可审计、可批量维护；统一调用链路保证反爬参数注入
+同步让当前 800+ 接口可审计、可批量维护；统一调用链路保证反爬参数注入
 不遗漏。（接口数量以 `data/api/*.json` 实际条目为准。）
 
 ### III. 质量门禁（NON-NEGOTIABLE）
@@ -55,7 +77,8 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
   配置节）→ 文档漂移校验。
 - 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
   basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
-  版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
+  版本即显式变更，MUST 经 `scripts/type_gate_audit.py` 重跑实测并
+  复核零容忍基线与降档表。检查锁定
   `recommended` 档（默认全量启用）；行级忽略注记已于 2026-12 特性 014
   （specs/014-basedpyright-downgrade-burndown）全部收编为规则级
   `# pyright: ignore[规则, …]` 并附理由，`enableTypeIgnoreComments` 已
@@ -179,9 +202,9 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
    - `main` MUST NOT 接受任何直接提交或直接推送（含本地 `main` 上的
      直提交）；合入 `main` 的 PR 源分支 MUST 为 `dev`，且 MUST 通过 III 的
      质量门禁；MUST NOT 以 hotfix 等理由绕过 `dev` 直接改动 `main`。
-   - `dev` 远端分支建立前：外部贡献 MUST 先通过 Issue 与维护者沟通；
-     `dev` → `main` 的 PR 流程以远端 `dev` 分支建立为前提，在此之前
-     `main` MUST 保持不变。
+   - 远端 `dev`（`origin/dev`）已建立：功能分支合入 `dev` 与 `dev` →
+     `main` 的 PR 流程均已可用；外部贡献 MUST 经以 `dev` 为目标的 PR
+     提交。
 2. 完成后运行 `uv run python scripts/lint.py` 全量门禁；CI MUST 在
    Python 3.10 与 3.13 两端运行离线门禁与测试。
 3. 新增功能后 MUST 运行
@@ -227,4 +250,4 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
   分层测试与凭据安全三条不可协商红线）；复杂度引入 MUST 在 PR 描述中
   给出理由。
 
-**Version**: 1.5.2 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-19
+**Version**: 1.5.3 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-19
