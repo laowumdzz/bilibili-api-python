@@ -10,7 +10,7 @@ from collections import OrderedDict
 from collections.abc import Callable
 from functools import wraps
 import time
-from typing import Any
+from typing import Any, TypeGuard
 
 
 class TTLCache:
@@ -62,7 +62,7 @@ class TTLCache:
         self.__data[key] = (expires, value)
         self.__data.move_to_end(key)
         while len(self.__data) > self.__maxsize:
-            self.__data.popitem(last=False)
+            _ = self.__data.popitem(last=False)
 
     def invalidate(self, key: Any) -> None:
         """
@@ -71,7 +71,7 @@ class TTLCache:
         Args:
             key (Any): 缓存键
         """
-        self.__data.pop(key, None)
+        _ = self.__data.pop(key, None)
 
     def clear(self) -> None:
         """清空全部缓存。"""
@@ -84,6 +84,49 @@ class TTLCache:
         return len(self.__data)
 
 
+def _is_mapping(value: Any) -> TypeGuard[dict[Any, Any]]:
+    """
+    判别值是否为字典（TypeGuard 把 `Any` 收窄为 `dict[Any, Any]`）。
+
+    直接 `isinstance(value, dict)` 会让检查器把 `Any` 收窄成
+    `dict[Unknown, Unknown]`，向下游扩散未知类型；`TypeGuard` 的运行时行为
+    与 `isinstance` 完全一致。
+
+    Args:
+        value (Any): 任意值
+
+    Returns:
+        TypeGuard[dict[Any, Any]]: 值为字典时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, dict)
+
+
+def _is_seq_like(value: Any) -> TypeGuard[list[Any] | tuple[Any, ...]]:
+    """
+    判别值是否为列表或元组（收窄口径同 `_is_mapping`）。
+
+    Args:
+        value (Any): 任意值
+
+    Returns:
+        TypeGuard[list[Any] | tuple[Any, ...]]: 值为列表 / 元组时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, (list, tuple))
+
+
+def _is_set_like(value: Any) -> TypeGuard[set[Any] | frozenset[Any]]:
+    """
+    判别值是否为集合（收窄口径同 `_is_mapping`）。
+
+    Args:
+        value (Any): 任意值
+
+    Returns:
+        TypeGuard[set[Any] | frozenset[Any]]: 值为集合时为真，并在真分支收窄类型。
+    """
+    return isinstance(value, (set, frozenset))
+
+
 def _make_hashable(value: Any) -> Any:
     """
     把常见的不可哈希结构（dict/list/set）递归转换为可哈希结构，用于构造缓存键。
@@ -94,16 +137,16 @@ def _make_hashable(value: Any) -> Any:
     Returns:
         Any: 可哈希的等价结构
     """
-    if isinstance(value, dict):
+    if _is_mapping(value):
         return tuple(sorted((k, _make_hashable(v)) for k, v in value.items()))
-    if isinstance(value, (list, tuple)):
+    if _is_seq_like(value):
         return tuple(_make_hashable(v) for v in value)
-    if isinstance(value, (set, frozenset)):
+    if _is_set_like(value):
         return frozenset(_make_hashable(v) for v in value)
     return value
 
 
-def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable:
+def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable[..., Any]:
     """
     为无副作用的异步函数提供 opt-in 的 TTL + LRU 结果缓存装饰器。
 
@@ -124,7 +167,7 @@ def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable:
         Callable: 装饰器。被装饰函数的返回值可通过 `func.cache` 访问其 TTLCache。
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         cache = TTLCache(maxsize=maxsize, ttl=ttl)
         # 每个缓存键对应的 in-flight 任务，用于并发单飞去重。
         in_flight: dict[Any, asyncio.Task[Any]] = {}
@@ -146,19 +189,19 @@ def cached_async(ttl: float = 300.0, maxsize: int = 256) -> Callable:
                     # （如 "Task got Future attached to a different loop"）。
                     # 清除该残留条目后继续走下方新建任务分支，现场重跑一次自愈；
                     # 因条目已移除，不会无限递归。
-                    in_flight.pop(key, None)
+                    _ = in_flight.pop(key, None)
             task = asyncio.get_running_loop().create_task(func(*args, **kwargs))
             in_flight[key] = task
             try:
                 result = await task
             finally:
                 # 无论成功还是失败，均从 in-flight 表移除（失败不缓存，下次重新执行）
-                in_flight.pop(key, None)
+                _ = in_flight.pop(key, None)
             if result is not None:
                 cache.set(key, result)
             return result
 
-        wrapper.cache = cache  # type: ignore[attr-defined]
+        wrapper.cache = cache  # pyright: ignore[reportAttributeAccessIssue]  # 经 setattr 语义在包装函数上挂缓存引用（调用方经 wrapper.cache 访问），functools.wraps 产物的动态属性形态
         return wrapper
 
     return decorator

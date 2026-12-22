@@ -4,6 +4,8 @@ bilibili_api.hot
 热门相关 API
 """
 
+from typing import Any
+
 from .utils.network import Api
 from .utils.utils import get_api
 
@@ -11,7 +13,7 @@ API_rank = get_api("rank")
 API = get_api("hot")
 
 
-async def get_hot_videos(pn: int = 1, ps: int = 20) -> dict:
+async def get_hot_videos(pn: int = 1, ps: int = 20) -> dict[str, Any]:
     """
     获取热门视频
 
@@ -28,7 +30,7 @@ async def get_hot_videos(pn: int = 1, ps: int = 20) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_weekly_hot_videos_list() -> dict:
+async def get_weekly_hot_videos_list() -> dict[str, Any]:
     """
     获取每周必看列表(仅概述)
 
@@ -40,7 +42,7 @@ async def get_weekly_hot_videos_list() -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_weekly_hot_videos(week: int = 1) -> dict:
+async def get_weekly_hot_videos(week: int = 1) -> dict[str, Any]:
     """
     获取一周的每周必看视频列表
 
@@ -55,7 +57,7 @@ async def get_weekly_hot_videos(week: int = 1) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_history_popular_videos() -> dict:
+async def get_history_popular_videos() -> dict[str, Any]:
     """
     获取入站必刷 85 个视频
 
@@ -67,7 +69,7 @@ async def get_history_popular_videos() -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_hot_buzzwords(page_num: int = 1, page_size: int = 20) -> dict:
+async def get_hot_buzzwords(page_num: int = 1, page_size: int = 20) -> dict[str, Any]:
     """
     获取热词图鉴信息
 

@@ -1,13 +1,24 @@
 # bilibili-api-python Constitution
 
 <!-- Sync Impact Report
-- Version change: 1.3.0 → 1.4.0
-- Modified principles:
-  - I. 异步优先：同步执行载体表述纠正（`@sync` 装饰器 → `sync()` 调用式函数，与 utils/sync.py 现状一致）
-  - III. 质量门禁：门禁链路补齐末步「打包边界校验」，新增打包边界约束（基础包不含适配器代码与依赖；适配器独立发行包交付）
+- Version change: 1.5.2 → 1.5.3
+- 定级 PATCH：仅与仓库现状作事实性同步，未新增原则或章节，未放宽任何
+  仍适用的约束（先例：v1.5.2 条款随约束对象消失而清理）。
+- Modified principles / sections:
+  - II. 声明式 API 定义：Rationale 接口数量 900+ → 800+
+    （`data/api/*.json` 现有 835 条，与 README 徽章"API 数量 800+"一致）
+  - III. 质量门禁：「重跑实测」点名 `scripts/type_gate_audit.py` 为测量
+    工具（义务不变，仅使条款可验证）
+  - 开发工作流 §1：过渡条款「`dev` 远端分支建立前」改述为「远端 `dev`
+    已建立」（`origin/dev` 已存在；AGENTS.md 已于 41fef55 同步）。原
+    「建立前外部贡献先通过 Issue 沟通」为限期条款，随前提成就而失效；
+    如需保留为长期规则，请在评审时提出。
 - Added sections: 无
 - Removed sections: 无
-- Follow-up TODOs: 无
+- Follow-up TODOs:
+  - README.md:222 仍写「dev 分支建立前，可先通过 Issue 沟通」，与本节
+    改述后不一致，需单独 `docs:` 提交同步（本命令不改 README）
+  - 远端 `main` 尚未启用分支保护（Governance 既有 SHOULD，文本未改）
 （本报告为修订评审临时材料，提交前 MUST 移除。）
 -->
 
@@ -54,7 +65,7 @@ API 元信息（URL、HTTP 方法、参数、是否需要登录）MUST 集中声
 - 登录态 MUST 由 `Credential` 类封装传递，MUST NOT 在库代码中硬编码凭据。
 
 Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，纯增量
-同步让当前 900+ 接口可审计、可批量维护；统一调用链路保证反爬参数注入
+同步让当前 800+ 接口可审计、可批量维护；统一调用链路保证反爬参数注入
 不遗漏。（接口数量以 `data/api/*.json` 实际条目为准。）
 
 ### III. 质量门禁（NON-NEGOTIABLE）
@@ -62,18 +73,25 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 `uv run python scripts/lint.py` 是合入前的强制门禁，MUST 全绿通过。
 
 - 门禁链路：`ruff check` → `ruff format --check` → tests/scripts 阻断检查
-  → `basedpyright check`（根 `pyproject.toml` 与
-  `nonebot-adapter/pyproject.toml` 两节 `[tool.basedpyright]` 配置分别
-  检查基础包与适配器子项目）→ 文档漂移校验 → 打包边界校验。
+  → `basedpyright check`（根 `pyproject.toml` 的 `[tool.basedpyright]`
+  配置节）→ 文档漂移校验。
 - 类型检查自 2026-11 特性 013（specs/013-basedpyright-migration）起由
   basedpyright 承接，版本 MUST 在 dev 组精确固定（`==`）；升级检查器
-  版本即显式变更，MUST 重跑实测并复核零容忍基线与降档表。检查锁定
-  `recommended` 档（默认全量启用），`enableTypeIgnoreComments = true`
-  承接存量裸 `# type: ignore` 的行级抑制语义。
+  版本即显式变更，MUST 经 `scripts/type_gate_audit.py` 重跑实测并
+  复核零容忍基线与降档表。检查锁定
+  `recommended` 档（默认全量启用）；行级忽略注记已于 2026-12 特性 014
+  （specs/014-basedpyright-downgrade-burndown）全部收编为规则级
+  `# pyright: ignore[规则, …]` 并附理由，`enableTypeIgnoreComments` 已
+  置 `false`，裸 `# type: ignore` 形态失效。
 - 类型零容忍由「recommended 档全量启用 + 规则降档表封闭枚举」承接：
-  降档表（较轻规则降 hint 与逐条放宽条目）只减不增——移除条目（重新
-  启用规则）为收紧可随时进行；新增或放宽条目 MUST 在 PR 中附实测计数
-  与理由并复核零容忍基线，MUST NOT 无留痕放宽。
+  降档表经 2026-12 特性 014 清零后仅余 3 条明示例外（`reportAny` /
+  `reportExplicitAny` / `reportImportCycles`），只减不增——移除条目
+  （重新启用规则）为收紧可随时进行；新增或放宽条目 MUST 在 PR 中附
+  实测计数与理由并复核零容忍基线，MUST NOT 无留痕放宽。受检范围以
+  `[tool.basedpyright]` 配置的 include / exclude 声明界定；vendored 第三方
+  脚本（文件头声明上游来源者）可经规格 Clarifications 裁决后显式排除，不计入
+  豁免机制，其运行时行为由离线回归快照保护。当前仅
+  `bilibili_api/utils/danmaku2ass.py` 一处。
 - 类型豁免机制已于 2026-09 特性 005 整体退役，其旧载体（旧检查器的
   豁免表配置节与存量计数棘轮脚本）随特性 013 移除后 MUST NOT 以任何
   形式回置；任何新增类型错误 MUST 就地修复（注解 / cast / 局部收窄 /
@@ -86,18 +104,12 @@ Rationale：registry 以可回溯的 `doc_source` 提供接口单一事实源，
 - CI 的文档漂移校验 MUST 设置 `DOCS_DRIFT_STRICT=1`；mypy JSON 缓存缺失时，
   门禁 MUST 以固定 `mypy==1.18.2` 自动重建后继续，MUST NOT 静默跳过漂移
   校验。
-- 打包边界 MUST 经 `scripts/check_packaging.py` 校验（门禁末步）：基础包
-  `bilibili-api-python` MUST NOT 包含 NoneBot 适配器文件，MUST NOT 声明
-  `nonebot2` / `betterproto` 依赖或 `nonebot` extra；适配器 MUST 以独立
-  发行包 `bilibili-api-python-nonebot` 经 `nonebot-adapter/` 子项目（uv
-  workspace 成员）交付，只包含 `nonebot.adapters.bilibili_live` 及其子包，
-  版本 MUST 与基础包一致（由 `BILIBILI_API_VERSION` 派生）并精确依赖
-  同版本基础包。
 - MUST NOT 忽略 ruff / basedpyright 报错或跳过门禁脚本。
 
 Rationale：文档与类型由工具链从源码单一事实源生成，任何手工漂移都会
 被门禁阻断；规则的放宽必须逐条留痕、只减不增，零容忍语义不因更换
-检查器而降低；打包边界经门禁自动校验，防止适配器代码与依赖回流基础包。
+检查器而降低；vendored 脚本以明示范围边界加离线回归快照承接，不构成
+豁免。
 
 ### IV. 分层测试（Test Layering）
 
@@ -183,10 +195,16 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
 
 ## 开发工作流
 
-1. 功能开发 SHOULD 从 `dev` 分支切出新分支，PR 合入目标为 `dev`；
-   `dev` 远端建立前，外部贡献 MUST 先通过 Issue 与维护者沟通。维护者
-   在本地 `main` 上的维护性直提交（chore / fix 等，见既有 git 实践）
-   不视为违规，但 SHOULD 保持"一个提交只做一件事"的粒度。
+1. 分支模型：一切开发操作 MUST 落在 `dev`，`main` MUST 仅经 PR 合并更新。
+   - `dev` 为唯一开发主线：功能开发 MUST 从 `dev` 切出新分支并以 PR
+     合入 `dev`；维护者的维护性提交（chore / fix / docs 等，含紧急修复）
+     与宪章修订 MUST 直接提交在 `dev`，MUST NOT 在 `main` 上提交。
+   - `main` MUST NOT 接受任何直接提交或直接推送（含本地 `main` 上的
+     直提交）；合入 `main` 的 PR 源分支 MUST 为 `dev`，且 MUST 通过 III 的
+     质量门禁；MUST NOT 以 hotfix 等理由绕过 `dev` 直接改动 `main`。
+   - 远端 `dev`（`origin/dev`）已建立：功能分支合入 `dev` 与 `dev` →
+     `main` 的 PR 流程均已可用；外部贡献 MUST 经以 `dev` 为目标的 PR
+     提交。
 2. 完成后运行 `uv run python scripts/lint.py` 全量门禁；CI MUST 在
    Python 3.10 与 3.13 两端运行离线门禁与测试。
 3. 新增功能后 MUST 运行
@@ -215,16 +233,21 @@ Rationale：作为被下游广泛依赖的库，接口稳定性即是契约。
 - 凭据测试分层的权威映射表为
   `specs/007-credential-test-tiers/data-model.md`；宪章、`AGENTS.md` 与
   测试 marker 的层级描述 MUST 与该表保持一致。
+- 分支模型为硬约束（见「开发工作流」第 1 条）：自 2026-12-05 起，`main`
+  上的新提交 MUST 全部由已合并的 PR 引入；远端 `main` SHOULD 启用分支
+  保护（要求 PR、禁止直推）作为服务端兜底；`AGENTS.md`、README 与贡献
+  指南中的分支描述 MUST 与本宪章保持一致。
 - 修订程序：修订 MUST 通过独立提交完成，提交信息以
   `docs: amend constitution to vX.Y.Z ...` 说明变更内容；评审期可在文件
   头部附 Sync Impact Report（版本变化、增删原则、迁移事项），该报告为
   临时材料，MUST 在提交前移除，持久变更记录由提交信息承载。
 - 版本策略遵循语义化版本：原则删除或重新定义为 MAJOR；新增原则、章节或
   实质性扩充既有约束为 MINOR；措辞与澄清为 PATCH。
-- `.github/workflows/` 中的 CI MUST 落实本宪章的质量门禁与测试分层要求；
-  修改 CI 口径的 PR MUST 在描述中说明与宪章条款的对应关系。
+- `.github/workflows/` 中的 CI MUST 落实本宪章的质量门禁、测试分层与
+  分支模型要求：MUST 覆盖对 `dev` 与 `main` 的推送及以二者为目标的
+  PR；修改 CI 口径的 PR MUST 在描述中说明与宪章条款的对应关系。
 - 合规审查：每次 PR review MUST 核对宪章合规性（尤其是质量门禁、
   分层测试与凭据安全三条不可协商红线）；复杂度引入 MUST 在 PR 描述中
   给出理由。
 
-**Version**: 1.4.0 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-11-29
+**Version**: 1.5.3 | **Ratified**: 2026-08-31 | **Last Amended**: 2026-12-19

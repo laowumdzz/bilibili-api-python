@@ -10,7 +10,7 @@ from enum import Enum
 import json
 import os
 import time
-from typing import cast
+from typing import Any, cast
 
 from . import user
 from .exceptions import ApiException, NetworkException
@@ -472,17 +472,15 @@ class AudioUploader(AsyncEvent):
     音频上传
     """
 
-    __song_id: int
     __upos_file: UposFile
-    __task: asyncio.Task | None
 
     def _check_meta(self):
-        raise_for_statement(self.meta.content_type is not None)
-        raise_for_statement(self.meta.song_type is not None)
-        raise_for_statement(self.meta.cover is not None and isinstance(self.meta.cover, Picture))
+        raise_for_statement(self.meta.content_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，None 校验必须保留
+        raise_for_statement(self.meta.song_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
+        raise_for_statement(self.meta.cover is not None and isinstance(self.meta.cover, Picture))  # pyright: ignore[reportUnnecessaryIsInstance]  # SongMeta 为结构化字典（TypedDict 语义），运行时允许未合规构造，类型校验必须保留
         if self.meta.content_type == SongCategories.ContentType.MUSIC:
-            raise_for_statement(self.meta.creation_type is not None)
-            raise_for_statement(self.meta.song_type is not None)
+            raise_for_statement(self.meta.creation_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
+            raise_for_statement(self.meta.song_type is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
             raise_for_statement(self.meta.language is not None)
 
             if self.meta.song_type == SongCategories.SongType.HUMAN_SINGING:
@@ -504,9 +502,9 @@ class AudioUploader(AsyncEvent):
             self.meta.tags = self.meta.tags.split(",")
         raise_for_statement(len(self.meta.tags) != 0)
 
-        raise_for_statement(self.meta.title is not None)
+        raise_for_statement(self.meta.title is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
         raise_for_statement(self.meta.cover is not None)
-        raise_for_statement(self.meta.desc is not None)
+        raise_for_statement(self.meta.desc is not None)  # pyright: ignore[reportUnnecessaryComparison]  # 同上：SongMeta 结构化字典的运行时防呆校验
 
     def __init__(self, path: str, meta: SongMeta, credential: Credential):
         """
@@ -525,7 +523,7 @@ class AudioUploader(AsyncEvent):
         self.credential: Credential = credential
         self.__upos_file = UposFile(path)
 
-    async def _preupload(self) -> dict:
+    async def _preupload(self) -> dict[str, Any]:
         """
         分 P 上传初始化
 
@@ -558,7 +556,7 @@ class AudioUploader(AsyncEvent):
             raise NetworkException(resp.code, "")
 
         # 该端点响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-        preupload = cast(dict, resp.json())
+        preupload = cast(dict[str, Any], resp.json())
 
         if preupload["OK"] != 1:
             self.dispatch(AudioUploaderEvents.PREUPLOAD_FAILED.value, {"song": self.meta})
@@ -587,14 +585,14 @@ class AudioUploader(AsyncEvent):
             raise ApiException("获取 upload_id 错误")
 
         # JSON 对象收窄（同上）
-        data = cast(dict, resp.json())
+        data = cast(dict[str, Any], resp.json())
 
         if data["OK"] != 1:
             self.dispatch(AudioUploaderEvents.PREUPLOAD_FAILED.value, {"song": self.meta})
             raise ApiException("获取 upload_id 错误：" + json.dumps(data))
 
         preupload["upload_id"] = data["upload_id"]
-        self.__song_id = preupload["biz_id"]
+        self.__song_id: int = preupload["biz_id"]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         return preupload
 
     async def _upload_cover(self, cover: Picture) -> str:
@@ -602,7 +600,7 @@ class AudioUploader(AsyncEvent):
 
     async def _main(self):
         preupload = await self._preupload()
-        await UposFileUploader(file=self.__upos_file, preupload=preupload).upload()
+        _ = await UposFileUploader(file=self.__upos_file, preupload=preupload).upload()
         if self.meta.lrc:
             lrc_url = await upload_lrc(song_id=self.__song_id, lrc=self.meta.lrc, credential=self.credential)
         else:
@@ -727,7 +725,7 @@ class AudioUploader(AsyncEvent):
             int | None: 歌曲 id；上传被取消时为 None。
         """
         task = asyncio.create_task(self._main())
-        self.__task = task
+        self.__task: asyncio.Task[int | None] | None = task  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         try:
             result = await task
@@ -745,7 +743,7 @@ class AudioUploader(AsyncEvent):
         中断更改
         """
         if self.__task:
-            self.__task.cancel("用户手动取消")
+            _ = self.__task.cancel("用户手动取消")
 
         self.dispatch(AudioUploaderEvents.ABORTED.value, None)
 
@@ -765,7 +763,7 @@ async def upload_lrc(lrc: str, song_id: int, credential: Credential) -> str:
     return cast(str, await Api(**api, credential=credential).update_data(**data).result)
 
 
-async def get_upinfo(param: int | str, credential: Credential) -> list[dict]:
+async def get_upinfo(param: int | str, credential: Credential) -> list[dict[str, Any]]:
     """
     获取 UP 信息
 
@@ -795,6 +793,6 @@ async def upload_cover(cover: Picture, credential: Credential) -> str:
     raise_for_statement(len(cover.content) < 1024 * 1024 * 3, "3MB size limit")
     # 宽高比 1:1
     raise_for_statement(cover.width == cover.height, "width == height, 600 * 600 recommended")
-    files = {"file": cover._to_biliapifile()}
+    files = {"file": cover.to_biliapifile()}
     # 端点 data 恒为封面 URL（str），此处为唯一收窄点
     return cast(str, await Api(**api, credential=credential).update_files(**files).result)

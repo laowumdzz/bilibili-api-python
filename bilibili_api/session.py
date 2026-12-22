@@ -14,7 +14,9 @@ import time
 from typing import Any, cast
 import warnings
 
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
+# apscheduler 无 py.typed 且 PyPI 无存根包（research.md R5）
+from apscheduler.schedulers.asyncio import AsyncIOScheduler  # pyright: ignore[reportMissingTypeStubs]
+from typing_extensions import override
 
 from bilibili_api.exceptions import ApiException
 
@@ -33,7 +35,7 @@ async def fetch_session_msgs(
     credential: Credential,
     session_type: int = 1,
     begin_seqno: int = 0,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取指定用户的近三十条消息
 
@@ -62,27 +64,32 @@ async def fetch_session_msgs(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def new_sessions(credential: Credential, begin_ts: int = int(time.time() * 1000000)) -> dict:
+async def new_sessions(credential: Credential, begin_ts: int | None = None) -> dict[str, Any]:
     """
     获取新消息
 
     Args:
         credential (Credential): Credential
 
-        begin_ts   (int)       : 起始时间戳
+        begin_ts   (int, optional): 起始时间戳（微秒）。Defaults to 调用时的当前时间.
 
     Returns:
         dict: 调用 API 返回结果
     """
 
     credential.raise_for_no_sessdata()
-    params = {"begin_ts": begin_ts, "build": 0, "mobi_app": "web"}
+    # 缺省在调用时取当前时间；默认值不能直接调用函数（导入时仅求值一次）
+    params = {
+        "begin_ts": int(time.time() * 1000000) if begin_ts is None else begin_ts,
+        "build": 0,
+        "mobi_app": "web",
+    }
     api = API["session"]["new"]
 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_sessions(credential: Credential, session_type: int = 4) -> dict:
+async def get_sessions(credential: Credential, session_type: int = 4) -> dict[str, Any]:
     """
     获取已有消息
 
@@ -109,7 +116,7 @@ async def get_sessions(credential: Credential, session_type: int = 4) -> dict:
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_session_detail(credential: Credential, talker_id: int, session_type: int = 1) -> dict:
+async def get_session_detail(credential: Credential, talker_id: int, session_type: int = 1) -> dict[str, Any]:
     """
     获取会话详情
 
@@ -135,7 +142,7 @@ async def get_replies(
     credential: Credential,
     last_reply_id: int | None = None,
     reply_time: int | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取收到的回复
 
@@ -154,7 +161,7 @@ async def get_replies(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_likes(credential: Credential, last_id: int | None = None, like_time: int | None = None) -> dict:
+async def get_likes(credential: Credential, last_id: int | None = None, like_time: int | None = None) -> dict[str, Any]:
     """
     获取收到的赞
 
@@ -175,7 +182,7 @@ async def get_likes(credential: Credential, last_id: int | None = None, like_tim
 
 async def get_at(
     credential: Credential, last_uid: int | None = None, at_time: int | None = None, last_id: int | None = None
-) -> dict:
+) -> dict[str, Any]:
     """
     获取收到的 AT
 
@@ -196,7 +203,7 @@ async def get_at(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_unread_messages(credential: Credential) -> dict:
+async def get_unread_messages(credential: Credential) -> dict[str, Any]:
     """
     获取未读的信息
 
@@ -210,7 +217,7 @@ async def get_unread_messages(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_system_messages(credential: Credential) -> dict:
+async def get_system_messages(credential: Credential) -> dict[str, Any]:
     """
     获取系统信息
 
@@ -224,7 +231,7 @@ async def get_system_messages(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_session_settings(credential: Credential) -> dict:
+async def get_session_settings(credential: Credential) -> dict[str, Any]:
     """
     获取消息设置
 
@@ -276,17 +283,17 @@ class Event:
     + content:       事件内容
     """
 
-    receiver_id: int
-    receiver_type: int
-    sender_uid: int
-    talker_id: int
-    msg_seqno: int
-    msg_type: int
-    msg_key: int
-    timestamp: int
-    content: str | int | Picture | Video
+    receiver_id: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    receiver_type: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    sender_uid: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    talker_id: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    msg_seqno: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    msg_type: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    msg_key: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    timestamp: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+    content: str | int | Picture | Video  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
-    def __init__(self, data: dict, self_uid: int):
+    def __init__(self, data: dict[str, Any], self_uid: int):
         """
         信息事件类型
 
@@ -296,13 +303,14 @@ class Event:
             self_uid (int): 用户自身 UID
         """
         self.__dict__.update(data)
-        self.uid = self_uid
+        self.uid: int = self_uid
 
         try:
             self.__content()
         except AttributeError:
             logging.error(f"解析消息错误：{data}")
 
+    @override
     def __str__(self):
         msg_type = "[]"
         user_id = 0
@@ -324,20 +332,20 @@ class Event:
             else:
                 msg_type = "收到应援团"
 
-        return f"{msg_type} {user_id} 信息 {self.content}({self.timestamp})"  # type: ignore
+        return f"{msg_type} {user_id} 信息 {self.content}({self.timestamp})"
 
     def __content(self) -> None:
         """
         更新消息内容
         """
-        content: dict = json.loads(self.content)  # type: ignore
+        content: dict[str, Any] = json.loads(str(self.content))
         mt = self.msg_type
 
         if mt == EventType.TEXT.value:
-            self.content = content.get("content")  # type: ignore
+            self.content = str(content.get("content"))
 
         elif mt == EventType.WELCOME.value:
-            self.content = content.get("content") + str(content.get("group_id"))  # type: ignore
+            self.content = str(content.get("content")) + str(content.get("group_id"))
 
         elif mt == EventType.WITHDRAW.value:
             self.content = str(content)
@@ -361,7 +369,7 @@ async def send_msg(
     receiver_id: int,
     msg_type: EventType,
     content: str | Picture,
-) -> dict:
+) -> dict[str, Any]:
     """
     给用户发送私聊信息。目前仅支持纯文本。
 
@@ -399,7 +407,7 @@ async def send_msg(
         # raise_for_statement 校验后 content 必为 Picture，该事实无法向类型层传导，此处为唯一收窄点
         content = cast(Picture, content)
         if content.url.startswith("file://") or content.url.startswith("bytes://"):
-            await content.upload(credential=credential)
+            _ = await content.upload(credential=credential)
         real_content = json.dumps(
             {
                 "url": content.url,
@@ -440,35 +448,36 @@ class Session(AsyncEvent):
     会话类，用来开启消息监听。
     """
 
-    def __init__(self, credential: Credential, debug=False):
+    def __init__(self, credential: Credential, debug: bool = False):
         super().__init__()
         # 会话状态
         self.__status = 0
 
         # 已获取会话中最大的时间戳 默认当前时间
-        self.maxTs = int(time.time() * 1000000)
+        self.maxTs: int = int(time.time() * 1000000)
 
         # 会话UID为键 会话中最大Seqno为值
-        self.maxSeqno = {}
+        self.maxSeqno: dict[int, int] = {}
 
         # 凭证
         self.credential: Credential = credential
 
         # 异步定时任务框架
-        self.sched = AsyncIOScheduler(timezone="Asia/Shanghai")
+        self.sched: AsyncIOScheduler = AsyncIOScheduler(timezone="Asia/Shanghai")
 
         # 已接收的所有事件 用于撤回时找回
-        self.events = {}
+        self.events: dict[str, Event] = {}
 
         # logging
-        self.logger = logging.getLogger("Session")
+        self.logger: logging.Logger = logging.getLogger("Session")
         self.logger.setLevel(logging.DEBUG if debug else logging.INFO)
         if not self.logger.handlers:
             handler = logging.StreamHandler()
             handler.setFormatter(logging.Formatter("[%(asctime)s][%(levelname)s]: %(message)s", "%Y-%m-%d %H:%M:%S"))
             self.logger.addHandler(handler)
 
-    def on(self, event_name: EventType | str | None = None, **kwargs: Any) -> Callable:
+    @override
+    def on(self, event_name: EventType | str | None = None, **kwargs: Any) -> Callable[..., Any]:
         """
         重载装饰器注册事件监听器
 
@@ -519,14 +528,18 @@ class Session(AsyncEvent):
 
         # 获取自身UID 用于后续判断消息是发送还是接收
         self_info = await get_self_info(self.credential)
-        self.uid = self_info["mid"]
+        self.uid: int = self_info["mid"]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
         # 初始化 只接收开始运行后的新消息
         js = await get_sessions(self.credential)
         self.maxSeqno = {_session["talker_id"]: _session["max_seqno"] for _session in js.get("session_list", [])}
 
         # 间隔 6 秒轮询消息列表 之前设置 3 秒询一次 跑了一小时给我账号冻结了
-        @self.sched.scheduled_job(
+        # cast 依据（约定第 6 节第三方单点收窄）：apscheduler 无类型信息，
+        # scheduled_job 的运行时契约即「trigger 位置参数 + kwargs → 类装饰器」。
+        scheduled_job = cast("Callable[..., Any]", self.sched.scheduled_job)
+
+        @scheduled_job(
             "interval",
             id="query",
             seconds=6,
@@ -534,11 +547,11 @@ class Session(AsyncEvent):
             next_run_time=datetime.datetime.now(),
         )
         async def query():
-            js: dict = await new_sessions(self.credential, self.maxTs)
+            js: dict[str, Any] = await new_sessions(self.credential, self.maxTs)
             if js.get("session_list") is None:
                 return
 
-            pending = set()
+            pending: set[asyncio.Task[Any]] = set()
             for session in js["session_list"]:
                 self.maxTs = max(self.maxTs, session["session_ts"])
                 pending.add(
@@ -547,7 +560,7 @@ class Session(AsyncEvent):
                             session["talker_id"],
                             self.credential,
                             session["session_type"],
-                            self.maxSeqno.get(session["talker_id"]),  # type: ignore
+                            self.maxSeqno.get(session["talker_id"]),  # pyright: ignore[reportArgumentType]  # 同上：content 多形态消息处理的既有形态
                         )
                     )
                 )
@@ -556,14 +569,18 @@ class Session(AsyncEvent):
             while pending:
                 done, pending = await asyncio.wait(pending)
                 for done_task in done:
-                    result: dict = await done_task
+                    # result 标注 Any：任务结果可能为 None（下方判空为既有容错形态）
+                    result: Any = await done_task
                     if result is None or result.get("messages") is None:
                         continue
-                    for message in result.get("messages", [])[::-1]:
+                    messages: list[dict[str, Any]] = result.get("messages", [])
+                    for message in messages[::-1]:
                         event = Event(message, self.uid)
                         if event.msg_type == EventType.WITHDRAW.value:
                             self.logger.info(
-                                str(self.events.get(event.content, f"key={event.content}"))
+                                # 撤回事件的 content 携带被撤回消息的 msg_key（int / str 不定），与 str 键字典的
+                                # 既有宽松查找形态保持一致，此处仅作类型层收放（运行时不变）
+                                str(cast("dict[Any, Event]", self.events).get(event.content, f"key={event.content}"))
                                 + f" 被撤回({event.timestamp})"
                             )
                         else:
@@ -596,7 +613,7 @@ class Session(AsyncEvent):
         if self.get_status() == 2:
             self.__status = 3
 
-    async def reply(self, event: Event, content: str | Picture) -> dict:  # type: ignore
+    async def reply(self, event: Event, content: str | Picture) -> dict[str, Any]:  # pyright: ignore[reportReturnType]  # 同上：content 多形态消息处理的既有形态
         """
         快速回复消息
 
@@ -618,6 +635,9 @@ class Session(AsyncEvent):
     def close(self) -> None:
         """结束轮询"""
 
-        self.sched.remove_job("query")
+        # cast 依据：同 run() 的 scheduled_job（约定第 6 节第三方单点收窄，
+        # apscheduler 无类型信息），remove_job(job_id) 的运行时契约
+        remove_job = cast("Callable[[str], None]", self.sched.remove_job)
+        remove_job("query")
         self.__status = 2
         self.logger.info("结束轮询")

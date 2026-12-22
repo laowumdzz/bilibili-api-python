@@ -4,13 +4,15 @@ bilibili_api.emoji
 表情包相关
 """
 
+from typing import Any
+
 from .utils.network import Api, Credential
 from .utils.utils import get_api
 
 API = get_api("emoji")
 
 
-async def get_emoji_list(business: str = "reply", credential: Credential | None = None) -> dict:
+async def get_emoji_list(business: str = "reply", credential: Credential | None = None) -> dict[str, Any]:
     """
     获取表情包列表
 
@@ -27,7 +29,7 @@ async def get_emoji_list(business: str = "reply", credential: Credential | None 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_emoji_detail(id: int | list[int], business: str = "reply") -> dict:
+async def get_emoji_detail(id: int | list[int], business: str = "reply") -> dict[str, Any]:
     """
     获取表情包详情
 
@@ -46,7 +48,7 @@ async def get_emoji_detail(id: int | list[int], business: str = "reply") -> dict
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_all_emoji(business: str = "reply", credential: Credential | None = None) -> dict:
+async def get_all_emoji(business: str = "reply", credential: Credential | None = None) -> dict[str, Any]:
     """
     获取所有表情包
 
@@ -64,7 +66,7 @@ async def get_all_emoji(business: str = "reply", credential: Credential | None =
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def add_emoji(package_id: int, credential: Credential | None = None) -> dict:
+async def add_emoji(package_id: int, credential: Credential | None = None) -> dict[str, Any]:
     """
     添加表情包
 

@@ -11,11 +11,13 @@ platformdirs 解析为 OS 标准应用数据目录，路径可显式覆盖。每
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 import json
 import logging
 import os
 from pathlib import Path
 import sqlite3
+from typing import Any, cast
 
 import aiosqlite
 from Cryptodome.Cipher import AES, PKCS1_OAEP
@@ -23,7 +25,7 @@ from Cryptodome.Hash import SHA256
 from Cryptodome.PublicKey import RSA
 from Cryptodome.Random import get_random_bytes
 import platformdirs
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from ..exceptions import (
     ArgsException,
@@ -113,12 +115,12 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
             if db_path is not None and self._normalize_path(db_path) != self._configured_db_path:
                 raise ArgsException(
                     f"凭据存储管理器为单例，已配置数据库路径 {self._configured_db_path}，"
-                    f"不接受冲突路径 {self._normalize_path(db_path)}"
+                    + f"不接受冲突路径 {self._normalize_path(db_path)}"
                 )
             if key_path is not None and self._normalize_path(key_path) != self._configured_key_path:
                 raise ArgsException(
                     f"凭据存储管理器为单例，已配置密钥路径 {self._configured_key_path}，"
-                    f"不接受冲突路径 {self._normalize_path(key_path)}"
+                    + f"不接受冲突路径 {self._normalize_path(key_path)}"
                 )
 
     @property
@@ -162,6 +164,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         self._closed = True
 
     @classmethod
+    @override
     async def read_data(cls) -> dict[int, Credential]:
         """
         读出所有持久化数据凭证并实例化管理器返回。
@@ -186,6 +189,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         logger.info("凭据存储已加载 %d 条记录（%s）", len(result), inst.db_path)
         return result
 
+    @override
     async def store_data(self, credentials: dict[int, Credential]) -> None:
         """
         持久化给定快照；失败抛异常。
@@ -200,20 +204,20 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         connection = await self._open_database()
         key = await self._load_key(connection, generate_if_missing=True)
         try:
-            await connection.execute("DELETE FROM credential")
+            _ = await connection.execute("DELETE FROM credential")
             order_seq = 0
             for uid, credential in credentials.items():
                 order_seq += 1
                 data_enc = await self._encode_record(credential, key)
-                await connection.execute(
+                _ = await connection.execute(
                     "INSERT INTO credential(uid, order_seq, data_enc) VALUES(?, ?, ?)",
                     (uid, order_seq, data_enc),
                 )
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR REPLACE INTO meta(key, value) VALUES('store_format', ?)",
                 (_STORE_FORMAT,),
             )
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR REPLACE INTO meta(key, value) VALUES('schema_version', ?)",
                 (_SCHEMA_VERSION,),
             )
@@ -223,6 +227,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
             raise
         logger.info("凭据存储已持久化 %d 条记录（%s）", len(credentials), self.db_path)
 
+    @override
     async def add_credential(self, uid: int, credential: Credential, auto_persist: bool = True) -> bool:
         """
         添加或覆盖一条凭据（覆写基类以增加落盘失败回滚，FR-004）。
@@ -262,11 +267,12 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
                     if had_old and old is not None:
                         self._credentials[uid] = old
                     else:
-                        self._credentials.pop(uid, None)
+                        _ = self._credentials.pop(uid, None)
                 raise
         logger.info("凭据存储已%s uid=%d（%s）", "覆盖" if not is_new else "添加", uid, self.db_path)
         return is_new
 
+    @override
     async def remove_credential(self, uid: int, auto_persist: bool = True) -> bool:
         """
         移除凭据（覆写基类以增加落盘失败回滚，FR-004）。
@@ -346,7 +352,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         if schema_version != _SCHEMA_VERSION:
             raise CredentialStoreVersionMismatchException(
                 f"凭据存储 schema 版本不匹配（{self.db_path}）：库版本 {schema_version or '缺失'}，"
-                f"当前程序支持版本 {_SCHEMA_VERSION}；请使用匹配版本的程序处理该库文件。"
+                + f"当前程序支持版本 {_SCHEMA_VERSION}；请使用匹配版本的程序处理该库文件。"
             )
 
     def _ensure_same_loop(self) -> None:
@@ -371,22 +377,22 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         Args:
             connection (aiosqlite.Connection): 数据库连接。
         """
-        await connection.execute("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-        await connection.execute(
+        _ = await connection.execute("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        _ = await connection.execute(
             "CREATE TABLE IF NOT EXISTS credential("
-            "uid INTEGER PRIMARY KEY, "
-            "order_seq INTEGER NOT NULL UNIQUE, "
-            "data_enc BLOB NOT NULL)"
+            + "uid INTEGER PRIMARY KEY, "
+            + "order_seq INTEGER NOT NULL UNIQUE, "
+            + "data_enc BLOB NOT NULL)"
         )
         cursor = await connection.execute("SELECT value FROM meta WHERE key = 'store_format'")
         row = await cursor.fetchone()
         await cursor.close()
         if row is None:
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR IGNORE INTO meta(key, value) VALUES('store_format', ?)",
                 (_STORE_FORMAT,),
             )
-            await connection.execute(
+            _ = await connection.execute(
                 "INSERT OR IGNORE INTO meta(key, value) VALUES('schema_version', ?)",
                 (_SCHEMA_VERSION,),
             )
@@ -410,7 +416,11 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         plaintext = credential.model_dump_json().encode("utf-8")
         dek = get_random_bytes(_DEK_BYTES)
         nonce = get_random_bytes(_NONCE_BYTES)
-        cipher = AES.new(dek, AES.MODE_GCM, nonce=nonce)
+        # cast 依据（约定第 6 节第三方单点收窄）：当前 pycryptodome 存根的 AES.new
+        # 重载含无法解析的 CTR counter 字典形态；GCM 分支运行时契约即
+        # (key, MODE_GCM, nonce=...) → cipher 对象
+        aes_new: Callable[..., Any] = cast("Callable[..., Any]", AES.new)
+        cipher = aes_new(dek, AES.MODE_GCM, nonce=nonce)
         ciphertext, tag = cipher.encrypt_and_digest(plaintext)
         wrapped_dek = PKCS1_OAEP.new(key, SHA256).encrypt(dek)
         return _BLOB_MAGIC + nonce + wrapped_dek + ciphertext + tag
@@ -446,7 +456,9 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         tag = data[-_TAG_BYTES:]
         try:
             dek = PKCS1_OAEP.new(key, SHA256).decrypt(wrapped_dek)
-            cipher = AES.new(dek, AES.MODE_GCM, nonce=nonce)
+            # cast 依据：同 _encode_record（AES.new 存根退化，GCM 分支单点收窄）
+            aes_new: Callable[..., Any] = cast("Callable[..., Any]", AES.new)
+            cipher = aes_new(dek, AES.MODE_GCM, nonce=nonce)
             plaintext = cipher.decrypt_and_verify(ciphertext, tag)
         except ValueError as exc:
             raise CredentialStoreCorruptException(self._corrupt_message(self.db_path, "记录解密失败")) from exc
@@ -499,7 +511,7 @@ class SQLiteCredentialStoreManager(BaseCredentialStoreManager):
         parent = key_path.parent
         if not parent.is_dir():
             parent.mkdir(parents=True, exist_ok=True)
-        key_path.write_bytes(key.export_key(format="PEM"))
+        _ = key_path.write_bytes(key.export_key(format="PEM"))
         _restrict_key_permissions(key_path)
         logger.info("已生成凭据存储密钥文件（%s）", key_path)
         return key

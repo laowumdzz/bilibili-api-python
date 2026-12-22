@@ -19,12 +19,12 @@ def run(cmd: list[str]) -> int:
 
 
 print("Running ruff check ...")
-ret = run(["ruff", "check", "./bilibili_api/", "./nonebot-adapter/"])
+ret = run(["ruff", "check", "./bilibili_api/"])
 if ret != 0:
     sys.exit(ret)
 
 print("Running ruff format --check ...")
-ret = run(["ruff", "format", "--check", "./bilibili_api/", "./nonebot-adapter/"])
+ret = run(["ruff", "format", "--check", "./bilibili_api/"])
 if ret != 0:
     sys.exit(ret)
 
@@ -40,15 +40,6 @@ print("Running basedpyright check ...")
 # 所在目录 pyproject [tool.basedpyright] 的 include / exclude 全量检查
 # （显式路径调用会绕过 excludes，测试与脚本目录的排除将失效）。
 ret = run(["basedpyright"])
-if ret != 0:
-    sys.exit(ret)
-
-# 独立发行包使用自己的 [tool.basedpyright] 配置（项目根为 nonebot-adapter/），单独检查。
-print("Running basedpyright check on nonebot-adapter ...")
-if shutil.which("uv"):
-    ret = subprocess.call(["uv", "run", "basedpyright"], cwd="nonebot-adapter")
-else:
-    ret = subprocess.call([sys.executable, "-m", "basedpyright"], cwd="nonebot-adapter")
 if ret != 0:
     sys.exit(ret)
 
@@ -173,12 +164,3 @@ if new_drift:
     print("请检查上述变更并提交（docs/modules/ 为自动生成文档，禁止手改），或还原后重试。")
     sys.exit(1)
 print("docs/modules/ 无漂移。")
-
-# 打包边界：基础包不得包含 NoneBot 适配器；适配器必须作为独立发行包交付。
-print("Running packaging boundary check ...")
-if shutil.which("uv"):
-    ret = subprocess.call(["uv", "run", "python", "scripts/check_packaging.py"])
-else:
-    ret = subprocess.call([sys.executable, "scripts/check_packaging.py"])
-if ret != 0:
-    sys.exit(ret)

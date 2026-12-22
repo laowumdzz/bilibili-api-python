@@ -25,7 +25,7 @@ API = get_api("cheese")
 API_video = get_api("video")
 
 
-cheese_video_meta_cache = {}
+cheese_video_meta_cache: dict[int, dict[str, Any]] = {}
 
 
 class CheeseList:
@@ -96,7 +96,7 @@ class CheeseList:
             await self.__fetch_season_id()
         return self.__season_id
 
-    async def get_meta(self) -> dict:
+    async def get_meta(self) -> dict[str, Any]:
         """
         获取教程元数据
 
@@ -129,7 +129,7 @@ class CheeseList:
         api = API["info"]["list"]
         params = {"season_id": await self.get_season_id(), "pn": 1, "ps": 1000}
         lists = await Api(**api, credential=self.credential).update_params(**params).result_dict()
-        cheese_videos = []
+        cheese_videos: list[CheeseVideo] = []
         for c in lists["items"]:
             c["ssid"] = await self.get_season_id()
             cheese_video_meta_cache[c["id"]] = c
@@ -148,7 +148,7 @@ class CheeseVideo:
         cheese     (CheeseList): 所属的课程
     """
 
-    def __init__(self, epid, credential: Credential | None = None):
+    def __init__(self, epid: int, credential: Credential | None = None):
         """
         Args:
             epid      (int)       : 单集 ep_id
@@ -157,10 +157,10 @@ class CheeseVideo:
         """
         global cheese_video_meta_cache
         self.__epid = epid
-        self.cheese = None
-        self.__aid = None
-        self.__cid = None
-        self.__meta = None
+        self.cheese: CheeseList | None = None
+        self.__aid: int | None = None
+        self.__cid: int | None = None
+        self.__meta: dict[str, Any] | None = None
         meta = cheese_video_meta_cache.get(epid)
         if meta:
             self.cheese = CheeseList(season_id=meta["ssid"])
@@ -204,7 +204,7 @@ class CheeseVideo:
         # __fetch_meta() 保证 __cid 已赋值；await 之后属性收窄失效，此处为唯一收窄点
         return cast(int, self.__cid)
 
-    async def get_meta(self) -> dict:
+    async def get_meta(self) -> dict[str, Any]:
         """
         获取课程元数据
 
@@ -214,7 +214,7 @@ class CheeseVideo:
         if not self.__meta:
             await self.__fetch_meta()
         # __fetch_meta() 保证 __meta 已赋值；await 之后属性收窄失效，此处为唯一收窄点
-        return cast(dict, self.__meta)
+        return cast(dict[str, Any], self.__meta)
 
     async def get_cheese(self) -> "CheeseList":
         """
@@ -247,7 +247,7 @@ class CheeseVideo:
         """
         return self.__epid
 
-    async def get_download_url(self) -> dict:
+    async def get_download_url(self) -> dict[str, Any]:
         """
         获取下载链接
 
@@ -265,7 +265,7 @@ class CheeseVideo:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_stat(self) -> dict:
+    async def get_stat(self) -> dict[str, Any]:
         """
         获取视频统计数据（播放量，点赞数等）。
 
@@ -276,7 +276,7 @@ class CheeseVideo:
         params = {"aid": await self.get_aid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_pages(self) -> dict:
+    async def get_pages(self) -> dict[str, Any]:
         """
         获取分 P 信息。
 
@@ -287,7 +287,7 @@ class CheeseVideo:
         params = {"aid": await self.get_aid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_danmaku_view(self) -> dict:
+    async def get_danmaku_view(self) -> dict[str, Any]:
         """
         获取弹幕设置、特殊弹幕、弹幕数量、弹幕分段等信息。
 
@@ -351,8 +351,9 @@ class CheeseVideo:
             if to_seg is None:
                 to_seg = (await self.get_meta())["duration"] // 360 + 1
 
-        danmakus = []
+        danmakus: list[Danmaku] = []
 
+        # to_seg 缺省时已由 meta 的 duration 整除赋值（int），None 分支上方已被兜底，此处为唯一收窄点
         for seg in range(from_seg, cast(int, to_seg) + 1):
             if date is None:
                 # 仅当获取当前弹幕时需要该参数
@@ -370,7 +371,7 @@ class CheeseVideo:
             danmakus.extend(parse_danmaku_segment(cast(bytes, data)))
         return danmakus
 
-    async def get_pbp(self) -> dict:
+    async def get_pbp(self) -> dict[str, Any]:
         """
         获取高能进度条
 
@@ -381,7 +382,9 @@ class CheeseVideo:
         api = API_video["info"]["pbp"]
         params = {"cid": cid}
         # raw=True 时 request() 按契约返回完整 JSON 响应体（本端点恒为 JSON 对象），此处为唯一收窄点
-        return cast(dict, await Api(**api, credential=self.credential).update_params(**params).request(raw=True))
+        return cast(
+            dict[str, Any], await Api(**api, credential=self.credential).update_params(**params).request(raw=True)
+        )
 
     async def send_danmaku(self, danmaku: Danmaku | None = None):
         """

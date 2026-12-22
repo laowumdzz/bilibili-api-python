@@ -248,9 +248,8 @@ class User:
         if credential is None:
             credential = Credential()
         self.credential: Credential = credential
-        self.__self_info = None
 
-    async def get_user_info(self) -> dict:
+    async def get_user_info(self) -> dict[str, Any]:
         """
         获取用户信息（昵称，性别，生日，签名，头像 URL，空间横幅 URL 等）
 
@@ -262,19 +261,6 @@ class User:
         params = {"mid": self.__uid, "w_webid": await self.get_access_id()}
         return await Api(**API["info"]["info"], credential=self.credential).update_params(**params).result_dict()
 
-    async def __get_self_info(self) -> dict:
-        """
-        获取自己的信息。如果存在缓存则使用缓存。
-
-        Returns:
-            dict: 调用接口返回的内容。
-        """
-        if self.__self_info is not None:
-            return self.__self_info
-
-        self.__self_info = await self.get_user_info()
-        return self.__self_info
-
     def get_uid(self) -> int:
         """
         获取用户 UID
@@ -284,7 +270,7 @@ class User:
         """
         return self.__uid
 
-    async def get_user_fav_tag(self, pn: int = 1, ps: int = 20) -> dict:
+    async def get_user_fav_tag(self, pn: int = 1, ps: int = 20) -> dict[str, Any]:
         """
         获取用户关注的 Tag 信息，如果用户设为隐私，则返回 获取登录数据失败
 
@@ -296,10 +282,10 @@ class User:
             dict: 调用接口返回的内容。
         """
         api = API["info"]["user_tag"]
-        params = {"vmid": self.__uid}  # , "pn": pn, "ps": ps}
+        params = {"vmid": self.__uid, "pn": pn, "ps": ps}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_space_notice(self) -> dict:
+    async def get_space_notice(self) -> dict[str, Any]:
         """
         获取用户空间公告
 
@@ -310,7 +296,7 @@ class User:
         params = {"mid": self.__uid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def set_space_notice(self, content: str = "") -> dict:
+    async def set_space_notice(self, content: str = "") -> dict[str, Any]:
         """
         修改用户空间公告
 
@@ -328,7 +314,7 @@ class User:
         data = {"notice": content}
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def get_relation_info(self) -> dict:
+    async def get_relation_info(self) -> dict[str, Any]:
         """
         获取用户关系信息（关注数，粉丝数，悄悄关注，黑名单数）
 
@@ -339,7 +325,7 @@ class User:
         params = {"vmid": self.__uid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_up_stat(self) -> dict:
+    async def get_up_stat(self) -> dict[str, Any]:
         """
         获取 UP 主数据信息（视频总播放量，文章总阅读量，总点赞数）
 
@@ -352,7 +338,7 @@ class User:
         params = {"mid": self.__uid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_top_videos(self) -> dict:
+    async def get_top_videos(self) -> dict[str, Any]:
         """
         获取用户的指定视频（代表作）
 
@@ -363,7 +349,7 @@ class User:
         params = {"vmid": self.get_uid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_masterpiece(self) -> list:
+    async def get_masterpiece(self) -> list[Any]:
         """
         获取用户代表作
 
@@ -374,7 +360,7 @@ class User:
         params = {"vmid": self.get_uid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_list()
 
-    async def get_user_medal(self) -> dict:
+    async def get_user_medal(self) -> dict[str, Any]:
         """
         读取用户粉丝牌详细列表，如果隐私则不可以
 
@@ -387,7 +373,7 @@ class User:
         params = {"target_id": self.__uid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_live_info(self) -> dict:
+    async def get_live_info(self) -> dict[str, Any]:
         """
         获取用户直播间信息。
 
@@ -405,7 +391,7 @@ class User:
         ps: int = 30,
         keyword: str = "",
         order: VideoOrder = VideoOrder.PUBDATE,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取用户投稿视频信息。
 
@@ -446,7 +432,7 @@ class User:
         sort_field: MedialistOrder = MedialistOrder.PUBDATE,
         tid: int = 0,
         with_current: bool = False,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         以 medialist 形式获取用户投稿信息。
 
@@ -478,7 +464,7 @@ class User:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_audios(self, order: AudioOrder = AudioOrder.PUBDATE, pn: int = 1, ps: int = 30) -> dict:
+    async def get_audios(self, order: AudioOrder = AudioOrder.PUBDATE, pn: int = 1, ps: int = 30) -> dict[str, Any]:
         """
         获取用户投稿音频。
 
@@ -494,7 +480,7 @@ class User:
         params = {"uid": self.__uid, "ps": ps, "pn": pn, "order": order.value}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_album(self, biz: AlbumType = AlbumType.ALL, page_num: int = 1, page_size: int = 30) -> dict:
+    async def get_album(self, biz: AlbumType = AlbumType.ALL, page_num: int = 1, page_size: int = 30) -> dict[str, Any]:
         """
         获取用户投稿相簿。
 
@@ -517,7 +503,9 @@ class User:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_articles(self, pn: int = 1, order: ArticleOrder = ArticleOrder.PUBDATE, ps: int = 30) -> dict:
+    async def get_articles(
+        self, pn: int = 1, order: ArticleOrder = ArticleOrder.PUBDATE, ps: int = 30
+    ) -> dict[str, Any]:
         """
         获取用户投稿专栏。
 
@@ -535,7 +523,7 @@ class User:
         params = {"mid": self.__uid, "ps": ps, "pn": pn, "sort": order.value}
         return await Api(**api, credential=self.credential, wbi=True).update_params(**params).result_dict()
 
-    async def get_article_list(self, order: ArticleListOrder = ArticleListOrder.LATEST) -> dict:
+    async def get_article_list(self, order: ArticleListOrder = ArticleListOrder.LATEST) -> dict[str, Any]:
         """
         获取用户专栏文集。
 
@@ -549,7 +537,7 @@ class User:
         params = {"mid": self.__uid, "sort": order.value}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_dynamics(self, offset: int = 0, need_top: bool = False) -> dict:
+    async def get_dynamics(self, offset: int = 0, need_top: bool = False) -> dict[str, Any]:
         """
         获取用户动态。
 
@@ -576,7 +564,7 @@ class User:
                 card["extend_json"] = json.loads(card["extend_json"])
         return data
 
-    async def get_dynamics_new(self, offset: str = "") -> dict:
+    async def get_dynamics_new(self, offset: str = "") -> dict[str, Any]:
         """
         获取用户动态。
 
@@ -646,7 +634,7 @@ class User:
         follow_status: BangumiFollowStatus = BangumiFollowStatus.ALL,
         pn: int = 1,
         ps: int = 15,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取用户追番/追剧列表。
 
@@ -678,7 +666,7 @@ class User:
         ps: int = 100,
         attention: bool = False,
         order: OrderType = OrderType.desc,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取用户关注列表（不是自己只能访问前 5 页）
 
@@ -704,7 +692,7 @@ class User:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_all_followings(self) -> dict:
+    async def get_all_followings(self) -> dict[str, Any]:
         """
         获取所有的关注列表。（如果用户设置保密会没有任何数据）
 
@@ -715,7 +703,7 @@ class User:
         params = {"mid": self.__uid}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_followers(self, pn: int = 1, ps: int = 100, desc: bool = True) -> dict:
+    async def get_followers(self, pn: int = 1, ps: int = 100, desc: bool = True) -> dict[str, Any]:
         """
         获取用户粉丝列表（不是自己只能访问前 5 页，是自己也不能获取全部的样子）
 
@@ -738,7 +726,7 @@ class User:
         }
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_self_same_followers(self, pn: int = 1, ps: int = 50) -> dict:
+    async def get_self_same_followers(self, pn: int = 1, ps: int = 50) -> dict[str, Any]:
         """
         获取用户与自己共同关注的 up 主
 
@@ -755,7 +743,7 @@ class User:
         params = {"vmid": self.get_uid(), "pn": pn, "ps": ps}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def top_followers(self, since=None) -> dict:
+    async def top_followers(self, since: int | None = None) -> dict[str, Any]:
         """
         获取用户粉丝排行
         Args:
@@ -770,7 +758,7 @@ class User:
             params["t"] = int(since)
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_overview_stat(self) -> dict:
+    async def get_overview_stat(self) -> dict[str, Any]:
         """
         获取用户的简易订阅和投稿信息。
 
@@ -781,7 +769,7 @@ class User:
         params = {"mid": self.__uid, "jsonp": "jsonp"}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_relation(self) -> dict:
+    async def get_relation(self) -> dict[str, Any]:
         """
         获取与某用户的关系
 
@@ -795,7 +783,7 @@ class User:
 
     # 操作用户关系
 
-    async def modify_relation(self, relation: RelationType) -> dict:
+    async def modify_relation(self, relation: RelationType) -> dict[str, Any]:
         """
         修改和用户的关系，比如拉黑、关注、取关等。
 
@@ -821,7 +809,7 @@ class User:
         sort: ChannelOrder = ChannelOrder.DEFAULT,
         pn: int = 1,
         ps: int = 100,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         查看频道内所有视频。仅供 series_list。
 
@@ -851,7 +839,7 @@ class User:
         sort: ChannelOrder = ChannelOrder.DEFAULT,
         pn: int = 1,
         ps: int = 100,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         查看频道内所有视频。仅供 season_list。
 
@@ -877,7 +865,7 @@ class User:
         }
         return await Api(**api, wbi=True, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_channel_list(self, pn: int = 1, ps: int = 20) -> dict:
+    async def get_channel_list(self, pn: int = 1, ps: int = 20) -> dict[str, Any]:
         """
         查看用户所有的频道（包括新版）和部分视频。
 
@@ -905,8 +893,8 @@ class User:
         """
         from . import channel_series
 
-        season_list = []
-        series_list = []
+        season_list: list[dict[str, Any]] = []
+        series_list: list[dict[str, Any]] = []
         tot, cur, pn = 0, 0, 1
         channel_data = await self.get_channel_list(pn=pn, ps=20)
         season_list = channel_data["items_lists"]["seasons_list"]
@@ -918,7 +906,7 @@ class User:
             season_list += channel_data["items_lists"]["seasons_list"]
             series_list += channel_data["items_lists"]["series_list"]
             cur += channel_data["items_lists"]["page"]["page_size"]
-        channels = []
+        channels: list[ChannelSeries] = []
         for item in season_list:
             id_ = item["meta"]["season_id"]
             meta = item["meta"]
@@ -931,7 +919,7 @@ class User:
             channels.append(ChannelSeries(self.__uid, ChannelSeriesType.SERIES, id_, self.credential))
         return channels
 
-    async def get_cheese(self) -> dict:
+    async def get_cheese(self) -> dict[str, Any]:
         """
         查看用户的所有课程
 
@@ -942,7 +930,7 @@ class User:
         params = {"mid": self.__uid}
         return await Api(**api, wbi=True, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_reservation(self) -> dict:
+    async def get_reservation(self) -> dict[str, Any]:
         """
         获取用户空间预约
 
@@ -953,7 +941,7 @@ class User:
         params = {"vmid": self.get_uid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_elec_user_monthly(self) -> dict:
+    async def get_elec_user_monthly(self) -> dict[str, Any]:
         """
         获取空间充电公示信息
 
@@ -964,7 +952,7 @@ class User:
         params = {"up_mid": self.get_uid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_uplikeimg(self) -> dict:
+    async def get_uplikeimg(self) -> dict[str, Any]:
         """
         视频三联特效
 
@@ -975,7 +963,7 @@ class User:
         params = {"vmid": self.get_uid()}
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def get_opus(self, type_: OpusType = OpusType.ALL, offset: str = "") -> dict:
+    async def get_opus(self, type_: OpusType = OpusType.ALL, offset: str = "") -> dict[str, Any]:
         """
         获取用户发布过的图文
 
@@ -1006,7 +994,7 @@ class User:
         return await get_user_dynamic_render_data(self.__uid, self.credential)
 
 
-async def get_self_info(credential: Credential) -> dict:
+async def get_self_info(credential: Credential) -> dict[str, Any]:
     """
     获取自己的信息
 
@@ -1019,7 +1007,7 @@ async def get_self_info(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def edit_self_info(birthday: str, sex: str, uname: str, usersign: str, credential: Credential) -> dict:
+async def edit_self_info(birthday: str, sex: str, uname: str, usersign: str, credential: Credential) -> dict[str, Any]:
     """
     修改自己的信息 (Web)
 
@@ -1044,7 +1032,7 @@ async def edit_self_info(birthday: str, sex: str, uname: str, usersign: str, cre
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def create_subscribe_group(name: str, credential: Credential) -> dict:
+async def create_subscribe_group(name: str, credential: Credential) -> dict[str, Any]:
     """
     创建用户关注分组
 
@@ -1065,7 +1053,7 @@ async def create_subscribe_group(name: str, credential: Credential) -> dict:
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def delete_subscribe_group(group_id: int, credential: Credential) -> dict:
+async def delete_subscribe_group(group_id: int, credential: Credential) -> dict[str, Any]:
     """
     删除用户关注分组
 
@@ -1086,7 +1074,7 @@ async def delete_subscribe_group(group_id: int, credential: Credential) -> dict:
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def rename_subscribe_group(group_id: int, new_name: str, credential: Credential) -> dict:
+async def rename_subscribe_group(group_id: int, new_name: str, credential: Credential) -> dict[str, Any]:
     """
     重命名关注分组
 
@@ -1109,7 +1097,7 @@ async def rename_subscribe_group(group_id: int, new_name: str, credential: Crede
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def set_subscribe_group(uids: list[int], group_ids: list[int], credential: Credential) -> dict:
+async def set_subscribe_group(uids: list[int], group_ids: list[int], credential: Credential) -> dict[str, Any]:
     """
     设置用户关注分组
 
@@ -1136,7 +1124,7 @@ async def get_self_history(
     page_num: int = 1,
     per_page_item: int = 100,
     credential: Credential | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取用户浏览历史记录（旧版）
 
@@ -1168,7 +1156,7 @@ async def get_self_history_new(
     view_at: int | None = None,
     max: int | None = None,
     business: HistoryBusinessType | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取用户浏览历史记录（新版），与旧版不同有分类参数，但相对缺少视频信息
 
@@ -1202,7 +1190,7 @@ async def get_self_history_new(
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_coins(credential: Credential) -> int:
+async def get_self_coins(credential: Credential | None) -> int:
     """
     获取自己的硬币数量。
 
@@ -1217,7 +1205,7 @@ async def get_self_coins(credential: Credential) -> int:
     return (await Api(**api, credential=credential).result_dict())["money"]
 
 
-async def get_self_special_followings(credential: Credential, pn: int = 1, ps: int = 50) -> dict:
+async def get_self_special_followings(credential: Credential, pn: int = 1, ps: int = 50) -> dict[str, Any]:
     """
     获取自己特殊关注的列表
 
@@ -1234,7 +1222,7 @@ async def get_self_special_followings(credential: Credential, pn: int = 1, ps: i
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_whisper_followings(credential: Credential, pn: int = 1, ps: int = 50) -> dict:
+async def get_self_whisper_followings(credential: Credential, pn: int = 1, ps: int = 50) -> dict[str, Any]:
     """
     获取自己悄悄关注的列表。
 
@@ -1251,7 +1239,7 @@ async def get_self_whisper_followings(credential: Credential, pn: int = 1, ps: i
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_friends(credential: Credential) -> dict:
+async def get_self_friends(credential: Credential) -> dict[str, Any]:
     """
     获取与自己互粉的人
 
@@ -1263,7 +1251,7 @@ async def get_self_friends(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_self_black_list(credential: Credential, pn: int = 1, ps: int = 50) -> dict:
+async def get_self_black_list(credential: Credential, pn: int = 1, ps: int = 50) -> dict[str, Any]:
     """
     获取自己的黑名单信息
 
@@ -1366,7 +1354,7 @@ async def check_nickname(nick_name: str) -> tuple[bool, str]:
 #     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_notes_info(page_num: int, page_size: int, credential: Credential) -> dict:
+async def get_self_notes_info(page_num: int, page_size: int, credential: Credential) -> dict[str, Any]:
     """
     获取自己的笔记列表
 
@@ -1391,7 +1379,7 @@ async def get_self_notes_info(page_num: int, page_size: int, credential: Credent
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_public_notes_info(page_num: int, page_size: int, credential: Credential) -> dict:
+async def get_self_public_notes_info(page_num: int, page_size: int, credential: Credential) -> dict[str, Any]:
     """
     获取自己的公开笔记列表
 
@@ -1416,7 +1404,7 @@ async def get_self_public_notes_info(page_num: int, page_size: int, credential: 
     return await Api(**api, credential=credential).update_params(**params).result_dict()
 
 
-async def get_self_jury_info(credential: Credential) -> dict:
+async def get_self_jury_info(credential: Credential) -> dict[str, Any]:
     """
     获取自己风纪委员信息
     """
@@ -1425,7 +1413,7 @@ async def get_self_jury_info(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_self_login_log(credential: Credential) -> dict:
+async def get_self_login_log(credential: Credential) -> dict[str, Any]:
     """
     获取自己的登录记录
 
@@ -1440,7 +1428,7 @@ async def get_self_login_log(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_self_moral_log(credential: Credential) -> dict:
+async def get_self_moral_log(credential: Credential) -> dict[str, Any]:
     """
     获取自己的节操记录
 
@@ -1455,7 +1443,7 @@ async def get_self_moral_log(credential: Credential) -> dict:
     return await Api(**api, credential=credential).result_dict()
 
 
-async def get_self_experience_log(credential: Credential) -> dict:
+async def get_self_experience_log(credential: Credential) -> dict[str, Any]:
     """
     获取自己的经验记录
 

@@ -21,7 +21,7 @@ def build_chunk_upload_params(
     chunk_size: int,
     offset: int,
     total_size: int,
-) -> dict:
+) -> dict[str, Any]:
     """
     构建 Upos 分块上传请求的查询参数。
 
@@ -57,7 +57,7 @@ async def upload_chunks_with_retry(
     file_size: int,
     chunk_size: int,
     threads: int,
-    make_chunk_task: Callable[[int, int, int], Coroutine[Any, Any, dict]],
+    make_chunk_task: Callable[[int, int, int], Coroutine[Any, Any, dict[str, Any]]],
 ) -> int:
     """
     并发上传文件全部分块，失败的分块自动重试。
@@ -83,14 +83,14 @@ async def upload_chunks_with_retry(
     # 并发上传分块
     chunk_number = 0
     # 上传队列
-    chunks_pending = []
+    chunks_pending: list[Coroutine[Any, Any, dict[str, Any]]] = []
 
     for offset in chunk_offset_list:
         chunks_pending.insert(0, make_chunk_task(offset, chunk_number, total_chunk_count))
         chunk_number += 1
 
     while chunks_pending:
-        tasks = []
+        tasks: list[asyncio.Task[dict[str, Any]]] = []
 
         while len(tasks) < threads and len(chunks_pending) > 0:
             tasks.append(create_task(chunks_pending.pop()))
@@ -136,14 +136,14 @@ class UposFileUploader:
     _upload_url: str
     _session: BiliAPIClient
 
-    def __init__(self, file: UposFile, preupload: dict) -> None:
-        self.file = file
-        self.preupload = preupload
+    def __init__(self, file: UposFile, preupload: dict[str, Any]) -> None:
+        self.file: UposFile = file
+        self.preupload: dict[str, Any] = preupload
         self._upload_id = preupload["upload_id"]
         self._upload_url = f"https:{preupload['endpoint']}/{preupload['upos_uri'].removeprefix('upos://')}"
         self._session = get_client()
 
-    async def upload(self) -> dict:
+    async def upload(self) -> dict[str, Any]:
         """
         上传文件
 
@@ -166,7 +166,7 @@ class UposFileUploader:
         offset: int,
         chunk_number: int,
         total_chunk_count: int,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         上传视频分块
 
@@ -189,7 +189,7 @@ class UposFileUploader:
         }
 
         stream = open(self.file.path, "rb")
-        stream.seek(offset)
+        _ = stream.seek(offset)
         chunk = stream.read(self.preupload["chunk_size"])
         stream.close()
 
@@ -220,7 +220,7 @@ class UposFileUploader:
             resp = await self._session.request(
                 method="PUT",
                 url=self._upload_url,
-                data=chunk,  # type: ignore
+                data=chunk,
                 params=params,
                 headers={"x-upos-auth": self.preupload["auth"]},
             )
@@ -240,7 +240,7 @@ class UposFileUploader:
 
         return ok_return
 
-    async def _complete_file(self, chunks: int) -> dict:
+    async def _complete_file(self, chunks: int) -> dict[str, Any]:
         """
         提交文件
 
@@ -264,7 +264,7 @@ class UposFileUploader:
         resp = await self._session.request(
             method="POST",
             url=self._upload_url,
-            data=json.dumps(data),  # type: ignore
+            data=json.dumps(data),
             headers={
                 "x-upos-auth": self.preupload["auth"],
                 "content-type": "application/json; charset=UTF-8",
@@ -276,7 +276,7 @@ class UposFileUploader:
             raise err
 
         # upos 提交接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-        data = cast(dict, resp.json())
+        data = cast(dict[str, Any], resp.json())
 
         if data["OK"] != 1:
             err = ResponseCodeException(-1, f"提交分 P 失败，原因: {data['message']}")

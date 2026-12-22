@@ -5,6 +5,7 @@ bilibili_api.opus
 """
 
 import html
+from typing import Any
 
 import yaml
 
@@ -50,7 +51,7 @@ class Opus:
             bool: 是否同时为专栏
         """
         if cache_pool.dynamic_is_article.get(self.__id) is None:
-            await self.get_info()
+            _ = await self.get_info()
         return cache_pool.dynamic_is_article.get(self.__id)
 
     async def turn_to_article(self) -> "article.Article":
@@ -64,7 +65,7 @@ class Opus:
         """
         # 此处建议先阅读 dynamic.turn_to_article 注释再尝试理解
         if cache_pool.dynamic2article.get(self.__id) is None:
-            await self.get_info()
+            _ = await self.get_info()
             if not await self.is_article():
                 raise ArgsException("提供的动态无对应专栏")
         cvid = cache_pool.dynamic2article.get(self.__id)
@@ -85,7 +86,7 @@ class Opus:
         """
         return dynamic.Dynamic(dynamic_id=self.__id, credential=self.credential)
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取图文基本信息
 
@@ -121,7 +122,7 @@ class Opus:
         info = await self.get_info()
 
         title = {"module_title": {"text": ""}}
-        content = {"module_content": {"paragraphs": []}}
+        content: dict[str, Any] = {"module_content": {"paragraphs": []}}
 
         for module in info["item"]["modules"]:
             if module.get("module_title"):
@@ -162,18 +163,17 @@ class Opus:
                     para_raw += f"![]({url}) \n"
             elif para["para_type"] == 7:
                 lang = para["code"]["lang"].removeprefix("language-")
-                content = para["code"]["content"]
-                content = html.unescape(content)
-                para_raw = f"``` {lang}\n{content}\n```\n\n"
+                code_content = html.unescape(para["code"]["content"])
+                para_raw = f"``` {lang}\n{code_content}\n```\n\n"
             if para["align"] == 1:
                 para_raw = f"<center>\n\n{para_raw}\n\n</center>"
             markdown += f"{para_raw}\n\n"
 
         meta_yaml = yaml.safe_dump(info, allow_unicode=True)
-        content = f"---\n{meta_yaml}\n---\n\n{markdown}"
-        return content
+        markdown_content = f"---\n{meta_yaml}\n---\n\n{markdown}"
+        return markdown_content
 
-    async def get_images_raw_info(self) -> list[dict]:
+    async def get_images_raw_info(self) -> list[dict[str, Any]]:
         """
         获取图文所有图片原始信息
 
@@ -182,8 +182,8 @@ class Opus:
         """
         info = await self.get_info()
 
-        result = []
-        content = {"module_content": {"paragraphs": []}}
+        result: list[dict[str, Any]] = []
+        content: dict[str, Any] = {"module_content": {"paragraphs": []}}
 
         for module in info["item"]["modules"]:
             if module.get("module_content"):
@@ -205,7 +205,7 @@ class Opus:
         """
         return await load_pictures(await self.get_images_raw_info())
 
-    async def set_like(self, status: bool) -> dict:
+    async def set_like(self, status: bool) -> dict[str, Any]:
         """
         设置图文点赞状态
 
@@ -217,7 +217,7 @@ class Opus:
         """
         return await self.turn_to_dynamic().set_like(status)
 
-    async def set_favorite(self, status: bool = True) -> dict:
+    async def set_favorite(self, status: bool = True) -> dict[str, Any]:
         """
         设置图文收藏状态
 
@@ -229,7 +229,7 @@ class Opus:
         """
         return await self.turn_to_dynamic().set_favorite(status)
 
-    async def add_coins(self) -> dict:
+    async def add_coins(self) -> dict[str, Any]:
         """
         给专栏投币，目前只能投一个
 
@@ -238,7 +238,7 @@ class Opus:
         """
         return await (await self.turn_to_article()).add_coins()
 
-    async def get_reaction(self, offset: str = "") -> dict:
+    async def get_reaction(self, offset: str = "") -> dict[str, Any]:
         """
         获取点赞、转发
 

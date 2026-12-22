@@ -7,9 +7,8 @@ import logging
 import struct
 from typing import TYPE_CHECKING, Any
 
-import brotli
-
 from .exceptions import LiveException
+from .utils._third_party_wrappers import brotli_decompress
 from .utils.AsyncEvent import AsyncEvent
 from .utils.BytesReader import BytesReader
 from .utils.network import (
@@ -29,8 +28,8 @@ if TYPE_CHECKING:
 API = get_api("live")
 
 
-def parse_user_info(bt6: bytes) -> dict:
-    def parse_base(bt7: bytes) -> dict:
+def parse_user_info(bt6: bytes) -> dict[str, Any]:
+    def parse_base(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -75,7 +74,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["name_color_str"] = br7.string()
         return ret7
 
-    def parse_level(bt7: bytes) -> dict:
+    def parse_level(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -122,7 +121,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["user_receive_count"] = br7.varint()
         return ret7
 
-    def parse_wealth(bt7: bytes) -> dict:
+    def parse_wealth(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -133,7 +132,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["dm_icon_key"] = br7.string()
         return ret7
 
-    def parse_title(bt7: bytes) -> dict:
+    def parse_title(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -144,7 +143,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["title_css_id"] = br7.string()
         return ret7
 
-    def parse_guard(bt7: bytes) -> dict:
+    def parse_guard(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -155,7 +154,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["expired_str"] = br7.string()
         return ret7
 
-    def parse_user_head_frame(bt7: bytes) -> dict:
+    def parse_user_head_frame(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -166,7 +165,7 @@ def parse_user_info(bt6: bytes) -> dict:
                 ret7["frame_img"] = br7.string()
         return ret7
 
-    def parse_guard_leader(bt7: bytes) -> dict:
+    def parse_guard_leader(bt7: bytes) -> dict[str, Any]:
         ret7: dict[str, Any] = {}
         br7 = BytesReader(stream=bt7)
         while not br7.has_end():
@@ -198,8 +197,8 @@ def parse_user_info(bt6: bytes) -> dict:
     return ret6
 
 
-def parse_interact_word_v2(bt: bytes) -> dict:
-    def parse_fans_medal_info(bt2: bytes) -> dict:
+def parse_interact_word_v2(bt: bytes) -> dict[str, Any]:
+    def parse_fans_medal_info(bt2: bytes) -> dict[str, Any]:
         ret2: dict[str, Any] = {}
         br2 = BytesReader(stream=bt2)
         while not br2.has_end():
@@ -232,7 +231,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret2["score"] = br2.varint()
         return ret2
 
-    def parse_contribution_info(bt3: bytes) -> dict:
+    def parse_contribution_info(bt3: bytes) -> dict[str, Any]:
         ret3: dict[str, Any] = {}
         br3 = BytesReader(stream=bt3)
         while not br3.has_end():
@@ -241,7 +240,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret3["grade"] = br3.varint()
         return ret3
 
-    def parse_contribution_info_v2(bt4: bytes) -> dict:
+    def parse_contribution_info_v2(bt4: bytes) -> dict[str, Any]:
         ret4: dict[str, Any] = {}
         br4 = BytesReader(stream=bt4)
         while not br4.has_end():
@@ -254,7 +253,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret4["text"] = br4.string()
         return ret4
 
-    def parse_group_medal_brief(bt5: bytes) -> dict:
+    def parse_group_medal_brief(bt5: bytes) -> dict[str, Any]:
         ret5: dict[str, Any] = {}
         br5 = BytesReader(stream=bt5)
         while not br5.has_end():
@@ -267,7 +266,7 @@ def parse_interact_word_v2(bt: bytes) -> dict:
                 ret5["is_lighted"] = br5.varint()
         return ret5
 
-    def parse_user_anchor_relation(bt8: bytes) -> dict:
+    def parse_user_anchor_relation(bt8: bytes) -> dict[str, Any]:
         ret8: dict[str, Any] = {}
         br8 = BytesReader(stream=bt8)
         while not br8.has_end():
@@ -291,9 +290,9 @@ def parse_interact_word_v2(bt: bytes) -> dict:
         elif type_ == 3:
             ret["uname_color"] = br.string()
         elif type_ == 4:
-            if not ret.get("identities"):
-                ret["identities"] = []
-            ret["identities"].append(br.varint())
+            identities: list[int] = ret.get("identities") or []
+            ret["identities"] = identities
+            identities.append(br.varint())
         elif type_ == 5:
             ret["msg_type"] = br.varint()
         elif type_ == 6:
@@ -335,8 +334,8 @@ def parse_interact_word_v2(bt: bytes) -> dict:
     return ret
 
 
-def parse_online_rank_v3(bt: bytes) -> dict:
-    def parse_gold_rank_broadcast_item(ht: bytes) -> dict:
+def parse_online_rank_v3(bt: bytes) -> dict[str, Any]:
+    def parse_gold_rank_broadcast_item(ht: bytes) -> dict[str, Any]:
         item: dict[str, Any] = {}
         reader = BytesReader(stream=ht)
         while not reader.has_end():
@@ -366,13 +365,13 @@ def parse_online_rank_v3(bt: bytes) -> dict:
         if type_ == 1:
             ret["rank_type"] = br.varint()
         elif type_ == 2:
-            if not ret.get("list"):
-                ret["list"] = []
-            ret["list"].append(parse_gold_rank_broadcast_item(br.bytes_string()))
+            rank_list: list[dict[str, Any]] = ret.get("list") or []
+            ret["list"] = rank_list
+            rank_list.append(parse_gold_rank_broadcast_item(br.bytes_string()))
         elif type_ == 3:
-            if not ret.get("online_list"):
-                ret["online_list"] = []
-            ret["online_list"].append(parse_gold_rank_broadcast_item(br.bytes_string()))
+            online_list: list[dict[str, Any]] = ret.get("online_list") or []
+            ret["online_list"] = online_list
+            online_list.append(parse_gold_rank_broadcast_item(br.bytes_string()))
     return ret
 
 
@@ -471,22 +470,22 @@ class LiveDanmaku(AsyncEvent):
     (*: 包含 protobuf 格式数据的事件，模块将自动解析 protobuf 数据格式并连同原数据一同返回)
     """
 
-    PROTOCOL_VERSION_RAW_JSON = 0
-    PROTOCOL_VERSION_HEARTBEAT = 1
-    PROTOCOL_VERSION_BROTLI_JSON = 3
+    PROTOCOL_VERSION_RAW_JSON: int = 0
+    PROTOCOL_VERSION_HEARTBEAT: int = 1
+    PROTOCOL_VERSION_BROTLI_JSON: int = 3
 
-    DATAPACK_TYPE_HEARTBEAT = 2
-    DATAPACK_TYPE_HEARTBEAT_RESPONSE = 3
-    DATAPACK_TYPE_NOTICE = 5
-    DATAPACK_TYPE_VERIFY = 7
-    DATAPACK_TYPE_VERIFY_SUCCESS_RESPONSE = 8
+    DATAPACK_TYPE_HEARTBEAT: int = 2
+    DATAPACK_TYPE_HEARTBEAT_RESPONSE: int = 3
+    DATAPACK_TYPE_NOTICE: int = 5
+    DATAPACK_TYPE_VERIFY: int = 7
+    DATAPACK_TYPE_VERIFY_SUCCESS_RESPONSE: int = 8
 
-    STATUS_INIT = 0
-    STATUS_CONNECTING = 1
-    STATUS_ESTABLISHED = 2
-    STATUS_CLOSING = 3
-    STATUS_CLOSED = 4
-    STATUS_ERROR = 5
+    STATUS_INIT: int = 0
+    STATUS_CONNECTING: int = 1
+    STATUS_ESTABLISHED: int = 2
+    STATUS_CLOSING: int = 3
+    STATUS_CLOSED: int = 4
+    STATUS_ERROR: int = 5
 
     def __init__(
         self,
@@ -516,7 +515,7 @@ class LiveDanmaku(AsyncEvent):
         self.__room_real_id = None
         self.__status = 0
         self.__ws: int | None = None
-        self.__tasks = []
+        self.__tasks: list[asyncio.Task[Any]] = []
         self.__debug = debug
         # 最近一次收到心跳响应的事件循环时刻（loop.time()），截止时间式心跳定时据此判定超时与重置发送节奏；
         # 0.0 表示尚未收到过响应（loop.time() 基于单调时钟，恒非负且随时间递增）
@@ -525,7 +524,7 @@ class LiveDanmaku(AsyncEvent):
         self.room: "LiveRoom | None" = None
 
         # logging
-        self.logger = logging.getLogger(f"LiveDanmaku_{self.room_display_id}")
+        self.logger: logging.Logger = logging.getLogger(f"LiveDanmaku_{self.room_display_id}")
         self.logger.setLevel(logging.DEBUG if debug else logging.INFO)
         if not self.logger.handlers:
             handler = logging.StreamHandler()
@@ -579,10 +578,10 @@ class LiveDanmaku(AsyncEvent):
 
         # 取消所有任务
         while len(self.__tasks) > 0:
-            self.__tasks.pop().cancel()
+            _ = self.__tasks.pop().cancel()
 
         self.__status = self.STATUS_CLOSED
-        await self.__client.ws_close(self.__ws)  # type: ignore
+        await self.__client.ws_close(self.__ws)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
 
         self.logger.info("连接已关闭")
 
@@ -610,16 +609,16 @@ class LiveDanmaku(AsyncEvent):
 
         # 连接直播间
         self.logger.debug("准备连接直播间")
-        self.__client = get_client()
-        available_hosts: list[dict] = conf["host_list"][::-1]
+        self.__client = get_client()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        available_hosts: list[dict[str, Any]] = conf["host_list"][::-1]
         retry = self.max_retry
         host = None
 
         @self.on("TIMEOUT")
-        async def on_timeout(ev):
+        async def on_timeout(ev: Any):  # pyright: ignore[reportUnusedParameter]  事件回调签名由弹幕连接的事件分发协议决定，占位参数必须保留
             # 连接超时
             self.err_reason = "心跳响应超时"
-            await self.__client.ws_close(self.__ws)  # type: ignore
+            await self.__client.ws_close(self.__ws)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
 
         while True:
             self.err_reason = ""
@@ -643,10 +642,10 @@ class LiveDanmaku(AsyncEvent):
                 self.__ws = await self.__client.ws_create(uri, headers=HEADERS.copy())
 
                 @self.on("VERIFICATION_SUCCESSFUL")
-                async def on_verification_successful(data):
+                async def on_verification_successful(data: Any):  # pyright: ignore[reportUnusedParameter]  同上：事件分发协议占位参数
                     # 新建心跳任务
                     while len(self.__tasks) > 0:
-                        self.__tasks.pop().cancel()
+                        _ = self.__tasks.pop().cancel()
                     self.__tasks.append(asyncio.create_task(self.__heartbeat()))
                     self.__tasks.append(asyncio.create_task(self.__heartbeat_web()))
 
@@ -694,7 +693,7 @@ class LiveDanmaku(AsyncEvent):
                 retry -= 1
                 await asyncio.sleep(self.retry_after)
 
-    async def __handle_data(self, data) -> None:
+    async def __handle_data(self, data: Any) -> None:
         """
         处理数据
         """
@@ -890,7 +889,8 @@ class LiveDanmaku(AsyncEvent):
                     break
             if timeout_at is None and now >= next_send_at:
                 self.logger.debug("发送 WebSocket 心跳包")
-                # 心跳任务仅在连接建立（__ws 已创建）后启动，跨方法时序类型层不可见
+                # reportArgumentType：ws_send 形参存根为 int 连接编号，__ws 声明为 int | None（建连前为 None）；
+                # 心跳任务仅在连接建立（__ws 已创建）后启动，None 形态运行时不可达，跨方法时序类型层不可见
                 await self.__client.ws_send(self.__ws, HEARTBEAT)  # pyright: ignore[reportArgumentType]
                 sent_at = loop.time()
                 timeout_at = sent_at + 30.0
@@ -910,7 +910,8 @@ class LiveDanmaku(AsyncEvent):
         """
         data = self.__pack(data, protocol_version, datapack_type)
         self.logger.debug(f"发送原始数据：{data}")
-        # __send 仅在 ws_create 之后被调用，__ws 必已创建，跨方法时序类型层不可见
+        # reportArgumentType：ws_send 形参存根为 int 连接编号，__ws 声明为 int | None（建连前为 None）；
+        # __send 仅在 ws_create 之后被调用，__ws 必已创建，None 形态运行时不可达，跨方法时序类型层不可见
         await self.__client.ws_send(self.__ws, data)  # pyright: ignore[reportArgumentType]
 
     @staticmethod
@@ -940,7 +941,7 @@ class LiveDanmaku(AsyncEvent):
         offset = 0
         header = struct.unpack(">IHHII", data[:16])
         if header[2] == LiveDanmaku.PROTOCOL_VERSION_BROTLI_JSON:
-            realData = brotli.decompress(data[16:])
+            realData = brotli_decompress(data[16:])
         else:
             realData = data
 

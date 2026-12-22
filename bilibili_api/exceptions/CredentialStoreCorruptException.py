@@ -28,4 +28,4 @@ class CredentialStoreCorruptException(CredentialStoreException):
                 不包含任何凭据字段值. Defaults to 通用提示。
         """
         super().__init__(msg)
-        self.msg = msg
+        self.msg: str = msg

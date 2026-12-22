@@ -5,6 +5,7 @@ bilibili_api.topic
 """
 
 from enum import Enum
+from typing import Any
 
 from .user import get_self_info
 from .utils.network import Api, Credential
@@ -27,7 +28,7 @@ class TopicCardsSortBy(Enum):
     RECOMMEND = 1
 
 
-async def get_hot_topics(numbers: int = 33) -> dict:
+async def get_hot_topics(numbers: int = 33) -> dict[str, Any]:
     """
     获取动态页的火热话题
 
@@ -42,7 +43,7 @@ async def get_hot_topics(numbers: int = 33) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def search_topic(keyword: str, ps: int = 20, pn: int = 1) -> dict:
+async def search_topic(keyword: str, ps: int = 20, pn: int = 1) -> dict[str, Any]:
     """
     搜索话题
 
@@ -90,7 +91,7 @@ class Topic:
         """
         return self.__topic_id
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取话题简介
 
@@ -106,7 +107,7 @@ class Topic:
         ps: int = 100,
         offset: str | None = None,
         sort_by: TopicCardsSortBy = TopicCardsSortBy.HOT,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """
         获取话题下的内容
 
@@ -133,7 +134,7 @@ class Topic:
             params.update({"offset": offset})
         return await Api(**api, credential=self.credential).update_params(**params).result_dict()
 
-    async def like(self, status: bool = True) -> dict:
+    async def like(self, status: bool = True) -> dict[str, Any]:
         """
         设置点赞话题
 
@@ -152,7 +153,7 @@ class Topic:
         }
         return await Api(**api, credential=self.credential).update_data(**data).result_dict()
 
-    async def set_favorite(self, status: bool = True) -> dict:
+    async def set_favorite(self, status: bool = True) -> dict[str, Any]:
         """
         设置收藏话题
 

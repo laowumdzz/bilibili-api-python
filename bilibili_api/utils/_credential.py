@@ -7,7 +7,7 @@ from __future__ import annotations
 import binascii
 import re
 import time
-from typing import cast
+from typing import Any, ClassVar, cast
 import urllib.parse
 import uuid
 
@@ -15,6 +15,7 @@ from Cryptodome.Cipher import PKCS1_OAEP
 from Cryptodome.Hash import SHA256
 from Cryptodome.PublicKey import RSA
 from pydantic import BaseModel, ConfigDict
+from typing_extensions import override
 
 from ..exceptions import (
     CookiesRefreshException,
@@ -48,7 +49,7 @@ class Credential(BaseModel):
     """
 
     # extra="allow"：允许调用方经 **kwargs 注入任意附加字段（既有语义），并随序列化保留。
-    model_config = ConfigDict(extra="allow")
+    model_config: ClassVar[ConfigDict] = ConfigDict(extra="allow")
 
     sessdata: str | None = None
     bili_jct: str | None = None
@@ -67,7 +68,7 @@ class Credential(BaseModel):
         dedeuserid: str | None = None,
         ac_time_value: str | None = None,
         proxy: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> None:
         """
         各字段获取方式查看：https://nemo2011.github.io/bilibili-api/#/get-credential.md
@@ -101,7 +102,7 @@ class Credential(BaseModel):
         for key, value in kwargs.items():
             setattr(self, key, value)
 
-    def get_cookies(self) -> dict:
+    def get_cookies(self) -> dict[str, Any]:
         """
         获取请求 Cookies 字典
 
@@ -120,16 +121,16 @@ class Credential(BaseModel):
 
         # pydantic v2 下 kwargs 注入的 extra 字段存于 __pydantic_extra__（不在 __dict__），
         # 合并两者以保持既有语义：附加字段照旧进入 Cookies。
-        extra_fields = getattr(self, "__pydantic_extra__", None) or {}
+        extra_fields: dict[str, Any] = getattr(self, "__pydantic_extra__", None) or {}
         for key, value in {**self.__dict__, **extra_fields}.items():
             if key not in cookies and value is not None:
                 cookies[key] = value
         if cookies.get("proxy"):
             # 从 cookies 中剔除 proxy 字段，否则在发出请求时 cookie 会带上 proxy ，如果 proxy 不为空。
-            cookies.pop("proxy")
+            _ = cookies.pop("proxy")
         return cookies
 
-    async def get_buvid_cookies(self) -> dict:
+    async def get_buvid_cookies(self) -> dict[str, Any]:
         """
         获取请求 Cookies 字典，自动补充 buvid 字段
 
@@ -273,7 +274,7 @@ class Credential(BaseModel):
         self.ac_time_value = new_cred.ac_time_value
 
     @staticmethod
-    def from_cookies(cookies: dict | None = None) -> "Credential":
+    def from_cookies(cookies: dict[str, Any] | None = None) -> "Credential":
         """
         从 cookies 新建 Credential
 
@@ -304,6 +305,7 @@ class Credential(BaseModel):
                 setattr(c, key, value)
         return c
 
+    @override
     def __str__(self):
         return f"SESSDATA: {self.sessdata}; bili_jct: {self.bili_jct}; buvid3: {self.buvid3}; buvid4: {self.buvid4}; DedeUserID: {self.dedeuserid}; ac_time_value: {self.ac_time_value}"
 
@@ -389,7 +391,7 @@ async def _refresh_cookies(credential: Credential) -> Credential:
     if resp.code != 200:
         raise CookiesRefreshException("刷新 Cookies 失败")
     # 刷新接口响应恒为 JSON 对象，client 层 json() 诚实地返回 object，此处为唯一收窄点
-    resp_json = cast(dict, resp.json())
+    resp_json = cast(dict[str, Any], resp.json())
     if resp_json["code"] != 0:
         raise CookiesRefreshException("刷新 Cookies 失败")
     new_credential = Credential(

@@ -145,7 +145,7 @@ from bilibili_api import ass
 | name | type | description |
 | - | - | - |
 | `obj` | `Union[Video,Episode,CheeseVideo]` | 对象 |
-| `page` | `int, optional` | 分 P 号. Defaults to 0. |
+| `page` | `int \| None, optional` | 分 P 号. Defaults to 0. |
 | `out` | `str, optional` | 输出文件. Defaults to "test.ass" |
 | `cid` | `int \| None, optional` | cid. Defaults to None. |
 | `date` | `datetime.date, optional` | 获取时间. Defaults to None. |
@@ -172,7 +172,7 @@ from bilibili_api import ass
 | name | type | description |
 | - | - | - |
 | `obj` | `Union[Video,Episode,Cheese]` | 对象 |
-| `page` | `int, optional` | 分 P 号. Defaults to 0. |
+| `page` | `int \| None, optional` | 分 P 号. Defaults to 0. |
 | `out` | `str, optional` | 输出文件. Defaults to "test.ass". |
 | `cid` | `int \| None, optional` | cid. Defaults to None. |
 | `font_name` | `str, optional` | 字体. Defaults to "Simsun". |

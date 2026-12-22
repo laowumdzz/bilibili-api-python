@@ -4,6 +4,8 @@ bilibili_api.activity
 活动相关
 """
 
+from typing import Any
+
 from .utils.initial_state import get_initial_state
 from .utils.network import Api
 from .utils.utils import get_api
@@ -11,7 +13,7 @@ from .utils.utils import get_api
 API = get_api("activity")
 
 
-async def get_activity_list(pn: int = 1, ps: int = 15) -> dict:
+async def get_activity_list(pn: int = 1, ps: int = 15) -> dict[str, Any]:
     """
     获取活动列表
 
@@ -27,7 +29,7 @@ async def get_activity_list(pn: int = 1, ps: int = 15) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_activity_info(url: str) -> dict:
+async def get_activity_info(url: str) -> dict[str, Any]:
     """
     获取活动详情
 

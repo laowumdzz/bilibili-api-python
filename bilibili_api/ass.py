@@ -4,9 +4,13 @@ bilibili_api.ass
 有关 ASS 文件的操作
 """
 
+import datetime
 import json
 import os
 from tempfile import mkstemp
+from typing import Any, cast
+
+from typing_extensions import override
 
 from .bangumi import Episode
 from .cheese import CheeseVideo
@@ -19,7 +23,7 @@ from .video import Video
 class AssSubtitleObject:
     def __init__(
         self,
-        json_lan_list: list[dict],
+        json_lan_list: list[dict[str, Any]],
         obj: Video | Episode,
         lan_set: str | None = None,
     ):
@@ -32,7 +36,7 @@ class AssSubtitleObject:
             lan_set (str | None): 设置默认字幕语言,如果为None,则自动获取可获取语言
         """
         self.__json_lan_list = json_lan_list
-        self.__json_subtitle_data: dict | None = None
+        self.__json_subtitle_data: dict[str, Any] | None = None
         self.__obj = obj
         self.__lan_set = lan_set
         self.__data_string = None
@@ -44,15 +48,15 @@ class AssSubtitleObject:
         Returns:
             tuple[list[str], list[str | None]]: 字幕名,字幕语言代码 # XXX
         """
-        ret_lan_code = []
-        ret_lan_doc = []
+        ret_lan_code: list[str] = []
+        ret_lan_doc: list[str | None] = []
         for lan in self.__json_lan_list:
             if lan.get("lan"):
                 ret_lan_code.append(lan["lan"])
                 ret_lan_doc.append(lan.get("lan_doc"))
         return ret_lan_code, ret_lan_doc
 
-    async def request_ass_data_json(self, lan_set: str | None = None) -> list[dict]:
+    async def request_ass_data_json(self, lan_set: str | None = None) -> list[dict[str, Any]]:
         """
         获取对应语言的字幕
 
@@ -77,8 +81,9 @@ class AssSubtitleObject:
                 if isinstance(self.__obj, Episode) or "https:" not in url:
                     url = "https:" + url
 
-                self.__json_subtitle_data = await Api(url=url, method="GET").request(raw=True)  # type: ignore
-                return self.__json_subtitle_data["body"]  # type: ignore
+                # cast 依据：字幕数据接口 raw=True 响应恒为 JSON 对象，client 层诚实返回联合，唯一收窄点
+                self.__json_subtitle_data = cast("dict[str, Any]", await Api(url=url, method="GET").request(raw=True))
+                return self.__json_subtitle_data["body"]
 
         raise ArgsException("没有找到指定字幕")
 
@@ -157,7 +162,10 @@ Style: Default,{font},{font_size},&H00FFFFFF,&H00FFFFFF,&H00038AFC,&H91686868,-1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-        for comment in self.__json_subtitle_data["body"]:  # type: ignore
+        # cast 依据：本方法约定在 request_ass_data_json() 成功后调用，__json_subtitle_data
+        # 运行时必为 dict（未请求时原实现在取值处即抛 TypeError）；此处仅做类型收窄，运行时不变
+        subtitle_data = cast("dict[str, Any]", self.__json_subtitle_data)
+        for comment in subtitle_data["body"]:
             ret += "Dialogue: 0,{}:{}:{}.{},{}:{}:{}.{},Default,,0,0,0,,{}\n".format(
                 str(int(comment["from"]) // 3600).zfill(2),
                 str(int(comment["from"]) // 60 % 60).zfill(2),
@@ -196,7 +204,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         return self.__data_string
 
-    def to_simple_json(self) -> list[dict]:
+    def to_simple_json(self) -> list[dict[str, Any]]:
         """
         获取简化后的JSON数据
 
@@ -206,7 +214,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if self.__json_subtitle_data is None:
             raise ArgsException("未进行字幕数据请求")
 
-        jsonResult = []
+        jsonResult: list[dict[str, Any]] = []
         for cnt, comment in enumerate(self.__json_subtitle_data["body"]):
             jsonResult.append(
                 {
@@ -229,6 +237,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         self.__data_string = json.dumps(self.to_simple_json())
         return self.__data_string
 
+    @override
     def __str__(self):
         if self.__data_string is None:
             if self.__json_subtitle_data:
@@ -302,9 +311,9 @@ async def request_subtitle(
     subtitle_data_obj = await request_subtitle_languages(obj=obj, page_index=page_index, cid=cid, credential=credential)
 
     try:
-        await subtitle_data_obj.request_ass_data_json(lan_set=lan_code)
+        _ = await subtitle_data_obj.request_ass_data_json(lan_set=lan_code)
     except Exception:
-        await subtitle_data_obj.request_ass_data_json(lan_set=lan_name)
+        _ = await subtitle_data_obj.request_ass_data_json(lan_set=lan_name)
 
     return subtitle_data_obj
 
@@ -351,7 +360,7 @@ async def make_ass_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 async def make_srt_file_subtitle(
@@ -392,7 +401,7 @@ async def make_srt_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 async def make_lrc_file_subtitle(
@@ -433,7 +442,7 @@ async def make_lrc_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 async def make_simple_json_file_subtitle(
@@ -474,21 +483,21 @@ async def make_simple_json_file_subtitle(
     # out 为调用方指定的输出路径，属字幕导出 API 固有形态
     # mimosa-ignore
     with open(out, "w+", encoding="utf-8") as file:
-        file.write(subtitle_ass_str)
+        _ = file.write(subtitle_ass_str)
 
 
 # 下面是弹幕处理
 
 
 def _export_ass_from_xml(
-    file_local,
-    output_local,
-    stage_size,
-    font_name,
-    font_size,
-    alpha,
-    fly_time,
-    static_time,
+    file_local: str,
+    output_local: str,
+    stage_size: tuple[int, int],
+    font_name: str,
+    font_size: float,
+    alpha: float,
+    fly_time: float,
+    static_time: float,
 ) -> None:
     """
     以一个 XML 文件创建 ASS
@@ -522,15 +531,15 @@ def _export_ass_from_xml(
 
 async def make_ass_file_danmakus_protobuf(
     obj: Video | Episode | CheeseVideo,
-    page: int = 0,
-    out="test.ass",
+    page: int | None = 0,
+    out: str = "test.ass",
     cid: int | None = None,
-    date=None,
-    font_name="Simsun",
-    font_size=25.0,
-    alpha=1,
-    fly_time=7,
-    static_time=5,
+    date: datetime.date | None = None,
+    font_name: str = "Simsun",
+    font_size: float = 25.0,
+    alpha: float = 1,
+    fly_time: float = 7,
+    static_time: float = 5,
 ) -> None:
     """
     生成视频弹幕文件
@@ -541,7 +550,7 @@ async def make_ass_file_danmakus_protobuf(
 
     Args:
         obj         (Union[Video,Episode,CheeseVideo])       : 对象
-        page        (int, optional)                          : 分 P 号. Defaults to 0.
+        page        (int | None, optional)                   : 分 P 号. Defaults to 0.
         out         (str, optional)                          : 输出文件. Defaults to "test.ass"
         cid         (int | None, optional)                   : cid. Defaults to None.
         date        (datetime.date, optional)                : 获取时间. Defaults to None.
@@ -559,8 +568,7 @@ async def make_ass_file_danmakus_protobuf(
             if cid is None:
                 if page is None:
                     raise ArgsException("page_index 和 cid 至少提供一个。")
-                # type: ignore
-                cid = await v.get_cid(page_index=page)  # type: ignore
+                cid = await v.get_cid(page_index=page)
         try:
             info = await v.get_info()
         except Exception:
@@ -573,22 +581,22 @@ async def make_ass_file_danmakus_protobuf(
             height = 1080
         stage_size = (width, height)
         if isinstance(obj, Episode):
-            danmakus = await v.get_danmakus()
+            danmakus = await obj.get_danmakus()
         else:
-            danmakus = await v.get_danmakus(cid=cid, date=date)  # type: ignore
-    elif isinstance(obj, CheeseVideo):
+            danmakus = await obj.get_danmakus(cid=cid, date=date)
+    elif isinstance(obj, CheeseVideo):  # pyright: ignore[reportUnnecessaryIsInstance]  # 联合类型经前分支收窄后看似恒真；else 路径保留对超出注解联合的运行时输入的 ArgsException 显式拒绝，检查不可删
         stage_size = (1440, 1080)
         danmakus = await obj.get_danmakus()
     else:
-        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")
+        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")  # pyright: ignore[reportUnreachable]  # 联合穷尽后按注解不可达；保留对超出注解联合的运行时输入的显式拒绝
     # 临时文件用 mkstemp 随机命名：共享 tmpdir 下固定名可被预置符号链接劫持，且并发导出会互相覆盖
     fd, temp_xml_path = mkstemp(suffix=".xml", prefix="danmaku_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as file:
-            file.write("<i>")
+            _ = file.write("<i>")
             for d in danmakus:
-                file.write(d.to_xml())
-            file.write("</i>")
+                _ = file.write(d.to_xml())
+            _ = file.write("</i>")
         _export_ass_from_xml(
             temp_xml_path,
             out,
@@ -605,14 +613,14 @@ async def make_ass_file_danmakus_protobuf(
 
 async def make_ass_file_danmakus_xml(
     obj: Video | Episode | CheeseVideo,
-    page: int = 0,
-    out="test.ass",
+    page: int | None = 0,
+    out: str = "test.ass",
     cid: int | None = None,
-    font_name="Simsun",
-    font_size=25.0,
-    alpha=1,
-    fly_time=7,
-    static_time=5,
+    font_name: str = "Simsun",
+    font_size: float = 25.0,
+    alpha: float = 1,
+    fly_time: float = 7,
+    static_time: float = 5,
 ) -> None:
     """
     生成视频弹幕文件
@@ -623,7 +631,7 @@ async def make_ass_file_danmakus_xml(
 
     Args:
         obj         (Union[Video,Episode,Cheese]): 对象
-        page        (int, optional)              : 分 P 号. Defaults to 0.
+        page        (int | None, optional)       : 分 P 号. Defaults to 0.
         out         (str, optional)              : 输出文件. Defaults to "test.ass".
         cid         (int | None, optional)       : cid. Defaults to None.
         font_name   (str, optional)              : 字体. Defaults to "Simsun".
@@ -640,7 +648,7 @@ async def make_ass_file_danmakus_xml(
             if cid is None:
                 if page is None:
                     raise ArgsException("page_index 和 cid 至少提供一个。")
-                cid = await v.get_cid(page)  # type: ignore
+                cid = await v.get_cid(page)
         try:
             info = await v.get_info()
         except Exception:
@@ -655,16 +663,16 @@ async def make_ass_file_danmakus_xml(
         if isinstance(obj, Episode):
             xml_content = await v.get_danmaku_xml()
         else:
-            xml_content = await v.get_danmaku_xml(cid=cid)  # type: ignore
-    elif isinstance(obj, CheeseVideo):
+            xml_content = await v.get_danmaku_xml(cid=cid)
+    elif isinstance(obj, CheeseVideo):  # pyright: ignore[reportUnnecessaryIsInstance]  # 同上：保留对注解外输入的显式拒绝路径
         stage_size = (1440, 1080)
         xml_content = await obj.get_danmaku_xml()
     else:
-        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")
+        raise ArgsException("请传入 Video/Episode/CheeseVideo 类！")  # pyright: ignore[reportUnreachable]  # 同上：保留对注解外输入的显式拒绝
     fd, temp_xml_path = mkstemp(suffix=".xml", prefix="danmaku_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as file:
-            file.write(xml_content)
+            _ = file.write(xml_content)
         _export_ass_from_xml(
             temp_xml_path,
             out,

@@ -9,7 +9,7 @@ bilibili_api.utils.parse_link
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Literal, cast
+from typing import Any, Literal, TYPE_CHECKING, cast
 
 from yarl import URL
 
@@ -35,7 +35,8 @@ if TYPE_CHECKING:
     from ..note import Note, NoteType
     from ..opus import Opus
     from ..topic import Topic
-    from ..user import ChannelSeries, ChannelSeriesType, User
+    from ..channel_series import ChannelSeries, ChannelSeriesType
+    from ..user import User
     from ..user import get_self_info as get_self_info
     from ..video import Video
 
@@ -75,8 +76,8 @@ def _ensure_submodules() -> None:
     from ..note import NoteType as _NoteType
     from ..opus import Opus as _Opus
     from ..topic import Topic as _Topic
-    from ..user import ChannelSeries as _ChannelSeries
-    from ..user import ChannelSeriesType as _ChannelSeriesType
+    from ..user import ChannelSeries as _ChannelSeries  # pyright: ignore[reportPrivateLocalImportUsage]  # 惰性导入架构：parse_link 被包 __init__ 急切导入，运行时经 ..user 转导入为既有加载时序设计（TYPE_CHECKING 块已真修为定义模块）
+    from ..user import ChannelSeriesType as _ChannelSeriesType  # pyright: ignore[reportPrivateLocalImportUsage]  # 同上：惰性导入架构约束
     from ..user import User as _User
     from ..user import get_self_info as _get_self_info
     from ..video import Video as _Video
@@ -221,13 +222,13 @@ async def parse_link(
         parsed_url = URL(url)
 
         # 排除小黑屋
-        black_room = parse_black_room(parsed_url, credential)  # type: ignore
+        black_room = parse_black_room(parsed_url, credential)
         if not black_room == -1:
             obj = (black_room, ResourceType.BLACK_ROOM)
-            return obj  # type: ignore
+            return obj  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
 
         # 过滤 https://space.bilibili.com/
-        if (parsed_url.host == "space.bilibili.com" and parsed_url.path == "/") or parsed_url.path == "":  # type: ignore
+        if (parsed_url.host == "space.bilibili.com" and parsed_url.path == "/") or parsed_url.path == "":
             try:
                 info = await get_self_info(credential)
             except (NetworkException, ResponseCodeException):
@@ -237,85 +238,85 @@ async def parse_link(
 
         channel = parse_season_series(
             parsed_url,
-            credential,  # type: ignore
+            credential,
         )  # 不需要 real_url，提前处理
         if channel != -1:
-            return (channel, ResourceType.CHANNEL_SERIES)  # type: ignore
+            return (channel, ResourceType.CHANNEL_SERIES)  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
 
-        parsed_url = await get_real_url(str(parsed_url))  # type: ignore
+        parsed_url = await get_real_url(str(parsed_url))
         parsed_url = URL(parsed_url)
 
-        fl_space = await parse_space_favorite_list(parsed_url, credential)  # type: ignore
+        fl_space = await parse_space_favorite_list(parsed_url, credential)
         if fl_space != -1:
-            return fl_space  # type: ignore
-        game = parse_game(parsed_url, credential)  # type: ignore
+            return fl_space  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
+        game = parse_game(parsed_url, credential)
         if game != -1:
-            game.credential = credential  # type: ignore
-            return (game, ResourceType.GAME)  # type: ignore
-        topic = parse_topic(parsed_url, credential)  # type: ignore
+            game.credential = credential  # pyright: ignore[reportAttributeAccessIssue]  # 动态属性的既有运行形态
+            return (game, ResourceType.GAME)  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
+        topic = parse_topic(parsed_url, credential)
         if topic != -1:
-            topic.credential = credential  # type: ignore
-            return (topic, ResourceType.TOPIC)  # type: ignore
-        festival_video = await parse_festival(parsed_url, credential)  # type: ignore
+            topic.credential = credential  # pyright: ignore[reportAttributeAccessIssue]  # 动态属性的既有运行形态
+            return (topic, ResourceType.TOPIC)  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
+        festival_video = await parse_festival(parsed_url, credential)
         if festival_video != -1:
-            festival_video.credential = credential  # type: ignore
-            return (festival_video, ResourceType.VIDEO)  # type: ignore
-        note = parse_note(parsed_url, credential)  # type: ignore
+            festival_video.credential = credential  # pyright: ignore[reportAttributeAccessIssue]  # 动态属性的既有运行形态
+            return (festival_video, ResourceType.VIDEO)  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
+        note = parse_note(parsed_url, credential)
         if note != -1:
-            return (note, ResourceType.NOTE)  # type: ignore
+            return (note, ResourceType.NOTE)  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
 
         obj = None
-        video = await parse_video(parsed_url, credential)  # type: ignore
+        video = await parse_video(parsed_url, credential)
         if not video == -1:
             obj = video  # auto_convert_video 会判断类型
-        bangumi = parse_bangumi(parsed_url, credential)  # type: ignore
+        bangumi = parse_bangumi(parsed_url, credential)
         if not bangumi == -1:
             obj = (bangumi, ResourceType.BANGUMI)
-        episode = await parse_episode(parsed_url, credential)  # type: ignore
+        episode = await parse_episode(parsed_url, credential)
         if not episode == -1:
             obj = (episode, ResourceType.EPISODE)
-        favorite_list = parse_favorite_list(parsed_url, credential)  # type: ignore
+        favorite_list = parse_favorite_list(parsed_url, credential)
         if not favorite_list == -1:
             obj = (favorite_list, ResourceType.FAVORITE_LIST)
-        cheese_video = await parse_cheese_video(parsed_url, credential)  # type: ignore
+        cheese_video = await parse_cheese_video(parsed_url, credential)
         if not cheese_video == -1:
             obj = (cheese_video, ResourceType.CHEESE_VIDEO)
-        audio = parse_audio(parsed_url, credential)  # type: ignore
+        audio = parse_audio(parsed_url, credential)
         if not audio == -1:
             obj = (audio, ResourceType.AUDIO)
-        audio_list = parse_audio_list(parsed_url, credential)  # type: ignore
+        audio_list = parse_audio_list(parsed_url, credential)
         if not audio_list == -1:
             obj = (audio_list, ResourceType.AUDIO_LIST)
-        article = parse_article(parsed_url, credential)  # type: ignore
+        article = parse_article(parsed_url, credential)
         if not article == -1:
             obj = (article, ResourceType.ARTICLE)
-        article_list = parse_article_list(parsed_url, credential)  # type: ignore
+        article_list = parse_article_list(parsed_url, credential)
         if not article_list == -1:
             obj = (article_list, ResourceType.ARTICLE_LIST)
-        user = parse_user(parsed_url, credential)  # type: ignore
+        user = parse_user(parsed_url, credential)
         if not user == -1:
             obj = (user, ResourceType.USER)
-        live = parse_live(parsed_url, credential)  # type: ignore
+        live = parse_live(parsed_url, credential)
         if not live == -1:
             obj = (live, ResourceType.LIVE)
-        dynamic = parse_dynamic(parsed_url, credential)  # type: ignore
+        dynamic = parse_dynamic(parsed_url, credential)
         if not dynamic == -1:
             obj = (dynamic, ResourceType.DYNAMIC)
-        manga = parse_manga(parsed_url, credential)  # type: ignore
+        manga = parse_manga(parsed_url, credential)
         if not manga == -1:
             obj = (manga, ResourceType.MANGA)
-        opus_dynamic = parse_opus_dynamic(parsed_url, credential)  # type: ignore
+        opus_dynamic = parse_opus_dynamic(parsed_url, credential)
         if not opus_dynamic == -1:
             obj = (opus_dynamic, ResourceType.OPUS)
         garb = parse_garb(parsed_url, credential)
         if not garb == -1:
             obj = (garb, ResourceType.DLC)
 
-        if obj is None or obj[0] is None:
+        if obj is None or obj[0] is None:  # pyright: ignore[reportUnnecessaryComparison]  # 解析产物元组元素的可空防御（各解析器返回形态不一），保留
             return (-1, ResourceType.FAILED)
         else:
-            obj[0].credential = credential  # type: ignore
-            return obj  # type: ignore
+            obj[0].credential = credential  # pyright: ignore[reportAttributeAccessIssue]  # 动态属性的既有运行形态
+            return obj  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
     except (NetworkException, ResponseCodeException) as e:
         raise e
         # return (-1, ResourceType.FAILED)
@@ -335,8 +336,10 @@ async def auto_convert_video(
 
     # check episode
     if "redirect_url" in video_info:
-        reparse_link = await parse_link(await get_real_url(video_info["redirect_url"]), credential=credential)  # type: ignore
-        return reparse_link  # type: ignore
+        reparse_link = await parse_link(
+            await get_real_url(video_info["redirect_url"]), credential=credential
+        )  # 同上：Any 载荷直传的既有运行形态
+        return reparse_link  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
 
     # return video
     return (video, ResourceType.VIDEO)
@@ -368,10 +371,10 @@ async def check_short_name(
     _ensure_submodules()
     if name[:2].upper() == "AV":
         v = Video(aid=int(name[2:]), credential=credential)
-        return await auto_convert_video(v, credential=credential)  # type: ignore
+        return await auto_convert_video(v, credential=credential)  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
     elif name[:2].upper() == "BV":
         v = Video(bvid=name, credential=credential)
-        return await auto_convert_video(v, credential=credential)  # type: ignore
+        return await auto_convert_video(v, credential=credential)  # pyright: ignore[reportReturnType]  # 解析链联合返回的既有形态
     elif name[:2].upper() == "ML":
         return (
             FavoriteList(FavoriteListType.VIDEO, int(name[2:]), credential=credential),
@@ -441,11 +444,11 @@ async def parse_episode(url: URL, credential: Credential) -> Episode | int:
 
             if video_short_id[:2].upper() == "EP":
                 epid = int(video_short_id[2:])
-                return Episode(epid=epid)
+                return Episode(epid=epid, credential=credential)
             elif video_short_id[:2].upper() == "SS":
                 bangumi = Bangumi(ssid=int(video_short_id[2:]))
                 epid = (await bangumi.get_episodes())[0].get_epid()
-                return Episode(epid=epid)
+                return Episode(epid=epid, credential=credential)
     return -1
 
 
@@ -476,7 +479,7 @@ async def parse_cheese_video(url: URL, credential: Credential) -> CheeseVideo | 
                 cl = CheeseList(season_id=clid, credential=credential)
                 return CheeseVideo(
                     # get_list_raw 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
-                    epid=cast(dict, await cl.get_list_raw())["items"][0]["id"],
+                    epid=cast("dict[str, Any]", await cl.get_list_raw())["items"][0]["id"],
                     credential=credential,
                 )
     return -1
@@ -597,7 +600,7 @@ async def parse_space_favorite_list(
                     params = {"up_mid": uid, "type": 2}
                     favorite_lists = await Api(**api, credential=credential).update_params(**params).result_dict()
 
-                    if favorite_lists is None:
+                    if favorite_lists is None:  # pyright: ignore[reportUnnecessaryComparison]  # API 可能返回 null data 的防御检查（result_dict 声明非可选），保留
                         return -1
                     else:
                         default_favorite_id = int(favorite_lists["list"][0]["id"])
@@ -610,24 +613,24 @@ async def parse_space_favorite_list(
                     fid = url.query.get("fid")  # 未知数据类型
                     ctype = url.query.get("ctype")
                     try:  # 尝试转换为 int 类型并设置 fid_is_int
-                        fid = int(fid)  # type: ignore
+                        fid = int(fid)  # pyright: ignore[reportArgumentType]  # 地址段 str / int 双形态直传构造（历史解析形态）
                         fid_is_int = True
                     except Exception:
                         fid_is_int = False
                     if ctype is None and fid_is_int:
                         # 我的视频收藏夹
-                        fid = int(fid)  # type: ignore
+                        fid = int(fid)  # pyright: ignore[reportArgumentType]  # 地址段 str / int 双形态直传构造（历史解析形态）
                         return (FavoriteList(media_id=fid), ResourceType.FAVORITE_LIST)
                     elif fid_is_int:
-                        if int(ctype) == 11:  # type: ignore
-                            fid = int(fid)  # 转换为 int 类型 # type: ignore
+                        if int(ctype) == 11:  # pyright: ignore[reportArgumentType]  # 地址段 str / int 双形态直传构造（历史解析形态）
+                            fid = int(fid)  # 转换为 int 类型  # pyright: ignore[reportArgumentType]  # 地址段 str / int 双形态直传构造（历史解析形态）
                             fid_is_int = True
                             return (
                                 FavoriteList(media_id=fid, credential=credential),
                                 ResourceType.FAVORITE_LIST,
                             )
-                        elif int(ctype) == 21:  # type: ignore
-                            fid = int(fid)  # type: ignore
+                        elif int(ctype) == 21:  # pyright: ignore[reportArgumentType]  # 地址段 str / int 双形态直传构造（历史解析形态）
+                            fid = int(fid)  # pyright: ignore[reportArgumentType]  # 地址段 str / int 双形态直传构造（历史解析形态）
                             fid_is_int = True
                             return (
                                 ChannelSeries(
@@ -726,11 +729,11 @@ def parse_note(url: URL, credential: Credential) -> Note | int:
     if url.host == "www.bilibili.com" and url.parts[1:4] == ("h5", "note-app", "view"):
         if url.query.get("cvid") is None:
             return -1
-        return Note(cvid=int(url.query.get("cvid")), note_type=NoteType.PUBLIC, credential=credential)  # type: ignore
+        return Note(cvid=int(url.query.get("cvid")), note_type=NoteType.PUBLIC, credential=credential)  # pyright: ignore[reportArgumentType]  # 地址段 str / int 双形态直传构造（历史解析形态）
     return -1
 
 
-def parse_nianshizhiwang(url: URL) -> None:
+def parse_nianshizhiwang(url: URL) -> None:  # pyright: ignore[reportUnusedParameter]  公开解析器的历史占位（无调用方；nianshizhiwang 链接已由 parse_bnj 识别），保留导出兼容
     # https://www.bilibili.com/festival/nianshizhiwang?bvid=BV1yt4y1Q7SS&spm_id_from=trigger_reload
     _ensure_submodules()
     pass

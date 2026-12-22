@@ -24,7 +24,7 @@ sessions: dict[str, type["BiliAPIClient"]] = {}
 # 避免已销毁循环对应的整套客户端无法 GC；CPython 事件循环对象支持弱引用。
 session_pool: dict[str, WeakKeyDictionary[asyncio.AbstractEventLoop, "BiliAPIClient"]] = {}
 lazy_settings: dict[str, WeakKeyDictionary[asyncio.AbstractEventLoop, dict[str, Any]]] = {}
-client_settings: dict[str, list] = {}
+client_settings: dict[str, list[Any]] = {}
 selected_client: str = ""
 
 
@@ -91,11 +91,11 @@ class BiliAPIClient(ABC):
     def _log_request(
         method: str,
         url: str,
-        params: dict,
-        data: dict | str | bytes,
+        params: dict[str, Any],
+        data: dict[str, Any] | str | bytes,
         files: dict[str, BiliAPIFile],
-        headers: dict,
-        cookies: dict,
+        headers: dict[str, Any],
+        cookies: dict[str, Any],
         allow_redirects: bool,
     ) -> None:
         """
@@ -147,7 +147,7 @@ class BiliAPIClient(ABC):
         )
 
     @staticmethod
-    def _open_request_files(files: dict[str, BiliAPIFile]) -> tuple[dict, list]:
+    def _open_request_files(files: dict[str, BiliAPIFile]) -> tuple[dict[str, Any], list[Any]]:
         """
         将 BiliAPIFile 字典转换为 requests 风格的文件元组字典。
 
@@ -159,8 +159,8 @@ class BiliAPIClient(ABC):
         Returns:
             tuple[dict, list]: (requests 风格文件字典, 已打开的文件句柄列表)。
         """
-        opened_files = []
-        requests_like_files = {}
+        opened_files: list[Any] = []
+        requests_like_files: dict[str, Any] = {}
         for key, item in files.items():
             f = open(item.path, "rb")
             opened_files.append(f)
@@ -172,7 +172,7 @@ class BiliAPIClient(ABC):
         return requests_like_files, opened_files
 
     @staticmethod
-    def _close_request_files(opened_files: list) -> None:
+    def _close_request_files(opened_files: list[Any]) -> None:
         """
         关闭 _open_request_files 打开的全部文件句柄。
 
@@ -227,11 +227,11 @@ class BiliAPIClient(ABC):
         self,
         method: str = "",
         url: str = "",
-        params: dict | None = None,
-        data: dict | str | bytes | None = None,
+        params: dict[str, Any] | None = None,
+        data: dict[str, Any] | str | bytes | None = None,
         files: dict[str, BiliAPIFile] | None = None,
-        headers: dict | None = None,
-        cookies: dict | None = None,
+        headers: dict[str, Any] | None = None,
+        cookies: dict[str, Any] | None = None,
         allow_redirects: bool = True,
         proxy: str | None = None,
     ) -> BiliAPIResponse:
@@ -263,7 +263,7 @@ class BiliAPIClient(ABC):
     async def download_create(
         self,
         url: str = "",
-        headers: dict | None = None,
+        headers: dict[str, Any] | None = None,
     ) -> int:
         """
         开始下载文件
@@ -314,7 +314,9 @@ class BiliAPIClient(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def ws_create(self, url: str = "", params: dict | None = None, headers: dict | None = None) -> int:
+    async def ws_create(
+        self, url: str = "", params: dict[str, Any] | None = None, headers: dict[str, Any] | None = None
+    ) -> int:
         """
         创建 WebSocket 连接
 
@@ -365,14 +367,14 @@ class BiliAPIClient(ABC):
         raise NotImplementedError
 
     @abstractmethod
-    async def close(self):
+    async def close(self) -> None:
         """
         关闭请求客户端，即关闭封装的第三方会话对象
         """
         raise NotImplementedError
 
 
-def register_client(name: str, cls: type, settings: dict | None = None) -> None:
+def register_client(name: str, cls: type, settings: dict[str, Any] | None = None) -> None:
     """
     注册请求客户端并切换，可用于用户自定义请求客户端。
 
@@ -403,14 +405,14 @@ def unregister_client(name: str) -> None:
     """
     global sessions, session_pool, lazy_settings, client_settings
     try:
-        sessions.pop(name)
-        session_pool.pop(name)
+        _ = sessions.pop(name)
+        _ = session_pool.pop(name)
     except KeyError as e:
         raise ArgsException("未找到指定请求客户端。") from e
     # 同步清理客户端设置与惰性设置条目，避免注销后残留泄漏；
     # 历史版本仅弹出 sessions / session_pool，遗留了这两处条目。
-    client_settings.pop(name, None)
-    lazy_settings.pop(name, None)
+    _ = client_settings.pop(name, None)
+    _ = lazy_settings.pop(name, None)
 
 
 def select_client(name: str) -> None:
@@ -494,7 +496,7 @@ def get_client() -> BiliAPIClient:
     loop = _get_current_loop()
     session = pool.get(loop)
     if session is None:
-        kwargs = {}
+        kwargs: dict[str, Any] = {}
         for piece in client_settings[selected_client]:
             kwargs[piece] = request_settings.get(piece)
         session = sessions[selected_client](**kwargs)

@@ -19,6 +19,8 @@ from typing import Any, cast
 from urllib import parse
 import zipfile
 
+from typing_extensions import override
+
 from .exceptions import ApiException
 from .utils.AsyncEvent import AsyncEvent
 from .utils.network import HEADERS, Api, Credential, get_buvid, get_client
@@ -158,6 +160,7 @@ class InteractiveVariable:
         """
         return self.__name
 
+    @override
     def __str__(self):
         return f"{self.__name} {self.__var_value}"
 
@@ -206,7 +209,7 @@ class InteractiveButton:
         Returns:
             int: 按钮文字布局
         """
-        return self.__align  # type: ignore
+        return self.__align
 
     def get_pos(self) -> tuple[int, int]:
         """
@@ -217,6 +220,7 @@ class InteractiveButton:
         """
         return self.__pos
 
+    @override
     def __str__(self):
         return f"{self.__text} {self.__pos}"
 
@@ -277,6 +281,7 @@ class InteractiveJumpingCondition:
         command = command.replace("false", "False")
         return bool(restricted_eval(command))
 
+    @override
     def __str__(self):
         return f"{self.__command}"
 
@@ -330,6 +335,9 @@ class InteractiveJumpingCommand:
                 var_name = var.get_id()
                 var_value = var.get_value()
                 var_new_value = var_new_value.replace(var_name, str(var_value))
+            # 复核结论（T045）：受限求值可返回 bool | int | float；互动变量赋值场景按
+            # InteractiveVariable(var_value: int) 的既有契约收窄为 int（float 载荷为上游脚本
+            # 自由度，运行时透传不变），此处为唯一收窄点
             var_new_value_calc = cast(int, restricted_eval(var_new_value))
             for idx, var in enumerate(self.__vars):
                 if var.get_name() == var_name_:
@@ -390,10 +398,10 @@ class InteractiveNode:
         self.__vars = self.__command.run_command()
         self.__info = None
 
-    async def __get_cached_edge_info(self) -> dict:
+    async def __get_cached_edge_info(self) -> dict[str, Any]:
         if not self.__info:
             # get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
-            self.__info = cast(dict, await self.__parent.get_edge_info(self.__id))
+            self.__info = cast(dict[str, Any], await self.__parent.get_edge_info(self.__id))
         return self.__info
 
     def get_jumping_command(self) -> InteractiveJumpingCommand:
@@ -422,7 +430,7 @@ class InteractiveNode:
             List[InteractiveNode]: 所有子节点
         """
         edge_info = await self.__get_cached_edge_info()
-        nodes = []
+        nodes: list[InteractiveNode] = []
         if edge_info["edges"].get("questions") is None:
             return []
         for node in edge_info["edges"]["questions"][0]["choices"]:
@@ -520,7 +528,7 @@ class InteractiveNode:
         """
         return self.__parent
 
-    async def get_info(self) -> dict:
+    async def get_info(self) -> dict[str, Any]:
         """
         获取节点的简介
 
@@ -529,6 +537,7 @@ class InteractiveNode:
         """
         return await self.__get_cached_edge_info()
 
+    @override
     def __str__(self):
         return f"{self.get_node_id()}"
 
@@ -538,7 +547,7 @@ class InteractiveGraph:
     情节树类
     """
 
-    def __init__(self, video: "InteractiveVideo", skin: dict, root_cid: int):
+    def __init__(self, video: "InteractiveVideo", skin: dict[str, Any], root_cid: int):
         """
         Args:
             video    (InteractiveVideo): 互动视频类
@@ -558,7 +567,7 @@ class InteractiveGraph:
         """
         return self.__parent
 
-    def get_skin(self) -> dict:
+    def get_skin(self) -> dict[str, Any]:
         """
         获取按钮样式
 
@@ -577,12 +586,12 @@ class InteractiveGraph:
         if self.__node.get_node_id() != 0:
             return self.__node
         # get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
-        edge_info = cast(dict, await self.__parent.get_edge_info(None))
+        edge_info = cast(dict[str, Any], await self.__parent.get_edge_info(None))
         if "hidden_vars" in edge_info.keys():
-            node_vars = edge_info["hidden_vars"]
+            node_vars: list[dict[str, Any]] = edge_info["hidden_vars"]
         else:
             node_vars = []
-        var_list = []
+        var_list: list[InteractiveVariable] = []
         for var in node_vars:
             var_value = var["value"]
             var_name = var["name"]
@@ -617,12 +626,12 @@ class InteractiveVideo(Video):
     互动视频类
     """
 
-    def __init__(self, bvid=None, aid=None, credential=None):
+    def __init__(self, bvid: str | None = None, aid: int | None = None, credential: Credential | None = None):
         super().__init__(bvid, aid, credential)
         self.__graph = None
         self.__version = None
 
-    async def up_get_ivideo_pages(self) -> dict:
+    async def up_get_ivideo_pages(self) -> dict[str, Any]:
         """
         获取交互视频的分 P 信息。up 主需要拥有视频所有权。
 
@@ -634,7 +643,7 @@ class InteractiveVideo(Video):
         params = {"bvid": self.get_bvid()}
         return await Api(**api, credential=credential).update_params(**params).result_dict()
 
-    async def up_submit_story_tree(self, story_tree: str) -> dict:
+    async def up_submit_story_tree(self, story_tree: str) -> dict[str, Any]:
         """
         上传交互视频的情节树。up 主需要拥有视频所有权。
 
@@ -692,7 +701,7 @@ class InteractiveVideo(Video):
             dict: 调用 API 返回的结果
         """
         aid = self.get_aid()
-        credential = self.credential if self.credential is not None else Credential()
+        credential = self.credential if self.credential is not None else Credential()  # pyright: ignore[reportUnnecessaryComparison]  # 防御性判定：属性不变量为非 None（构造期 None 已归一为匿名凭据），保留以容忍运行期属性被注入 None 的极端形态
 
         api = API["info"]["edge_info"]
         params = {
@@ -725,6 +734,7 @@ class InteractiveVideo(Video):
         data = {"mark": score, "bvid": self.get_bvid()}
         return await Api(**api, credential=self.credential).update_data(**data).result
 
+    @override
     async def get_cid(self, page_index: int = 0) -> int:
         """
         获取稿件 cid
@@ -743,7 +753,7 @@ class InteractiveVideo(Video):
         """
         if not self.__graph:
             # get_edge_info 未标注返回类型，推断为响应联合类型；此处按 API 契约收窄为 dict
-            edge_info = cast(dict, await self.get_edge_info(None))
+            edge_info = cast(dict[str, Any], await self.get_edge_info(None))
             cid = await self.get_cid()
             self.__graph = InteractiveGraph(self, edge_info["edges"]["skin"], cid)
         return self.__graph
@@ -805,7 +815,7 @@ class InteractiveVideoDownloader(AsyncEvent):
         out: str,
         self_download_func: Callable[[str, str], Awaitable[None]] | None = None,
         downloader_mode: InteractiveVideoDownloaderMode = InteractiveVideoDownloaderMode.IVI,
-        stream_detecting_params: dict | None = None,
+        stream_detecting_params: dict[str, Any] | None = None,
         fetching_nodes_retry_times: int = 3,
     ):
         """
@@ -980,10 +990,10 @@ class InteractiveVideoDownloader(AsyncEvent):
                         "text": n.get_self_button().get_text(),
                         "align": n.get_self_button().get_align(),
                         "pos": n.get_self_button().get_pos(),
-                        "condition": n.get_jumping_condition().get_condition(),  # type: ignore
+                        "condition": n.get_jumping_condition().get_condition(),
                         "jump_type": await now_node.get_jumping_type(),
                         "is_default": n.is_default(),
-                        "command": n.get_jumping_command().get_command(),  # type: ignore
+                        "command": n.get_jumping_command().get_command(),
                     }
                 )
                 # # 所有可达顶点 ID 入队
@@ -1008,7 +1018,7 @@ class InteractiveVideoDownloader(AsyncEvent):
             indent=2,
         )
 
-        cid_set = set()
+        cid_set: set[int] = set()
         for item in edges_info.values():
             cid = item["cid"]
             if cid not in cid_set:
@@ -1067,15 +1077,6 @@ class InteractiveVideoDownloader(AsyncEvent):
                 "sub": [],
             }
             edges_info[edge_id] = node_info
-
-        def var2dict(var: InteractiveVariable):
-            return {
-                "name": var.get_name(),
-                "id": var.get_id(),
-                "value": var.get_value(),
-                "show": var.is_show(),
-                "random": var.is_random(),
-            }
 
         # 存储顶点信息
         edges_info: dict[int, dict[str, Any]] = {}
@@ -1138,7 +1139,7 @@ class InteractiveVideoDownloader(AsyncEvent):
                 # 所有可达顶点 ID 入队
                 queue.insert(0, n)
 
-        cid_set = set()
+        cid_set: set[int] = set()
         for item in edges_info.values():
             cid = item["cid"]
             if cid not in cid_set:
@@ -1165,11 +1166,12 @@ class InteractiveVideoDownloader(AsyncEvent):
             self.__out += ".dot"
 
         class node_info:
-            node_id: int
-            subs: list[int]
-            cid: int
-            title: str
+            node_id: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+            subs: list[int]  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+            cid: int  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+            title: str  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
 
+            @override
             def __eq__(self, info: object) -> bool:
                 # 既有实现假定比较对象必为 node_info；保持该行为，仅收窄类型
                 info = cast("node_info", info)
@@ -1185,7 +1187,7 @@ class InteractiveVideoDownloader(AsyncEvent):
 
         fetched_nodes_info: list[node_info] = []
         node_info_dict: dict[int, Any] = {}
-        scripts = []
+        scripts: list[dict[str, Any]] = []
         graph = await self.__video.get_graph()
         queue: list[InteractiveNode] = [await graph.get_root_node()]
         while queue:
@@ -1216,27 +1218,27 @@ class InteractiveVideoDownloader(AsyncEvent):
                     node_info_dict[cur_node.get_node_id()] = cur_node_info_class
                     for cur_node_child in cur_node_children:
                         script_label = ""
-                        if cur_node_child.get_jumping_condition().get_condition() != "":  # type: ignore
+                        if cur_node_child.get_jumping_condition().get_condition() != "":
                             script_label = (
                                 script_label
                                 + "Condition: ["
                                 + cur_node_child.get_jumping_condition().get_condition()
                                 + "]"
-                            )  # type: ignore
-                            if cur_node_child.get_jumping_command().get_command() != "":  # type: ignore
+                            )
+                            if cur_node_child.get_jumping_command().get_command() != "":
                                 script_label = (
                                     script_label
                                     + "\nNative Command: ["
                                     + cur_node_child.get_jumping_command().get_command()
                                     + "]"
-                                )  # type: ignore
-                        elif cur_node_child.get_jumping_command().get_command() != "":  # type: ignore
+                                )
+                        elif cur_node_child.get_jumping_command().get_command() != "":
                             script_label = (
                                 script_label
                                 + "\nNative Command: ["
                                 + cur_node_child.get_jumping_command().get_command()
                                 + "]"
-                            )  # type: ignore
+                            )
                         scripts.append(
                             {
                                 "from": cur_node.get_node_id(),
@@ -1276,7 +1278,7 @@ class InteractiveVideoDownloader(AsyncEvent):
         # self.__out 为调用方指定的 dot 图输出路径
         # mimosa-ignore
         with open(self.__out, "w+", encoding="utf-8") as dot_file:
-            dot_file.write(graph_content)
+            _ = dot_file.write(graph_content)
         self.dispatch("SUCCESS")
 
     async def __no_packaging_main(self) -> None:
@@ -1371,10 +1373,10 @@ class InteractiveVideoDownloader(AsyncEvent):
                         "text": n.get_self_button().get_text(),
                         "align": n.get_self_button().get_align(),
                         "pos": n.get_self_button().get_pos(),
-                        "condition": n.get_jumping_condition().get_condition(),  # type: ignore
+                        "condition": n.get_jumping_condition().get_condition(),
                         "jump_type": await now_node.get_jumping_type(),
                         "is_default": n.is_default(),
-                        "command": n.get_jumping_command().get_command(),  # type: ignore
+                        "command": n.get_jumping_command().get_command(),
                     }
                 )
                 # # 所有可达顶点 ID 入队
@@ -1399,7 +1401,7 @@ class InteractiveVideoDownloader(AsyncEvent):
             indent=2,
         )
 
-        cid_set = set()
+        cid_set: set[int] = set()
         for item in edges_info.values():
             cid = item["cid"]
             if cid not in cid_set:
@@ -1450,12 +1452,12 @@ class InteractiveVideoDownloader(AsyncEvent):
         中断下载
         """
         if self.__task:
-            self.__task.cancel("用户手动取消")
+            _ = self.__task.cancel("用户手动取消")
 
         self.dispatch("ABORTED", None)
 
 
-def get_ivi_file_meta(path: str) -> dict:
+def get_ivi_file_meta(path: str) -> dict[str, Any]:
     """
     获取 ivi 文件信息
 

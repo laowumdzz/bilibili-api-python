@@ -203,8 +203,8 @@ A: 你可以发 Issue 来提交你的需求，但是，最好的办法是自己�
 
 <span id="contribute">**Q: 我有一个大胆的想法，如何给代码库贡献？**</span>
 
-A: 请先 clone 本仓库一份，然后从 main 分支新建一个分支，在该分支上工作。
-如果你觉得已经可以了，请向项目仓库的 develop 分支发起 Pull request。
+A: 请先 clone 本仓库一份，然后从 dev 分支新建一个分支，在该分支上工作。
+如果你觉得已经可以了，请向项目仓库的 dev 分支发起 Pull request。
 如果你不明白这些操作的话，可以百度。完整指南：[CONTRIBUTING.md](https://github.com/nemo2011/bilibili-api/blob/main/.github/CONTRIBUTING.md)
 
 **Q: 稳定性怎么样？**

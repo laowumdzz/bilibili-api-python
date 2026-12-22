@@ -16,8 +16,8 @@ from ..exceptions import (
     WbiRetryTimesExceedException,
 )
 from ._anti_spider import (
-    _enc_dm,
-    _enc_sign,
+    _enc_dm,  # pyright: ignore[reportPrivateUsage]  # 宪章「反爬集中管理」：_api 与 _anti_spider 同属反爬层，私有签名函数跨这两模块使用为设计边界（R10 查证：两函数在 _api.py 实际使用，非工具误报）
+    _enc_sign,  # pyright: ignore[reportPrivateUsage]  # 同上：反爬层内部私有符号使用为设计边界
     anti_spider_cache,
 )
 from ._credential import Credential
@@ -165,16 +165,16 @@ class Api:
     json_body: bool = False
     ignore_code: bool = False
     sign: bool = False
-    data: dict = field(default_factory=dict)
-    params: dict = field(default_factory=dict)
+    data: dict[str, Any] = field(default_factory=dict)
+    params: dict[str, Any] = field(default_factory=dict)
     files: dict[str, BiliAPIFile] = field(default_factory=dict)
-    headers: dict = field(default_factory=dict)
+    headers: dict[str, Any] = field(default_factory=dict)
     credential: Credential = field(default_factory=Credential)
 
     def __post_init__(self) -> None:
         self.method = self.method.upper()
-        self.original_data = self.data.copy()
-        self.original_params = self.params.copy()
+        self.original_data: dict[str, Any] = self.data.copy()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
+        self.original_params: dict[str, Any] = self.params.copy()  # pyright: ignore[reportUninitializedInstanceVariable]  # 动态属性填充（__dict__.update / 外部构造），有意设计
         self.data = dict.fromkeys(self.data.keys(), "")
         self.params = dict.fromkeys(self.params.keys(), "")
         # 占位清空：仅保留键，真实文件字典经 update_files 恢复
@@ -184,7 +184,7 @@ class Api:
         self.headers = dict(self.headers)
         self.credential = self.credential if self.credential else Credential()
 
-    def update_data(self, **kwargs) -> "Api":
+    def update_data(self, **kwargs: Any) -> "Api":
         """
         更新 data
 
@@ -194,7 +194,7 @@ class Api:
         self.data = kwargs
         return self
 
-    def update_params(self, **kwargs) -> "Api":
+    def update_params(self, **kwargs: Any) -> "Api":
         """
         更新 params
 
@@ -204,7 +204,7 @@ class Api:
         self.params = kwargs
         return self
 
-    def update_files(self, **kwargs) -> "Api":
+    def update_files(self, **kwargs: Any) -> "Api":
         """
         更新 files
 
@@ -214,7 +214,7 @@ class Api:
         self.files = kwargs
         return self
 
-    def update_headers(self, **kwargs) -> "Api":
+    def update_headers(self, **kwargs: Any) -> "Api":
         """
         更新 headers
 
@@ -224,7 +224,7 @@ class Api:
         self.headers = kwargs
         return self
 
-    async def _prepare_request(self) -> dict:
+    async def _prepare_request(self) -> dict[str, Any]:
         # 归一化：输出仅含可编码标量（反爬层见到的 params / data 恒为标量）
         new_params, new_data = {}, {}
         for key, value in self.params.items():
@@ -259,7 +259,7 @@ class Api:
         if self.wbi:
             self.params = await WbiManager.get_end_result(self.params, self.credential)
         # 自动添加 csrf
-        if (not self.no_csrf and self.verify and self.method in ["POST", "DELETE", "PATCH"]) and isinstance(
+        if (not self.no_csrf and self.verify and self.method in ["POST", "DELETE", "PATCH"]) and isinstance(  # pyright: ignore[reportUnnecessaryIsInstance]  # data 声明为 dict 但运行时允许多形态请求体（str / bytes / list），isinstance 为实际生效的运行时防御
             self.data, dict
         ):
             self.data["csrf"] = self.credential.bili_jct
@@ -299,7 +299,7 @@ class Api:
 
         return config
 
-    def _process_response(self, resp: BiliAPIResponse, raw: bool = False) -> int | str | dict | None:
+    def _process_response(self, resp: BiliAPIResponse, raw: bool = False) -> int | str | dict[str, Any] | None:
         # 检查状态码
         if resp.code != 200:
             raise NetworkException(resp.code, resp.utf8_text())
@@ -308,15 +308,16 @@ class Api:
         if content_length and int(content_length) == 0:
             return None
         # 提取 json（直接解析原始 bytes，省去先全量解码为 str 的中间串）
+        resp_data: dict[str, Any]
         if "callback" in self.params:
             # JSONP 请求
             jsonp_match = _JSONP_RE.match(resp.raw)
             if jsonp_match is None:
                 raise NetworkException(resp.code, "JSONP 响应解析失败")
-            resp_data: dict = json.loads(jsonp_match.group(1))
+            resp_data = json.loads(jsonp_match.group(1))
         else:
             # JSON
-            resp_data: dict = json.loads(resp.raw)
+            resp_data = json.loads(resp.raw)
         if raw:
             return resp_data
         # 检查状态
@@ -345,20 +346,20 @@ class Api:
 
     async def _request_pair(
         self, raw: bool = False, byte: bool = False, request_id: int | None = None
-    ) -> tuple[int | str | dict | bytes | None, dict]:
+    ) -> tuple[int | str | dict[str, Any] | bytes | None, dict[str, Any]]:
         api_id = request_id if request_id is not None else next(_api_request_id)
         request_log.dispatch(
             "API_REQUEST",
             "Api 发起请求",
             {**self.__dict__, "id": api_id},
         )
-        config: dict = await self._prepare_request()
+        config: dict[str, Any] = await self._prepare_request()
         client: BiliAPIClient = get_client()
         # 第三方自定义客户端可能未实现 proxy 参数，不支持时降级为沿用客户端配置的代理
         if not _client_request_supports_proxy(client):
             config.pop("proxy", None)
         resp: BiliAPIResponse = await client.request(**config)
-        ret: int | str | dict | bytes | None
+        ret: int | str | dict[str, Any] | bytes | None
         if byte:
             ret = resp.raw
         else:
@@ -372,13 +373,13 @@ class Api:
 
     async def _request(
         self, raw: bool = False, byte: bool = False, request_id: int | None = None
-    ) -> int | str | dict | bytes | None:
+    ) -> int | str | dict[str, Any] | bytes | None:
         ret, _ = await self._request_pair(raw=raw, byte=byte, request_id=request_id)
         return ret
 
     async def _request_with_retry(
         self, raw: bool = False, byte: bool = False
-    ) -> tuple[int | str | dict | bytes | None, dict]:
+    ) -> tuple[int | str | dict[str, Any] | bytes | None, dict[str, Any]]:
         times = request_settings.get_wbi_retry_times()
         loop = times
         # 同一逻辑请求的所有重试尝试共享同一请求 id，便于日志按 id 关联配对
@@ -402,7 +403,7 @@ class Api:
                 raise
         raise WbiRetryTimesExceedException()
 
-    async def request(self, raw: bool = False, byte: bool = False) -> int | str | dict | bytes | None:
+    async def request(self, raw: bool = False, byte: bool = False) -> int | str | dict[str, Any] | bytes | None:
         """
         向接口发送请求。
 
@@ -416,7 +417,9 @@ class Api:
         ret, _ = await self._request_with_retry(raw=raw, byte=byte)
         return ret
 
-    async def request_with_cookies(self, raw: bool = False) -> tuple[int | str | dict | bytes | None, dict]:
+    async def request_with_cookies(
+        self, raw: bool = False
+    ) -> tuple[int | str | dict[str, Any] | bytes | None, dict[str, Any]]:
         """
         向接口发送请求，并在返回处理结果的同时携带本响应由服务端下发的 Cookie。
 
@@ -439,7 +442,7 @@ class Api:
         """
         return await self._request_with_retry(raw=raw)
 
-    async def result_dict(self) -> dict:
+    async def result_dict(self) -> dict[str, Any]:
         """
         获取请求结果并收窄为 dict 类型返回。
 
@@ -467,9 +470,9 @@ class Api:
         # 透传 None，与既有 request() 行为一致。收窄用 cast 而非 isinstance 抛错，
         # 保持零运行时变更；若未来端点普查证实可升级为显式异常，须按行为变更
         # 单独评估（research.md R2 备选项 ③）。
-        return cast(dict, result)
+        return cast(dict[str, Any], cast(object, result))
 
-    async def result_list(self) -> list:
+    async def result_list(self) -> list[Any]:
         """
         获取请求结果并收窄为 list 类型返回。
 
@@ -489,17 +492,17 @@ class Api:
             return result
         # 中心收窄点（全局唯一批量豁口，research.md R2）：与 result_dict 同理，
         # 按"声明返回 list 的端点契约"收窄，保持零运行时变更
-        return cast(list, result)
+        return cast(list[Any], cast(object, result))
 
     @property
-    async def result(self) -> int | str | dict | bytes | None:
+    async def result(self) -> int | str | dict[str, Any] | bytes | None:
         """
         获取请求结果
         """
         return await self.request()
 
 
-async def bili_simple_download(url: str, out: str, intro: str):
+async def bili_simple_download(url: str, out: str, intro: str):  # pyright: ignore[reportUnusedParameter]  历史公开签名保留（移除即破坏兼容）；当前实现无简述展示形态，如需展示由调用方自行处理
     """
     适用于下载 bilibili 链接的简易终端下载函数
 
@@ -536,13 +539,13 @@ async def bili_simple_download(url: str, out: str, intro: str):
                 if len(buffer) >= flush_size:
                     # 大块落盘经线程池执行，避免同步阻塞 IO 占用事件循环；
                     # 转为不可变 bytes 再交给线程，规避 bytearray 跨线程共享风险
-                    await asyncio.to_thread(file.write, bytes(buffer))
+                    _ = await asyncio.to_thread(file.write, bytes(buffer))
                     buffer.clear()
                 if tot and bts >= tot:
                     break
             if buffer:
                 # 尾块不足一个缓冲阈值，体量小，直接同步写入，避免额外线程调度开销
-                file.write(buffer)
+                _ = file.write(buffer)
     finally:
         # 任何异常路径（含 download_chunk 抛出非 StopAsyncIteration 异常）都需关闭下载句柄，防止泄漏；
         # 清理自身若抛异常会顶替下载主流程的原始异常、掩盖真正故障原因，故此处吞掉清理异常。

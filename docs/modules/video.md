@@ -372,7 +372,7 @@ cid 和 page_index 至少提供其中一个，其中 cid 优先级最高
 
 | name | type | description |
 | - | - | - |
-| `page_index` | `int, optional` | 分 P 号，从 0 开始。Defaults to None |
+| `page_index` | `int \| None, optional` | 分 P 号，从 0 开始。Defaults to None |
 | `cid` | `int, optional` | 分 P 的 ID。Defaults to None |
 
 **Returns:** `dict`:  调用 API 返回的结果。
@@ -402,7 +402,7 @@ cid 和 page_index 至少提供其中一个，其中 cid 优先级最高
 
 | name | type | description |
 | - | - | - |
-| `page_index` | `int, optional` | 分 P 号，从 0 开始。Defaults to None |
+| `page_index` | `int \| None, optional` | 分 P 号，从 0 开始。Defaults to 0 |
 | `date` | `datetime.Date \| None, optional` | 指定日期后为获取历史弹幕，精确到年月日。Defaults to None. |
 | `cid` | `int \| None, optional` | 分 P 的 ID。Defaults to None |
 | `from_seg` | `int, optional` | 从第几段开始(0 开始编号，None 为从第一段开始，一段 6 分钟). Defaults to None. |
@@ -594,7 +594,7 @@ page_index 和 cid 至少提供其中一个，其中 cid 优先级最高
 
 | name | type | description |
 | - | - | - |
-| `page_index` | `int, optional` | 分 P 号. Defaults to 0. |
+| `page_index` | `int \| None, optional` | 分 P 号. Defaults to 0. |
 | `cid` | `int \| None, optional` | 分 P id. Defaults to None. |
 
 **Returns:** `List[SpecialDanmaku]`:  调用接口解析后的结果

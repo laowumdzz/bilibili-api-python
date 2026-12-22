@@ -7,6 +7,7 @@ bilibili_api.music
 """
 
 from enum import Enum
+from typing import Any
 
 from .utils.network import Api, Credential
 from .utils.utils import get_api
@@ -126,7 +127,7 @@ async def get_music_index_info(
     order: MusicOrder = MusicOrder.NEW,
     page_num: int = 1,
     page_size: int = 10,
-) -> dict:
+) -> dict[str, Any]:
     """
     获取首页的音乐视频列表
 

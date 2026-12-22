@@ -6,6 +6,7 @@ bilibili_api.manga
 
 import datetime
 from enum import Enum
+from typing import Any
 
 from bilibili_api.utils.network import Api, Credential
 from bilibili_api.utils.utils import get_api
@@ -152,7 +153,7 @@ class Manga:
         credential = credential if credential else Credential()
         self.__manga_id = manga_id
         self.credential: Credential = credential
-        self.__info: dict | None = None
+        self.__info: dict[str, Any] | None = None
 
     def get_manga_id(self) -> int:
         """
@@ -367,7 +368,7 @@ class Manga:
 #     return await Picture.async_load_url(url)
 
 
-async def set_follow_manga(manga: Manga, status: bool = True, credential: Credential | None = None) -> dict:
+async def set_follow_manga(manga: Manga, status: bool = True, credential: Credential | None = None) -> dict[str, Any]:
     """
     设置追漫
 
@@ -397,7 +398,7 @@ async def set_follow_manga(manga: Manga, status: bool = True, credential: Creden
 
 async def get_followed_manga(
     pn: int = 1, ps: int = 15, order: MangaOrderType = MangaOrderType.FOLLOW, credential: Credential | None = None
-) -> dict:
+) -> dict[str, Any]:
     """
     获取追漫列表
 

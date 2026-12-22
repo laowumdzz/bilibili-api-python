@@ -5,6 +5,7 @@ bilibili_api.rank
 """
 
 from enum import Enum
+from typing import Any
 
 from .exceptions import ArgsException
 from .utils.network import Api, Credential
@@ -171,7 +172,7 @@ class LiveEnergyRankType(Enum):
     PRE_MONTH = "pre_month"
 
 
-async def get_rank(type_: RankType = RankType.All, day: RankDayType = RankDayType.THREE_DAY) -> dict:
+async def get_rank(type_: RankType = RankType.All, day: RankDayType = RankDayType.THREE_DAY) -> dict[str, Any]:
     """
     获取视频排行榜
 
@@ -200,7 +201,7 @@ async def get_rank(type_: RankType = RankType.All, day: RankDayType = RankDayTyp
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_music_rank_list() -> dict:
+async def get_music_rank_list() -> dict[str, Any]:
     """
     获取全站音乐榜每周信息(不包括具体的音频列表)
 
@@ -212,7 +213,7 @@ async def get_music_rank_list() -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_music_rank_weekly_detail(week: int = 1) -> dict:
+async def get_music_rank_weekly_detail(week: int = 1) -> dict[str, Any]:
     """
     获取全站音乐榜一周的详细信息(不包括具体的音频列表)
 
@@ -227,7 +228,7 @@ async def get_music_rank_weekly_detail(week: int = 1) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_music_rank_weekly_musics(week: int = 1) -> dict:
+async def get_music_rank_weekly_musics(week: int = 1) -> dict[str, Any]:
     """
     获取全站音乐榜一周的音频列表(返回的音乐的 id 对应了 music.Music 类创建实例传入的 id)
 
@@ -242,7 +243,7 @@ async def get_music_rank_weekly_musics(week: int = 1) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_vip_rank(type_: VIPRankType = VIPRankType.VIP) -> dict:
+async def get_vip_rank(type_: VIPRankType = VIPRankType.VIP) -> dict[str, Any]:
     """
     获取大会员中心的排行榜
 
@@ -257,7 +258,9 @@ async def get_vip_rank(type_: VIPRankType = VIPRankType.VIP) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_manga_rank(type_: MangeRankType = MangeRankType.NEW, credential: Credential | None = None) -> dict:
+async def get_manga_rank(
+    type_: MangeRankType = MangeRankType.NEW, credential: Credential | None = None
+) -> dict[str, Any]:
     """
     获取漫画专属排行榜
 
@@ -278,7 +281,7 @@ async def get_manga_rank(type_: MangeRankType = MangeRankType.NEW, credential: C
     )
 
 
-async def get_live_hot_rank() -> dict:
+async def get_live_hot_rank() -> dict[str, Any]:
     """
     获取直播首页人气排行榜
 
@@ -289,7 +292,7 @@ async def get_live_hot_rank() -> dict:
     return await Api(**api).result_dict()
 
 
-async def get_live_sailing_rank() -> dict:
+async def get_live_sailing_rank() -> dict[str, Any]:
     """
     获取首页直播大航海排行榜
 
@@ -302,7 +305,7 @@ async def get_live_sailing_rank() -> dict:
 
 async def get_live_energy_user_rank(
     date: LiveEnergyRankType = LiveEnergyRankType.MONTH, pn: int = 1, ps: int = 20
-) -> dict:
+) -> dict[str, Any]:
     """
     获取直播超能用户榜
 
@@ -321,7 +324,9 @@ async def get_live_energy_user_rank(
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_live_rank(_type: LiveRankType = LiveRankType.SAIL_BOAT_VALUE, pn: int = 1, ps: int = 20) -> dict:
+async def get_live_rank(
+    _type: LiveRankType = LiveRankType.SAIL_BOAT_VALUE, pn: int = 1, ps: int = 20
+) -> dict[str, Any]:
     """
     获取直播通用榜单
 
@@ -346,7 +351,7 @@ async def get_live_rank(_type: LiveRankType = LiveRankType.SAIL_BOAT_VALUE, pn: 
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def get_live_user_medal_rank(pn: int = 1, ps: int = 20) -> dict:
+async def get_live_user_medal_rank(pn: int = 1, ps: int = 20) -> dict[str, Any]:
     """
     获取直播用户勋章榜
 
@@ -363,7 +368,7 @@ async def get_live_user_medal_rank(pn: int = 1, ps: int = 20) -> dict:
     return await Api(**api).update_params(**params).result_dict()
 
 
-async def subscribe_music_rank(status: bool = True, credential: Credential | None = None) -> dict:
+async def subscribe_music_rank(status: bool = True, credential: Credential | None = None) -> dict[str, Any]:
     """
     设置关注全站音乐榜
 
@@ -380,7 +385,7 @@ async def subscribe_music_rank(status: bool = True, credential: Credential | Non
     return await Api(**api, credential=credential).update_data(**data).result_dict()
 
 
-async def get_playlet_rank_phases() -> dict:
+async def get_playlet_rank_phases() -> dict[str, Any]:
     """
     获取全站短剧榜期数
 
@@ -391,7 +396,7 @@ async def get_playlet_rank_phases() -> dict:
     return await Api(**api, json_body=True, no_csrf=True).result_dict()
 
 
-async def get_playlet_rank_info(phase_id: int) -> dict:
+async def get_playlet_rank_info(phase_id: int) -> dict[str, Any]:
     """
     获取全站短剧榜
 

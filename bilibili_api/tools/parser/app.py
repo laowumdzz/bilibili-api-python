@@ -1,8 +1,8 @@
 import json
 from typing import Any
 
-# fastapi 为可选依赖（仅解析服务使用），未安装时不影响库本体，故抑制导入缺失检查
-from fastapi import FastAPI, Request, Response  # pyright: ignore[reportMissingImports]
+# fastapi 为可选依赖（仅解析服务使用）；类型信息已随开发依赖就位（特性 014 research.md R4）
+from fastapi import FastAPI, Request, Response
 
 import bilibili_api
 
@@ -17,7 +17,7 @@ async def bilibili_api_web(
     request: Request,
     response: Response,
     path: str,
-) -> dict:
+) -> dict[str, Any]:
     """
     网络接口
 
@@ -84,7 +84,7 @@ async def bilibili_api_web(
             "error": f"指令未知错误: {format_error(e)}",
         }
     try:
-        json.dumps(obj)  # 尝试序列化
+        _ = json.dumps(obj)  # 尝试序列化
         return {
             "code": 0,
             "data": obj,

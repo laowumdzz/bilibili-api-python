@@ -5,17 +5,21 @@ bilibili_api.login_v2
 """
 
 import base64
+from collections.abc import Callable
 import enum
 import json
 import os
 import tempfile
 import time
-from typing import Union, cast
+from typing import Any, cast
 
 from Cryptodome.Cipher import PKCS1_v1_5
 from Cryptodome.PublicKey import RSA
 import qrcode
-import qrcode_terminal
+
+# qrcode_terminal 无 py.typed 且 PyPI 无存根包（research.md R5）；使用点就地最小包装
+import qrcode_terminal  # pyright: ignore[reportMissingTypeStubs]
+from typing_extensions import override
 import yarl
 
 from .exceptions import ArgsException, GeetestException, LoginError
@@ -28,12 +32,12 @@ from .utils.utils import get_api, raise_for_statement, to_form_urlencoded
 API = get_api("login")
 
 
-def encrypt(_hash, key, password) -> str:
+def encrypt(_hash: str, key: str, password: str) -> str:
     encryptor = PKCS1_v1_5.new(RSA.importKey(bytes(key, "utf-8")))
     return str(base64.b64encode(encryptor.encrypt(bytes(_hash + password, "utf-8"))), "utf-8")
 
 
-def _json_object(resp: BiliAPIResponse) -> dict:
+def _json_object(resp: BiliAPIResponse) -> dict[str, Any]:
     """
     将响应体解析为 JSON 对象（dict）。
 
@@ -47,10 +51,10 @@ def _json_object(resp: BiliAPIResponse) -> dict:
     Returns:
         dict: 解析后的 JSON 对象。
     """
-    return cast(dict, resp.json())
+    return cast(dict[str, Any], resp.json())
 
 
-async def login_with_password(username: str, password: str, geetest: Geetest) -> Union[Credential, "LoginCheck"]:
+async def login_with_password(username: str, password: str, geetest: Geetest) -> "Credential | LoginCheck":
     """
     密码登录。
 
@@ -115,7 +119,7 @@ async def login_with_password(username: str, password: str, geetest: Geetest) ->
 captcha_id = None
 
 
-def get_countries_list() -> list[dict]:
+def get_countries_list() -> list[dict[str, Any]]:
     """
     获取国际地区代码列表
 
@@ -127,7 +131,7 @@ def get_countries_list() -> list[dict]:
         encoding="utf8",
     ) as f:
         codes_list = json.loads(f.read())
-    countries = []
+    countries: list[dict[str, Any]] = []
     for country in codes_list:
         name = country["cname"]
         id_ = country["country_id"]
@@ -136,7 +140,7 @@ def get_countries_list() -> list[dict]:
     return countries
 
 
-def search_countries(keyword: str) -> list[dict]:
+def search_countries(keyword: str) -> list[dict[str, Any]]:
     """
     搜索一个地区及其国际地区代码
 
@@ -147,7 +151,7 @@ def search_countries(keyword: str) -> list[dict]:
         List[dict]: 地区列表
     """
     list_ = get_countries_list()
-    countries = []
+    countries: list[dict[str, Any]] = []
     code_keyword = keyword.lstrip("+")
     for country in list_:
         if keyword in country["name"] or (code_keyword and str(country["code"]).startswith(code_keyword)):
@@ -189,10 +193,10 @@ def have_code(code: str | int) -> bool:
             int_code = int(code)
         except ValueError as e:
             raise ValueError("地区代码参数错误") from e
-    elif isinstance(code, int):
+    elif isinstance(code, int):  # pyright: ignore[reportUnnecessaryIsInstance]  # str / int 联合收窄后看似恒真；末尾 return False 保留对注解外输入的拒绝路径
         int_code = code
     else:
-        return False
+        return False  # pyright: ignore[reportUnreachable]  # str / int 联合穷尽后按注解不可达；保留对注解外输入的拒绝返回
     for country in list_:
         if country["code"] == int_code:
             return True
@@ -246,17 +250,18 @@ class PhoneNumber:
             country(str): 地区/地区码，如 +86
         """
         number = number.replace("-", "")
-        if not have_country(country):  # type: ignore
+        if not have_country(country):  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
             if not have_code(country):
                 raise ValueError("地区代码或地区名错误")
             else:
                 code = country if isinstance(country, int) else int(country.lstrip("+"))
         else:
-            code = get_code_by_country(country)  # type: ignore
-        self.number = number
-        self.code = code
-        self.id_ = get_id_by_code(self.code)
+            code = get_code_by_country(country)  # pyright: ignore[reportArgumentType]  # 接口载荷多形态直传的既有运行形态
+        self.number: str = number
+        self.code: int = code
+        self.id_: int = get_id_by_code(self.code)
 
+    @override
     def __str__(self):
         return f"+{self.code} {self.number} (bilibili 地区 id {self.id_})"
 
@@ -308,7 +313,7 @@ async def send_sms(phonenumber: PhoneNumber, geetest: Geetest) -> str:
         raise LoginError(return_data["message"])
 
 
-async def login_with_sms(phonenumber: PhoneNumber, code: str, captcha_id: str) -> Union[Credential, "LoginCheck"]:
+async def login_with_sms(phonenumber: PhoneNumber, code: str, captcha_id: str) -> "Credential | LoginCheck":
     """
     验证码登录
 
@@ -487,7 +492,11 @@ class QrCodeLogin:
         # qrcode 存根仅声明流形态，属工具误报，局部忽略（spec 005 FR-004）
         img.save(img_dir)  # pyright: ignore[reportArgumentType]
         self.__qr_picture = Picture.from_file(img_dir)
-        self.__qr_terminal = qrcode_terminal.qr_terminal_str(self.__qr_link)
+        # cast 依据（约定第 6 节第三方单点收窄）：qrcode_terminal 无类型信息，
+        # qr_terminal_str(s) 的运行时契约即 str → str
+        qr_terminal_str = cast("Callable[[str], str]", qrcode_terminal.qr_terminal_str)
+        qr_terminal: str = qr_terminal_str(self.__qr_link)
+        self.__qr_terminal = qr_terminal
 
     async def check_state(self) -> QrCodeLoginEvents:
         """
@@ -520,7 +529,7 @@ class QrCodeLogin:
                 await Api(credential=Credential(), **api).update_params(**params).request_with_cookies()
             )
             # poll 的 data 字段恒为 JSON 对象（含 code / refresh_token 等），此处统一收窄为 dict
-            events = cast(dict, events_raw)
+            events = cast(dict[str, Any], events_raw)
             code = events["code"]
             if code == 86101:
                 return QrCodeLoginEvents.SCAN
@@ -545,7 +554,7 @@ class QrCodeLogin:
             data = {"auth_code": self.__qr_key, "ts": int(time.time()), "local_id": 0}
             events_raw = await Api(credential=Credential(), no_csrf=True, **api).update_data(**data).request(raw=True)
             # TV 轮询响应体恒为 JSON 对象（含 code 与 data.cookie_info），此处统一收窄为 dict
-            events = cast(dict, events_raw)
+            events = cast(dict[str, Any], events_raw)
             code = events["code"]
             if code == 86039:
                 return QrCodeLoginEvents.SCAN
@@ -575,7 +584,7 @@ class LoginCheck:
         self.__id = self.__yarl.query.get("request_id")
         self.__captcha_key: str | None = None
 
-    async def fetch_info(self) -> dict:
+    async def fetch_info(self) -> dict[str, Any]:
         """
         获取验证信息
 

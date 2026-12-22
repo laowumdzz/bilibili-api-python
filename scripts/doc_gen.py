@@ -215,6 +215,20 @@ def parse(data: dict, indent: int = 0, root: bool = False):
                 indent,
             ]
         )
+    elif data["node"][".class"] == "Decorator" and data["node"].get("is_overload") is not True:
+        # 非静态 Decorator 节点（@override / @property 等）：mypy 缓存不保留装饰器名
+        # （decorators 序列化为空），无法按装饰器分派；统一按普通方法生成文档章节。
+        # @override（typing_extensions.override，恒等函数）标的方法仍是类自有实现，
+        # 其 docstring 必须保留；@property 此前被本分支遗漏，现一并补全（特性 014 B5）。
+        funcs.append(
+            [
+                data["node"]["func"]["name"],
+                data["node"]["func"]["fullname"],
+                ("async def" if "is_coroutine" in data["node"]["func"]["flags"] else "def"),
+                "",
+                indent,
+            ]
+        )
     elif data["node"][".class"] == "Var" and "is_suppressed_import" not in data["node"]["flags"]:
         if data["node"]["name"] in ignored_vars:
             return
